@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>简单画布</title>
+  <meta name="description" content="离线可用的生图画布：节点、连线、裁图、标注、白板、素材库与本地图片保存。">
+  <meta name="theme-color" content="#eef1f6">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./theme.css">
+</head>
+<body>
+  <div id="app">
+    <div class="gc-boot">
+      <div class="gc-boot-card">
+        <img src="./icons/icon.svg" width="48" height="48" alt="">
+        <span>正在打开画布…</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="gc-welcome" class="gc-welcome-backdrop" hidden role="dialog" aria-modal="true" aria-label="图片保存目录">
+    <section class="gc-welcome gc-welcome-mini">
+      <button id="gc-welcome-choose" class="gc-btn gc-btn-primary gc-btn-small" type="button">选择图片保存目录</button>
+      <button id="gc-welcome-skip" class="gc-btn gc-btn-link gc-btn-small" type="button">跳过</button>
+      <div id="gc-welcome-status" class="gc-welcome-status" role="status"></div>
+      <div id="gc-welcome-error" class="gc-welcome-error" role="alert"></div>
+    </section>
+  </div>
+
+  <div id="gc-update-toast" class="gc-update-toast" hidden role="status" aria-live="polite">
+    <span id="gc-update-text">简单画布有新版本。</span>
+    <button id="gc-update-reload" type="button">更新并刷新</button>
+    <button id="gc-update-dismiss" class="gc-update-dismiss" type="button" aria-label="稍后更新">×</button>
+  </div>
+
+  <script src="./version.js"></script>
+  <script src="./vendor/react.production.min.js"></script>
+  <script src="./vendor/react-dom.production.min.js"></script>
+  <script src="./db.js"></script>
+  <script src="./files.js"></script>
+  <script src="./host.js"></script>
+  <script src="./app.js"></script>
+  <script src="./client.js"></script>
+</body>
+</html>

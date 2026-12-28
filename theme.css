@@ -1,0 +1,311 @@
+/*
+ * Theme tokens for the standalone canvas.
+ *
+ * In DSH these variables were supplied by the host. Here they are ours:
+ * light by default, dark when <body data-ds-dark-theme> is present (the same
+ * attribute the canvas component already reads and toggles).
+ */
+:root {
+  color-scheme: light;
+  --dsw-alias-bg-base: #eef1f6;
+  --dsw-alias-bg-layer-1: #ffffff;
+  --dsw-alias-bg-layer-2: #f1f4f9;
+  --dsw-alias-bg-overlay: #ffffff;
+  --dsw-alias-border-l1: #dde3ed;
+  --dsw-alias-border-l2: #bcc8da;
+  --dsw-alias-brand-primary: #3c6fd9;
+  --dsw-alias-brand-text: #ffffff;
+  --dsw-alias-label-primary: #172033;
+  --dsw-alias-label-secondary: #5d6c83;
+  --dsw-alias-state-error-primary: #cc4141;
+  --dsw-alias-state-success-primary: #0f7c55;
+  --dsw-alias-state-warn-primary: #a66500;
+  --dsw-static-neutral-bluish-1000: #151b27;
+}
+
+body[data-ds-dark-theme] {
+  color-scheme: dark;
+  --dsw-alias-bg-base: #11151d;
+  --dsw-alias-bg-layer-1: #1a202b;
+  --dsw-alias-bg-layer-2: #232b3a;
+  --dsw-alias-bg-overlay: #1e2632;
+  --dsw-alias-border-l1: #303b4c;
+  --dsw-alias-border-l2: #48566c;
+  --dsw-alias-brand-primary: #6c8fff;
+  --dsw-alias-brand-text: #ffffff;
+  --dsw-alias-label-primary: #e9eef8;
+  --dsw-alias-label-secondary: #a3b0c3;
+  --dsw-alias-state-error-primary: #ff7b7b;
+  --dsw-alias-state-success-primary: #55c792;
+  --dsw-alias-state-warn-primary: #f1aa48;
+  --dsw-static-neutral-bluish-1000: #0c121d;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  overflow: hidden;
+  background: var(--dsw-alias-bg-base);
+  color: var(--dsw-alias-label-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#app {
+  height: 100%;
+  min-height: 0;
+}
+
+#app > .icv-root {
+  height: 100%;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.gc-boot {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+}
+
+.gc-boot-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.gc-welcome-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  padding: 22px;
+  background: rgba(7, 12, 22, 0.56);
+  backdrop-filter: blur(5px);
+}
+
+.gc-welcome {
+  width: min(560px, 100%);
+  padding: 30px 32px 26px;
+  border-radius: 20px;
+  border: 1px solid var(--dsw-alias-border-l1);
+  background: var(--dsw-alias-bg-layer-1);
+  color: var(--dsw-alias-label-primary);
+  box-shadow: 0 26px 80px rgba(0, 0, 0, 0.34);
+}
+
+.gc-welcome-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.gc-welcome-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 14%, transparent);
+  color: var(--dsw-alias-brand-primary);
+  flex: none;
+}
+
+.gc-welcome-title {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+}
+
+.gc-welcome-sub {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.gc-welcome p {
+  margin: 0 0 12px;
+  font-size: 13px;
+  line-height: 1.75;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.gc-welcome strong {
+  color: var(--dsw-alias-label-primary);
+  font-weight: 600;
+}
+
+.gc-welcome-note {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--dsw-alias-border-l1);
+  background: var(--dsw-alias-bg-layer-2);
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.gc-welcome-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+
+.gc-welcome-error {
+  min-height: 18px;
+  margin-top: 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--dsw-alias-state-error-primary);
+}
+
+.gc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 16px;
+  border-radius: 9px;
+  border: 1px solid var(--dsw-alias-border-l1);
+  background: var(--dsw-alias-bg-layer-2);
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.gc-btn:hover {
+  border-color: var(--dsw-alias-border-l2);
+}
+
+.gc-btn:focus-visible {
+  outline: 2px solid var(--dsw-alias-brand-primary);
+  outline-offset: 2px;
+}
+
+.gc-btn-primary {
+  border-color: var(--dsw-alias-brand-primary);
+  background: var(--dsw-alias-brand-primary);
+  color: var(--dsw-alias-brand-text);
+  font-weight: 600;
+}
+
+.gc-btn-primary:hover {
+  filter: brightness(1.06);
+}
+
+.gc-btn-link {
+  min-height: 32px;
+  padding: 0 8px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.gc-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.gc-welcome-status {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.gc-update-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  z-index: 9500;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100vw - 24px);
+  padding: 10px 12px 10px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--dsw-alias-border-l1);
+  background: var(--dsw-alias-bg-overlay);
+  color: var(--dsw-alias-label-primary);
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.28);
+  font-size: 12.5px;
+}
+
+.gc-update-toast button {
+  flex: none;
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--dsw-alias-brand-primary);
+  color: var(--dsw-alias-brand-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.gc-update-toast .gc-update-dismiss {
+  width: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 17px;
+  line-height: 1;
+}
+
+/* The first-run prompt is deliberately just two small choices. */
+.gc-welcome.gc-welcome-mini {
+  width: auto;
+  max-width: calc(100vw - 24px);
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  border-radius: 14px;
+}
+
+.gc-btn-small {
+  min-height: 32px;
+  padding: 0 14px;
+  font-size: 12px;
+}
+
+.gc-welcome-mini .gc-welcome-status,
+.gc-welcome-mini .gc-welcome-error {
+  flex-basis: 100%;
+  margin: 0;
+  min-height: 0;
+  font-size: 11px;
+}
+
+.gc-welcome-mini .gc-welcome-error:empty,
+.gc-welcome-mini .gc-welcome-status:empty {
+  display: none;
+}
