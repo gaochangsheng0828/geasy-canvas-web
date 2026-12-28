@@ -153,6 +153,58 @@
   }
 
   /* ------------------------------------------------------------------ *
+   * Usage guide: opened from Settings, and once on the first visit.
+   * ------------------------------------------------------------------ */
+
+  const GUIDE_SEEN_KEY = 'geasy-canvas-guide-seen'
+
+  function hideGuide() {
+    const guide = document.getElementById('gc-guide')
+    if (guide === null) return
+    guide.hidden = true
+    try {
+      window.localStorage.setItem(GUIDE_SEEN_KEY, '1')
+    } catch {
+      // Storage may be blocked; the guide still works.
+    }
+  }
+
+  function showGuide() {
+    const guide = document.getElementById('gc-guide')
+    if (guide === null) return
+    guide.hidden = false
+    const button = document.getElementById('gc-guide-ok')
+    if (button !== null) button.focus({ preventScroll: true })
+  }
+
+  function installGuide() {
+    const guide = document.getElementById('gc-guide')
+    if (guide === null) return
+    document.getElementById('gc-guide-close')?.addEventListener('click', hideGuide)
+    document.getElementById('gc-guide-ok')?.addEventListener('click', hideGuide)
+    guide.addEventListener('pointerdown', (event) => {
+      if (event.target === guide) hideGuide()
+    })
+    window.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && guide.hidden === false) {
+        event.preventDefault()
+        event.stopPropagation()
+        hideGuide()
+      }
+    }, true)
+    window.GeasyShowGuide = showGuide
+  }
+
+  function maybeShowGuide() {
+    try {
+      if (window.localStorage.getItem(GUIDE_SEEN_KEY) === '1') return
+    } catch {
+      // Storage may be blocked; show the guide anyway.
+    }
+    showGuide()
+  }
+
+  /* ------------------------------------------------------------------ *
    * Service worker update prompt
    * ------------------------------------------------------------------ */
 
@@ -194,14 +246,14 @@
         if (installing === null) return
         installing.addEventListener('statechange', () => {
           if (installing.state === 'installed' && navigator.serviceWorker.controller !== null) {
-            text.textContent = '简单画布有新版本，更新不会清掉本地画布。'
+            text.textContent = 'G easy canvas 有新版本，更新不会清掉本地画布。'
             show(installing)
           }
         })
       })
 
       if (registration.waiting !== null && navigator.serviceWorker.controller !== null) {
-        text.textContent = '简单画布有新版本，更新不会清掉本地画布。'
+        text.textContent = 'G easy canvas 有新版本，更新不会清掉本地画布。'
         show(registration.waiting)
       }
 
@@ -302,6 +354,8 @@
 
       installWelcome()
       await maybeShowWelcome()
+      installGuide()
+      maybeShowGuide()
       void installServiceWorker()
     } catch (error) {
       console.error('[Geasy canvas] 启动失败：', error)

@@ -1,7 +1,7 @@
 {
-    "version":  "1.12.0-web.3",
+    "version":  "1.12.0-web.4",
     "releasedAt":  "2026-12-28",
-    "notes":  "1.12.0-web.3：更新提示改为只询问是否更新。",
+    "notes":  "1.12.0-web.4：移除更新后的自动文本；新增使用说明；支持 Mac 双指左右滑拖动画布；左上角改为 G easy canvas。",
     "page":  "https://github.com/gaochangsheng0828/geasy-canvas-web",
-    "share":  "https://mcp.edgeone.site/share/1AzvZBppMffXKBKQ8TIC3"
+    "share":  "https://mcp.edgeone.site/share/XMShRJP5CAu_qDGHvoH9R"
 }

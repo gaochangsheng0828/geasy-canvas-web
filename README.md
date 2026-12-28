@@ -1,4 +1,4 @@
-# 简单画布 · 网页端
+# G easy canvas · 网页端
 
 在线地址：<https://gaochangsheng0828.github.io/geasy-canvas-web/>
 
@@ -6,8 +6,10 @@
 画布界面、节点、连线、裁图、标注、宫格切分、白板、素材库、导出/导入这些功能都在浏览器内完成。
 没有网络时仍可打开、编辑、裁切、导出、保存；生图和读取模型列表需要联网。
 
-> 当前版本：`1.12.0-web.3`。它写在 `version.js`、`version.json`、`sw.js` 三处，发版时要一起改。
+> 当前版本：`1.12.0-web.4`。它写在 `version.js`、`version.json`、`sw.js` 三处，发版时要一起改。
 > 本目录是独立实现，没有改动上级目录的 `Geasy-canvas` 插件。
+
+首次打开会自动弹出带标注的「使用说明」图（`guide.webp`，源文件 `guide.png`）；关掉后可在左上角齿轮 →「使用说明」里再看。画布支持 Mac 触控板双指左右滑动平移；更新后不再自动往画布插入更新文本。
 
 ## 发布给其他人用（GitHub Pages）
 
@@ -20,7 +22,7 @@
    ```powershell
    git init
    git add .
-   git commit -m "简单画布网页端 1.12.0-web.3"
+   git commit -m "G easy canvas 网页端 1.12.0-web.4"
    git branch -M main
    git remote add origin https://github.com/<你的账号>/geasy-canvas-web.git
    git push -u origin main
@@ -34,7 +36,7 @@
 
 ## 国内免费固定入口（EdgeOne Pages 匿名分享）
 
-固定入口：<https://mcp.edgeone.site/share/1AzvZBppMffXKBKQ8TIC3>
+固定入口：<https://mcp.edgeone.site/share/XMShRJP5CAu_qDGHvoH9R>
 
 这是 EdgeOne Pages 的匿名单文件 HTML 分享页，免登录、免备案。它的 CSS、JS、图标都内联在同一个 HTML 里，没有 Service Worker（不提供离线缓存、安装和自动刷新），画布数据和 API Key 仍只保存在各自浏览器的 IndexedDB。
 
@@ -142,11 +144,11 @@ Cache Storage；之后：
   （GitHub 的 watch/notification 只属于 GitHub 账户，不是网页通知）。
 - 网页自己在联网时检测：`version.json`（`host.js` 的 `/update-check`）给出最新版本和更新说明；
   每次页面加载/点击顶栏版本号会查一次，联网时还会让 Service Worker 检查 `sw.js`。
-- 新的 `sw.js` 安装完成后会在页面底部显示「简单画布有新版本，更新不会清掉本地画布」和
+- 新的 `sw.js` 安装完成后会在页面底部显示「G easy canvas 有新版本，更新不会清掉本地画布」和
   「更新并刷新」按钮。点击后新 Service Worker 接管并刷新页面；**不会**在用户编辑时自动刷新。
 - 要发新版：同时改 `version.js`（页面显示的当前版本）、`version.json`（最新版本和 `notes`；`page` 可指向
   实际 release 地址）、`sw.js` 顶部的 `VERSION`（缓存名，确保旧缓存被清）。三处版本号当前都是
-  `1.12.0-web.3`。改了静态文件而不升 `VERSION` 的话，已安装的旧 Service Worker 会继续拿旧缓存。
+  `1.12.0-web.4`。改了静态文件而不升 `VERSION` 的话，已安装的旧 Service Worker 会继续拿旧缓存。
 
 ## 目录
 

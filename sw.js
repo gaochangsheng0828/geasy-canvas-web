@@ -1,5 +1,5 @@
 /*
- * Offline app-shell cache for 简单画布.
+ * Offline app-shell cache for G easy canvas.
  *
  * Static files are pulled once at install time.  While offline the cached
  * shell opens normally; the canvas data and pictures live in IndexedDB, so no
@@ -13,7 +13,7 @@
  * page shows that prompt, not GitHub — GitHub Pages itself cannot notify a
  * page visitor.
  */
-const VERSION = '1.12.0-web.3'
+const VERSION = '1.12.0-web.4'
 const CACHE_PREFIX = 'geasy-canvas-web-'
 const CACHE = `${CACHE_PREFIX}${VERSION}`
 const RELATIVE = [
@@ -31,6 +31,7 @@ const RELATIVE = [
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/icon-maskable-512.png',
+  'guide.webp',
   'vendor/react.production.min.js',
   'vendor/react-dom.production.min.js',
 ]

@@ -18,6 +18,7 @@ html = html.replace(/\s*<link rel="manifest"[^>]*>\n/, '\n')
 html = html.replace('href="./icons/icon.svg"', () => `href="${svgUri}"`)
 html = html.replace('href="./icons/icon-192.png"', () => `href="${pngUri}"`)
 html = html.replace('src="./icons/icon.svg"', () => `src="${svgUri}"`)
+html = html.replace('src="./guide.webp"', () => 'src="https://gaochangsheng0828.github.io/geasy-canvas-web/guide.webp"')
 
 let css = fs.readFileSync(path.join(root, 'theme.css'), 'utf8')
 css = transformSync(css, { loader: 'css', minify: true }).code
