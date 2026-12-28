@@ -2,5 +2,6 @@
     "version":  "1.12.0-web.2",
     "releasedAt":  "2026-12-28",
     "notes":  "1.12.0-web.2：简化首次欢迎界面与设置；白板支持文字、框选、拖动、缩放、旋转与无限画布；节点引脚移到侧边中部；标注文字可缩放旋转；新增视频节点（文生视频、图生视频，含 65535 模型与价格）。",
-    "page":  "https://github.com/gaochangsheng0828/geasy-canvas-web"
+    "page":  "https://github.com/gaochangsheng0828/geasy-canvas-web",
+    "share":  "https://mcp.edgeone.site/share/FAQhOngrlKMAUgkkxkXcO"
 }
