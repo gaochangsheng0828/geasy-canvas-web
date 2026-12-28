@@ -32,6 +32,23 @@
 
 如果不想单独建仓库、而是把 `Geasy-canvas-web` 放进已有仓库的子目录：不能用「Deploy from a branch」的 root（站点会从整个仓库根开始，相对路径会坏），要在仓库根加 GitHub Actions 的 Pages 工作流（`actions/configure-pages` → `actions/upload-pages-artifact`，`path: Geasy-canvas-web` → `actions/deploy-pages`）。推荐直接单独开仓库，最省事。
 
+## 国内免费固定入口（EdgeOne Pages 匿名分享）
+
+固定入口：<https://mcp.edgeone.site/share/FAQhOngrlKMAUgkkxkXcO>
+
+这是 EdgeOne Pages 的匿名单文件 HTML 分享页，免登录、免备案。它的 CSS、JS、图标都内联在同一个 HTML 里，没有 Service Worker（不提供离线缓存、安装和自动刷新），画布数据和 API Key 仍只保存在各自浏览器的 IndexedDB。
+
+匿名分享每次发布都会生成新的底层 URL；上面这个固定入口自带更新检查：打开和每小时从 `version.json`（GitHub Pages、jsDelivr、GitHub raw 三个源依次尝试）读最新版本，发现比当前大就显示「有新版本 / 去下载」，按钮打开 `version.json.share`。入口不变，但底层 URL 仍会随版本变化。
+
+发新版的流程：
+
+1. 先按正常流程同时改 `version.js`、`version.json`、`sw.js` 的版本号。
+2. 在 `Geasy-canvas-web` 里执行 `npm install` 和 `npm run build:share`，输出 `%TEMP%\geasy-canvas-single-share.html`（内联、esbuild 压缩、带更新检查）。
+3. 把该文件作为 `value` POST 到 `https://mcp.edgeone.site/kv/set`（带 `X-Installation-ID`，无需 token，正文约需控制在 400KB 内），响应里的 `url` 是新分享页。
+4. 把新 `url` 写入 `version.json` 的 `share` 字段并 push。旧固定入口下次打开会提示新版本，点「去下载」进入新页。没升版本号不会提示。
+
+这个匿名接口没有公布有效期/SLA；需要正式保证时用备案域名 + 正式 EdgeOne/CloudBase。
+
 ## 本地打开
 
 ```powershell

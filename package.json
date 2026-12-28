@@ -5,7 +5,10 @@
   "description": "Standalone browser canvas for AI image work: offline editing, in-browser storage, local folder saving.",
   "type": "module",
   "scripts": {
-    "serve": "node serve.mjs"
+    "serve": "node serve.mjs",
+    "build:share": "node scripts/build-share.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
   }
 }
-
