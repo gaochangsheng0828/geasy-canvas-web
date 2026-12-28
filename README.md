@@ -6,7 +6,7 @@
 画布界面、节点、连线、裁图、标注、宫格切分、白板、素材库、导出/导入这些功能都在浏览器内完成。
 没有网络时仍可打开、编辑、裁切、导出、保存；生图和读取模型列表需要联网。
 
-> 当前版本：`1.12.0-web.2`。它写在 `version.js`、`version.json`、`sw.js` 三处，发版时要一起改。
+> 当前版本：`1.12.0-web.3`。它写在 `version.js`、`version.json`、`sw.js` 三处，发版时要一起改。
 > 本目录是独立实现，没有改动上级目录的 `Geasy-canvas` 插件。
 
 ## 发布给其他人用（GitHub Pages）
@@ -20,7 +20,7 @@
    ```powershell
    git init
    git add .
-   git commit -m "简单画布网页端 1.12.0-web.2"
+   git commit -m "简单画布网页端 1.12.0-web.3"
    git branch -M main
    git remote add origin https://github.com/<你的账号>/geasy-canvas-web.git
    git push -u origin main
@@ -34,18 +34,18 @@
 
 ## 国内免费固定入口（EdgeOne Pages 匿名分享）
 
-固定入口：<https://mcp.edgeone.site/share/FAQhOngrlKMAUgkkxkXcO>
+固定入口：<https://mcp.edgeone.site/share/1AzvZBppMffXKBKQ8TIC3>
 
 这是 EdgeOne Pages 的匿名单文件 HTML 分享页，免登录、免备案。它的 CSS、JS、图标都内联在同一个 HTML 里，没有 Service Worker（不提供离线缓存、安装和自动刷新），画布数据和 API Key 仍只保存在各自浏览器的 IndexedDB。
 
-匿名分享每次发布都会生成新的底层 URL；上面这个固定入口自带更新检查：打开和每小时从 `version.json`（GitHub Pages、jsDelivr、GitHub raw 三个源依次尝试）读最新版本，发现比当前大就显示「有新版本 / 去下载」，按钮打开 `version.json.share`。入口不变，但底层 URL 仍会随版本变化。
+匿名分享每次发布都会生成新的底层 URL；上面这个固定入口自带更新检查：打开和每小时从 `version.json`（GitHub Pages、jsDelivr、GitHub raw 三个源依次尝试）读最新版本，发现比当前大就显示「有新版本，是否更新？」并只给「更新」和「不更新」两个按钮。入口不变，但底层 URL 仍会随版本变化。
 
 发新版的流程：
 
 1. 先按正常流程同时改 `version.js`、`version.json`、`sw.js` 的版本号。
 2. 在 `Geasy-canvas-web` 里执行 `npm install` 和 `npm run build:share`，输出 `%TEMP%\geasy-canvas-single-share.html`（内联、esbuild 压缩、带更新检查）。
 3. 把该文件作为 `value` POST 到 `https://mcp.edgeone.site/kv/set`（带 `X-Installation-ID`，无需 token，正文约需控制在 400KB 内），响应里的 `url` 是新分享页。
-4. 把新 `url` 写入 `version.json` 的 `share` 字段并 push。旧固定入口下次打开会提示新版本，点「去下载」进入新页。没升版本号不会提示。
+4. 把新 `url` 写入 `version.json` 的 `share` 字段并 push。旧固定入口下次打开会提示新版本，点「更新」进入新页。没升版本号不会提示。
 
 这个匿名接口没有公布有效期/SLA；需要正式保证时用备案域名 + 正式 EdgeOne/CloudBase。
 
@@ -146,7 +146,7 @@ Cache Storage；之后：
   「更新并刷新」按钮。点击后新 Service Worker 接管并刷新页面；**不会**在用户编辑时自动刷新。
 - 要发新版：同时改 `version.js`（页面显示的当前版本）、`version.json`（最新版本和 `notes`；`page` 可指向
   实际 release 地址）、`sw.js` 顶部的 `VERSION`（缓存名，确保旧缓存被清）。三处版本号当前都是
-  `1.12.0-web.2`。改了静态文件而不升 `VERSION` 的话，已安装的旧 Service Worker 会继续拿旧缓存。
+  `1.12.0-web.3`。改了静态文件而不升 `VERSION` 的话，已安装的旧 Service Worker 会继续拿旧缓存。
 
 ## 目录
 

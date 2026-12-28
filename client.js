@@ -68,6 +68,9 @@ window.__ModuleLoader__.load({
         'update.recheck': '重新检查',
         'update.checking': '检查中…',
         'update.later': '稍后',
+        'update.prompt': '有新版本，是否更新？',
+        'update.update': '更新',
+        'update.notNow': '不更新',
         'update.badge': '可更新到',
         'update.latest': '最新版',
         'update.source': '数据源',
@@ -331,6 +334,9 @@ window.__ModuleLoader__.load({
         'update.recheck': 'Check again',
         'update.checking': 'Checking…',
         'update.later': 'Later',
+        'update.prompt': 'A new version is available. Update now?',
+        'update.update': 'Update',
+        'update.notNow': 'Not now',
         'update.badge': 'Update to',
         'update.latest': 'Latest',
         'update.source': 'source',
@@ -8473,7 +8479,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
               type: 'button',
               className: 'icv-chip',
               style: { cursor: 'pointer', height: '22px' },
-              title: update === null ? t('update.checkHint') : `${t('update.latest')} ${String(update.latest ?? '')} · ${t('update.source')} ${String(update.source ?? '')}`,
+              title: update?.source === 'share' ? (update.newer === true ? t('update.prompt') : t('update.checkHint')) : update === null ? t('update.checkHint') : `${t('update.latest')} ${String(update.latest ?? '')} · ${t('update.source')} ${String(update.source ?? '')}`,
               onClick: () => void refreshUpdate(),
               disabled: updateBusy,
             },
@@ -8482,7 +8488,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
               : update === null
                 ? t('update.checkHint')
                 : `v${String(update?.current ?? '')}`,
-            update?.newer === true
+            update?.newer === true && update.source !== 'share'
               ? h('span', {
                   className: 'icv-update-dot',
                   'aria-label': `${t('update.available')} ${String(update.latest ?? '')}`,
@@ -8544,7 +8550,24 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
               h(Button, { ghost: true, onClick: () => setNotice('') }, t('action.dismiss')),
             ),
         update?.newer === true && !updateDismissed
-          ? h(
+          ? update.source === 'share'
+            ? h(
+                'div',
+                { className: 'icv-notice icv-update', role: 'status' },
+                h('span', { style: { flex: 1 } }, t('update.prompt')),
+                h(
+                  Button,
+                  {
+                    onClick: () => {
+                      const target = update.page
+                      if (typeof target === 'string' && target !== '') window.location.assign(target)
+                    },
+                  },
+                  t('update.update'),
+                ),
+                h(Button, { ghost: true, onClick: () => setUpdateDismissed(true) }, t('update.notNow')),
+              )
+            : h(
               'div',
               { className: 'icv-notice icv-update', role: 'status' },
               h('span', { style: { flex: 1 } }, `${t('update.available')} ${String(update.latest ?? '')}`),
@@ -8568,7 +8591,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
                 updateBusy ? t('update.checking') : t('update.recheck'),
               ),
               h(Button, { ghost: true, onClick: () => setUpdateDismissed(true) }, t('update.later')),
-            )
+              )
           : null,
         h(
           'div',
