@@ -1,4 +1,4 @@
-﻿/*
+/*
  * Offline app-shell cache for 简单画布.
  *
  * Static files are pulled once at install time.  While offline the cached
