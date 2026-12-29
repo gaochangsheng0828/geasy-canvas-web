@@ -1,7 +1,7 @@
 {
-    "version":  "1.12.0-web.9",
+    "version":  "1.12.0-web.10",
     "releasedAt":  "2026-12-28",
-    "notes":  "1.12.0-web.9：标注支持 Ctrl+Z；预览改为独立可拖拽/缩放/最大化窗口（右键复制图片）；素材库文件夹按钮打开本地目录。",
+    "notes":  "1.12.0-web.10：左上角新增「保存到桌面」按钮，桌面快捷方式使用 DSH 插件图标。",
     "page":  "https://github.com/gaochangsheng0828/geasy-canvas-web",
-    "share":  "https://mcp.edgeone.site/share/AN7VxfftC_jzt9V_oy6wr"
+    "share":  "https://mcp.edgeone.site/share/20APihxKNlNoCzuwTcE6Q"
 }

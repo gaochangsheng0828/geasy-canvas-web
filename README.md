@@ -6,7 +6,7 @@
 画布界面、节点、连线、裁图、标注、宫格切分、白板、素材库、导出/导入这些功能都在浏览器内完成。
 没有网络时仍可打开、编辑、裁切、导出、保存；生图和读取模型列表需要联网。
 
-> 当前版本：`1.12.0-web.9`。它写在 `version.js`、`version.json`、`sw.js` 三处，发版时要一起改。
+> 当前版本：`1.12.0-web.10`。它写在 `version.js`、`version.json`、`sw.js` 三处，发版时要一起改。
 > 本目录是独立实现，没有改动上级目录的 `Geasy-canvas` 插件。
 
 首次打开会自动弹出带标注的「使用说明」图（`guide.webp`，源文件 `guide.png`）；关掉后可在左上角齿轮 →「使用说明」里再看。画布支持 Mac 触控板双指左右滑动平移；更新后不再自动往画布插入更新文本。
@@ -22,7 +22,7 @@
    ```powershell
    git init
    git add .
-   git commit -m "Geasy简单画布 网页端 1.12.0-web.9"
+   git commit -m "Geasy简单画布 网页端 1.12.0-web.10"
    git branch -M main
    git remote add origin https://github.com/<你的账号>/geasy-canvas-web.git
    git push -u origin main
@@ -36,7 +36,7 @@
 
 ## 国内免费固定入口（EdgeOne Pages 匿名分享）
 
-固定入口：<https://mcp.edgeone.site/share/AN7VxfftC_jzt9V_oy6wr>
+固定入口：<https://mcp.edgeone.site/share/20APihxKNlNoCzuwTcE6Q>
 
 这是 EdgeOne Pages 的匿名单文件 HTML 分享页，免登录、免备案。它的 CSS、JS、图标都内联在同一个 HTML 里，没有 Service Worker（不提供离线缓存、安装和自动刷新），画布数据和 API Key 仍只保存在各自浏览器的 IndexedDB。
 
@@ -141,6 +141,7 @@ Cache Storage；之后：
 - 图片预览改为可拖动、无遮罩的独立浮动窗口：每点一次放大镜图标新开一个预览面板，可同时开多个；每个面板四角可拖拽缩放，右上角有最大化/还原按钮，图片右键菜单有「复制图片」。
 - 素材节点底部去掉预览按钮；素材库底部加文件夹图标按钮（打开图片所在的本地文件夹）；标注的画笔/箭头/方块/文字选中后可用鼠标滚轮或粗细滑块改大小；标注中 Ctrl+Z 撤回上一笔。
 - 左上角画布名改为「Geasy简单画布」。
+- 左上角新增「保存到桌面」按钮：优先调起浏览器安装快捷方式；不支持时弹出桌面目录选择，写入 `Geasy简单画布.url` + `geasy-canvas.ico`（DSH 插件图标）。快捷方式图标已同步为 DSH 插件 icon。
 
 ## 更新（GitHub Pages）
 
@@ -155,7 +156,7 @@ Cache Storage；之后：
   「更新并刷新」按钮。点击后新 Service Worker 接管并刷新页面；**不会**在用户编辑时自动刷新。
 - 要发新版：同时改 `version.js`（页面显示的当前版本）、`version.json`（最新版本和 `notes`；`page` 可指向
   实际 release 地址）、`sw.js` 顶部的 `VERSION`（缓存名，确保旧缓存被清）。三处版本号当前都是
-  `1.12.0-web.9`。改了静态文件而不升 `VERSION` 的话，已安装的旧 Service Worker 会继续拿旧缓存。
+  `1.12.0-web.10`。改了静态文件而不升 `VERSION` 的话，已安装的旧 Service Worker 会继续拿旧缓存。
 
 ## 目录
 

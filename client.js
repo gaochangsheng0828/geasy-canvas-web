@@ -48,6 +48,7 @@ window.__ModuleLoader__.load({
         'action.fit': '显示全部',
         'action.refresh': '刷新',
         'action.save': '保存',
+        'action.saveToDesktop': '保存到桌面',
         'action.export': '导出',
         'action.import': '导入',
         'action.settings': '设置',
@@ -84,6 +85,8 @@ window.__ModuleLoader__.load({
         'action.saveAs': '另存为…',
         'notice.copied': '已复制到剪贴板',
         'notice.copyFailed': '复制失败，已改为下载',
+        'notice.desktopSaved': '已创建桌面快捷方式',
+        'notice.desktopFailed': '创建桌面快捷方式失败',
         'action.expand': '放大编辑',
         'action.apply': '应用',
         'status.loading': '载入中…',
@@ -329,6 +332,7 @@ window.__ModuleLoader__.load({
         'action.fit': 'Show all',
         'action.refresh': 'Refresh',
         'action.save': 'Save',
+        'action.saveToDesktop': 'Save to desktop',
         'action.export': 'Export',
         'action.import': 'Import',
         'action.settings': 'Settings',
@@ -365,6 +369,8 @@ window.__ModuleLoader__.load({
         'action.saveAs': 'Save as…',
         'notice.copied': 'Copied to clipboard',
         'notice.copyFailed': 'Copy failed; downloaded instead',
+        'notice.desktopSaved': 'Desktop shortcut created',
+        'notice.desktopFailed': 'Could not create the desktop shortcut',
         'notice.refreshed': 'Refreshed',
         'notice.exported': 'Exported with {n} embedded image(s)',
         'error.export': 'Could not export',
@@ -6668,6 +6674,15 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
       /** The marquee rectangle in stage coordinates, while one is being dragged. */
       const [marquee, setMarquee] = useState(null)
       const [preview, setPreview] = useState(null)
+      const installPromptRef = useRef(null)
+      useEffect(() => {
+        const onPrompt = (event) => {
+          event.preventDefault()
+          installPromptRef.current = event
+        }
+        window.addEventListener('beforeinstallprompt', onPrompt)
+        return () => window.removeEventListener('beforeinstallprompt', onPrompt)
+      }, [])
       const openPreview = useCallback((entry) => {
         if (entry === null || entry === undefined) return
         const item = entry.assetId ? entry : { ...entry, assetId: entry.id }
@@ -6678,6 +6693,26 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
       const closePreview = useCallback((id) => {
         setPreview((current) => current === null ? current : current.filter((panel) => panel._previewId !== id))
       }, [])
+      const saveToDesktop = async () => {
+        const prompt = installPromptRef.current
+        if (prompt !== null) {
+          prompt.prompt()
+          try {
+            const choice = await prompt.userChoice
+            if (choice?.outcome === 'accepted') setNotice(t('notice.desktopSaved'))
+          } catch {
+            // The browser may ignore a stale prompt; the fallback is still available next click.
+          }
+          installPromptRef.current = null
+          return
+        }
+        try {
+          const folder = await window.GeasyFiles.createDesktopShortcut(window.location.href.split('#')[0], t('panel.title'))
+          setNotice(`${t('notice.desktopSaved')}：${folder}`)
+        } catch (caught) {
+          if (caught?.name !== 'AbortError') setNotice(`${t('notice.desktopFailed')}：${errText(caught)}`)
+        }
+      }
       const [cropTarget, setCropTarget] = useState(null)
       /** The picture being sliced into a grid; null closes the dialog. */
       const [gridTarget, setGridTarget] = useState(null)
@@ -8626,6 +8661,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
           'div',
           { className: 'icv-bar' },
           h('span', { className: 'icv-bar-title' }, t('panel.title')),
+          h(Button, { icon: 'save', onClick: () => void saveToDesktop() }, t('action.saveToDesktop')),
           h(IconButton, { name: 'gear', title: t('action.settings'), onClick: () => setSettingsOpen(true) }),
           h(Button, { icon: 'fit', onClick: fitView }, t('action.fit')),
           /**
