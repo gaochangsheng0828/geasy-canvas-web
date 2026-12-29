@@ -4589,7 +4589,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
         null,
         linked ? h('div', { className: 'icv-linked' },
           h('div', { className: 'icv-text-caption' }, t('text.linked', { n: graph.inputs(node.id).length })),
-          h('textarea', { className: 'icv-text', readOnly: true, value: linked, rows: 2, 'aria-label': t('text.linked', { n: graph.inputs(node.id).length }) }),
+          h('textarea', { className: 'icv-text', readOnly: true, value: linked, rows: 2, 'aria-label': t('text.linked', { n: graph.inputs(node.id).length }), onKeyDown: (event) => event.stopPropagation() }),
         ) : null,
         h(
           'div',
@@ -4736,8 +4736,8 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
             style: expanded ? { minHeight: '200px', maxHeight: '52vh', fontSize: '14px', padding: '14px' } : undefined,
             onChange: onAreaChange,
             onKeyDown: (event) => {
+              event.stopPropagation()
               if (event.key === 'Escape' && picking) {
-                event.stopPropagation()
                 setPicking(false)
               }
             },

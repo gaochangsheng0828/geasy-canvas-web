@@ -1,7 +1,7 @@
 {
-    "version":  "1.12.0-web.5",
+    "version":  "1.12.0-web.6",
     "releasedAt":  "2026-12-28",
-    "notes":  "1.12.0-web.5：修复节点内文字输入后用光标定位会拖动节点的问题。",
+    "notes":  "1.12.0-web.6：修复节点内文字输入框用键盘方向键移动光标时仍会拖动节点的问题。",
     "page":  "https://github.com/gaochangsheng0828/geasy-canvas-web",
-    "share":  "https://mcp.edgeone.site/share/HVPWtYTO_SHDCE8wbzRC2"
+    "share":  "https://mcp.edgeone.site/share/VjzKUdYquKz9Xy8_7kz8r"
 }
