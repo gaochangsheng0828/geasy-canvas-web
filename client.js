@@ -5764,47 +5764,10 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
         if (name && name !== titleText.trim()) props.onPatch(node.id, { title: name, headTitle: name })
       }
 
-      /**
-       * A textarea still edits on click, but a real drag (past 4px) moves the
-       * card instead of selecting text. Everything else that is not a button,
-       * input or select is a drag surface directly (photos included).
-       */
-      const startTextareaDrag = (event) => {
-        const startX = event.clientX
-        const startY = event.clientY
-        const pointerId = event.pointerId
-        let active = true
-        const stop = () => {
-          active = false
-          window.removeEventListener('pointermove', onMove)
-          window.removeEventListener('pointerup', onUp)
-          window.removeEventListener('pointercancel', onUp)
-        }
-        const onMove = (moveEvent) => {
-          if (!active || moveEvent.pointerId !== pointerId) return
-          if (Math.hypot(moveEvent.clientX - startX, moveEvent.clientY - startY) < 4) return
-          stop()
-          if (typeof window.getSelection === 'function') window.getSelection()?.removeAllRanges?.()
-          moveEvent.preventDefault()
-          props.onMoveStart(moveEvent, node)
-        }
-        const onUp = (upEvent) => {
-          if (upEvent.pointerId === pointerId) stop()
-        }
-        window.addEventListener('pointermove', onMove)
-        window.addEventListener('pointerup', onUp)
-        window.addEventListener('pointercancel', onUp)
-      }
-
       const onCardDown = (event) => {
         if (event.button !== 0) return
-        if (event.target.closest('button,input,select,a')) {
+        if (event.target.closest('button,input,select,a,textarea')) {
           props.onSelect(node.id, event)
-          return
-        }
-        if (event.target.closest('textarea')) {
-          props.onSelect(node.id, event)
-          startTextareaDrag(event)
           return
         }
         props.onMoveStart(event, node)
