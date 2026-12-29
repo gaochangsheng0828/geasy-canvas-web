@@ -16,6 +16,8 @@
   const DB = window.GeasyDB
   const DEFAULT_BASE_URL = 'https://sub-proxy-us.65535.space'
   const DEFAULT_MODEL = 'gpt-image-2.5-flare'
+  const DEFAULT_GENERATION_QUALITY = '2K'
+  const GENERATION_QUALITIES = ['1K', '2K', '4K']
   const FALLBACK_MODELS = [
     { value: 'gpt-image-2.5-flare', label: 'gpt-image-2.5-flare' },
     { value: 'gpt-image-2.5-sunburst', label: 'gpt-image-2.5-sunburst' },
@@ -340,6 +342,9 @@
     return {
       baseUrl,
       model: byName,
+      generationQuality: GENERATION_QUALITIES.includes(stored.generationQuality)
+        ? stored.generationQuality
+        : DEFAULT_GENERATION_QUALITY,
       defaultSize: typeof stored.defaultSize === 'string' ? stored.defaultSize : '',
       hasKey: key !== '',
       keyMask: key === '' ? '' : `${key.slice(0, 4)}…${key.slice(-4)}`,
@@ -362,6 +367,11 @@
         typeof body.model === 'string' && body.model.trim() !== ''
           ? body.model.trim()
           : (current.model ?? DEFAULT_MODEL),
+      generationQuality: GENERATION_QUALITIES.includes(body.generationQuality)
+        ? body.generationQuality
+        : (GENERATION_QUALITIES.includes(current.generationQuality)
+            ? current.generationQuality
+            : DEFAULT_GENERATION_QUALITY),
       defaultSize: typeof body.defaultSize === 'string' ? body.defaultSize : (current.defaultSize ?? ''),
     }
     await DB.kvSet('settings', next)

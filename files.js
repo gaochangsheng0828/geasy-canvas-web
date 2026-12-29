@@ -259,6 +259,32 @@
   }
 
   /**
+   * Write the canvas autosave into the chosen image folder.
+   *
+   * Autosave never prompts for a permission: without an already granted
+   * directory it reports `no-directory` / `no-permission` so the panel can
+   * show "未保存" instead of pretending the document reached the folder.
+   */
+  async function saveDocument(fileName, text) {
+    if (state.handle === null) {
+      const error = new Error('尚未选择图片保存目录。')
+      error.code = 'no-directory'
+      throw error
+    }
+    const permission = await query(state.handle)
+    const changed = state.permission !== permission
+    state.permission = permission
+    if (changed) emit()
+    if (permission !== 'granted') {
+      const error = new Error('图片保存目录没有写入权限。')
+      error.code = 'no-permission'
+      throw error
+    }
+    const name = await write(state.handle, fileName, new Blob([String(text)], { type: 'application/json' }))
+    return { mode: 'dir', name }
+  }
+
+  /**
    * Write every picture already stored in IndexedDB into the chosen folder.
    * Files whose name already exists are left alone (the name is the content
    * hash, so an existing file is the same picture). Returns how many new files
@@ -304,6 +330,7 @@
     clearDirectory,
     saveBlob,
     mirrorAsset,
+    saveDocument,
     copyAllAssets,
     safeName,
     browserDownload,

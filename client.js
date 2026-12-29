@@ -93,6 +93,8 @@ window.__ModuleLoader__.load({
         'status.saved': '已保存',
         'status.saving': '保存中…',
         'status.saveFailed': '保存失败',
+        'status.unsaved': '未保存',
+        'status.unsavedHint': '尚未设置或授权图片保存目录，设置后才会自动保存',
         'status.generating': '生成中…',
         'status.refreshing': '刷新中…',
         'status.failed': '失败',
@@ -142,6 +144,7 @@ window.__ModuleLoader__.load({
         'ratio.auto': '自动',
         'label.resolution': '分辨率',
         'label.quality': '质量',
+        'label.generationQuality': '模型生成质量',
         'label.complexity': '复杂度',
   'option.default': '默认',
         'option.low': '低',
@@ -214,7 +217,9 @@ window.__ModuleLoader__.load({
         'preview.compare': '图片对比',
         'preview.maximize': '最大化预览',
         'preview.restore': '还原预览',
-        'preview.resize': '拖动边角调整预览面板大小',
+        'preview.resize': '拖动边缘或四角调整预览面板大小',
+        'preview.dual': '双栏对比',
+        'preview.dualNeedsTwo': '打开两个预览窗口后可使用双栏对比',
       'theme.toDark': '切换到暗色',
         'annotate.title': '标注',
         'annotate.pen': '画笔',
@@ -381,6 +386,8 @@ window.__ModuleLoader__.load({
         'status.saved': 'Saved',
         'status.saving': 'Saving…',
         'status.saveFailed': 'Save failed',
+        'status.unsaved': 'Not saved',
+        'status.unsavedHint': 'No writable image save folder. Choose one in Settings to enable autosave.',
         'status.generating': 'Generating…',
         'status.refreshing': 'Refreshing…',
         'status.failed': 'Failed',
@@ -430,6 +437,7 @@ window.__ModuleLoader__.load({
         'ratio.auto': 'Auto',
         'label.resolution': 'Resolution',
         'label.quality': 'Quality',
+        'label.generationQuality': 'Generation quality',
         'label.complexity': 'Complexity',
         'option.default': 'Default',
         'option.low': 'Low',
@@ -502,7 +510,9 @@ window.__ModuleLoader__.load({
         'preview.compare': 'Image compare',
         'preview.maximize': 'Maximize preview',
         'preview.restore': 'Restore preview',
-        'preview.resize': 'Drag a corner to resize the preview panel',
+        'preview.resize': 'Drag an edge or corner to resize the preview panel',
+        'preview.dual': 'Split compare',
+        'preview.dualNeedsTwo': 'Open two preview windows to use Split compare',
       'theme.toDark': 'Switch to dark',
         'annotate.title': 'Annotate',
         'annotate.pen': 'Pen',
@@ -614,7 +624,10 @@ window.__ModuleLoader__.load({
     const RESOLUTIONS = ['1K', '2K', '4K']
     /** The ratio a new card starts on. */
     const DEFAULT_RATIO = AUTO_RATIO
+    /** Legacy 1K/2K reading for stored pixel sizes; new cards use the setting. */
     const DEFAULT_RESOLUTION = '1K'
+    const DEFAULT_GENERATION_QUALITY = '2K'
+    const AUTOSAVE_FILE = 'Geasy简单画布-自动保存.json'
     const RATIO_BASE = {
       '1:1': [1024, 1024],
       '4:3': [1360, 1020],
@@ -663,7 +676,7 @@ window.__ModuleLoader__.load({
     function resolutionOfNode(node) {
       if (typeof node?.resolution === 'string' && RESOLUTIONS.includes(node.resolution)) return node.resolution
       if (typeof node?.size === 'string' && /^\d+x\d+$/u.test(node.size)) return pickersFrom(node.size).resolution
-      return DEFAULT_RESOLUTION
+      return DEFAULT_GENERATION_QUALITY
     }
 
     /** 4K is offered only on the model families that accepted it upstream. */
@@ -1885,12 +1898,12 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
 .icv-crop-rect{position:absolute;border:1px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.45);cursor:move;touch-action:none;box-sizing:border-box}
 .icv-crop-handle{position:absolute;width:12px;height:12px;border-radius:2px;background:#fff;border:1px solid rgba(0,0,0,.4);box-sizing:border-box}
 .icv-crop-grid{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(to right, rgba(255,255,255,.32) 1px, transparent 1px),linear-gradient(to bottom, rgba(255,255,255,.32) 1px, transparent 1px);background-size:33.333% 33.333%}
-.icv-lightbox-float{position:fixed;z-index:75;display:flex;flex-direction:column;width:min(1040px,calc(100vw - 24px));max-height:92vh;border-radius:12px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-overlay);color:var(--dsw-alias-label-primary);box-shadow:0 18px 60px rgba(0,0,0,.45);overflow:hidden}
+.icv-lightbox-float{position:fixed;z-index:75;box-sizing:border-box;display:flex;flex-direction:column;width:min(1040px,calc(100vw - 24px));max-height:92vh;border-radius:12px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-overlay);color:var(--dsw-alias-label-primary);box-shadow:0 18px 60px rgba(0,0,0,.45);overflow:hidden}
 .icv-lightbox-head{cursor:move;user-select:none}
 .icv-lightbox-view{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:rgba(0,0,0,.28);width:100%;flex:1;min-height:0;touch-action:none;cursor:zoom-in}
 .icv-lightbox-view[data-zoomed="true"]{cursor:grab}
 .icv-lightbox-view[data-dragging="true"]{cursor:grabbing}
-.icv-lightbox-img{display:block;max-width:100%;max-height:100%;object-fit:contain;transform-origin:center center;transition:transform .06s linear;will-change:transform;pointer-events:none;user-select:none}
+.icv-lightbox-img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;transform-origin:center center;transition:transform .06s linear;will-change:transform;pointer-events:none;user-select:none}
 .icv-lightbox-view[data-dragging="true"] .icv-lightbox-img{transition:none}
 .icv-lightbox-resize{position:absolute;width:16px;height:16px;z-index:6;opacity:.65}
 .icv-lightbox-resize:hover{opacity:1}
@@ -1898,6 +1911,10 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
 .icv-lightbox-resize-ne{right:0;top:0;cursor:nesw-resize;background:linear-gradient(225deg,var(--dsw-alias-brand-primary) 0 28%,transparent 28%)}
 .icv-lightbox-resize-sw{left:0;bottom:0;cursor:nesw-resize;background:linear-gradient(45deg,var(--dsw-alias-brand-primary) 0 28%,transparent 28%)}
 .icv-lightbox-resize-se{right:0;bottom:0;cursor:nwse-resize;background:linear-gradient(315deg,var(--dsw-alias-brand-primary) 0 28%,transparent 28%)}
+.icv-lightbox-resize-n{left:16px;right:16px;top:0;height:6px;width:auto;cursor:ns-resize;background:transparent}
+.icv-lightbox-resize-s{left:16px;right:16px;bottom:0;height:6px;width:auto;cursor:ns-resize;background:transparent}
+.icv-lightbox-resize-e{top:16px;bottom:16px;right:0;width:6px;height:auto;cursor:ew-resize;background:transparent}
+.icv-lightbox-resize-w{top:16px;bottom:16px;left:0;width:6px;height:auto;cursor:ew-resize;background:transparent}
 .icv-lightbox-zoom-side{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 4px;border-radius:999px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);opacity:.92;z-index:2}
 .icv-lightbox-zoom-label{font-size:10px;color:var(--dsw-alias-label-secondary);letter-spacing:.05em}
 .icv-lightbox-zoom-slider{writing-mode:vertical-lr;direction:rtl;width:22px;height:190px;margin:0;accent-color:var(--dsw-alias-brand-primary);cursor:pointer}
@@ -1978,6 +1995,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
       palette: 'M12 3a9 9 0 1 0 0 18h1.6a1.8 1.8 0 0 0 1.3-3.1 1.8 1.8 0 0 1 1.3-3.1H19a2 2 0 0 0 2-2A9 9 0 0 0 12 3zM8 9h.01M12 7h.01M16 9h.01M7.5 13.5h.01',
       upscale: 'M9 15L15 9M15 9H10.2M15 9v4.8M4 4h16v16H4z',
       layout: 'M4 4h16v16H4zM4 10h16M10 10v10',
+      dual: 'M4 4h16v16H4zM12 4v16',
       key: 'M14.5 9.5a4 4 0 1 0-3.9 5H12l1.5 1.5L15 14.5l1 1L17.5 14l1-1-2.6-2.6a4 4 0 0 0-1.4-.9z',
       check: 'M4 12.5 9 17.5 20 6.5',
       copy: 'M9 9h9a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zM6 15H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v1',
@@ -2492,7 +2510,14 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
             ),
       )
     }
-    function Lightbox({ item, offsetIndex = 0, t, onClose, onCrop, onGrid, onUseAsReference, onAnnotate, onNotice }) {
+    function dualPreviewRect(slot) {
+      const half = Math.floor(window.innerWidth / 2)
+      return slot === 'left'
+        ? { x: 0, y: 0, w: half, h: window.innerHeight }
+        : { x: half, y: 0, w: window.innerWidth - half, h: window.innerHeight }
+    }
+
+    function Lightbox({ item, offsetIndex = 0, t, onClose, onCrop, onGrid, onUseAsReference, onAnnotate, onNotice, onDual, previewCount = 1, splitToken = 0, dualSlot = null }) {
       const first = item
       const viewportRef = useRef(null)
       const [zoom, setZoom] = useState(1)
@@ -2502,6 +2527,8 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
       viewRef.current = { zoom, offset }
       const [menu, setMenu] = useState(null)
       const [maximized, setMaximized] = useState(false)
+      const [arrangedSlot, setArrangedSlot] = useState(null)
+      const lastSplitToken = useRef(Number(splitToken) || 0)
       const [rect, setRect] = useState(() => {
         const w = Math.min(1040, window.innerWidth - 24)
         const h = Math.min(760, window.innerHeight - 80)
@@ -2514,6 +2541,26 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
         }
       })
 
+      useEffect(() => {
+        if (splitToken === lastSplitToken.current) return
+        lastSplitToken.current = splitToken
+        if (dualSlot === null) return
+        setMaximized(false)
+        setArrangedSlot(dualSlot)
+        setRect(dualPreviewRect(dualSlot))
+      }, [splitToken, dualSlot])
+
+      useEffect(() => {
+        if (arrangedSlot === null) return undefined
+        const onWindowResize = () => setRect(dualPreviewRect(arrangedSlot))
+        window.addEventListener('resize', onWindowResize)
+        return () => window.removeEventListener('resize', onWindowResize)
+      }, [arrangedSlot])
+
+      useEffect(() => {
+        if (previewCount !== 2 && arrangedSlot !== null) setArrangedSlot(null)
+      }, [previewCount, arrangedSlot])
+
       const reset = () => {
         setZoom(1)
         setOffset({ x: 0, y: 0 })
@@ -2523,6 +2570,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
         if (maximized || event.button !== 0 || event.target.closest?.('button, input, a')) return
         event.preventDefault()
         event.stopPropagation()
+        setArrangedSlot(null)
         const startX = event.clientX
         const startY = event.clientY
         const origin = rect
@@ -2543,27 +2591,30 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
         window.addEventListener('pointercancel', up)
       }
 
-      const beginResize = (event, corner) => {
+      const beginResize = (event, direction) => {
         if (maximized || event.button !== 0) return
         event.preventDefault()
         event.stopPropagation()
+        setArrangedSlot(null)
         const startX = event.clientX
         const startY = event.clientY
         const origin = rect
-        const signX = corner.includes('e') ? 1 : -1
-        const signY = corner.includes('s') ? 1 : -1
+        const east = direction.includes('e')
+        const west = direction.includes('w')
+        const south = direction.includes('s')
+        const north = direction.includes('n')
         const move = (moveEvent) => {
           const dx = moveEvent.clientX - startX
           const dy = moveEvent.clientY - startY
-          let width = origin.w
-          let height = origin.h
-          let x = origin.x
-          let y = origin.y
-          if (signX > 0) width = Math.max(320, origin.w + dx)
-          else { width = Math.max(320, origin.w - dx); x = origin.x + dx }
-          if (signY > 0) height = Math.max(240, origin.h + dy)
-          else { height = Math.max(240, origin.h - dy); y = origin.y + dy }
-          setRect({ x: Math.max(0, x), y: Math.max(0, y), w: width, h: height })
+          let left = origin.x
+          let top = origin.y
+          let right = origin.x + origin.w
+          let bottom = origin.y + origin.h
+          if (west) left = clamp(origin.x + dx, 0, right - 320)
+          if (east) right = clamp(right + dx, left + 320, window.innerWidth)
+          if (north) top = clamp(origin.y + dy, 0, bottom - 240)
+          if (south) bottom = clamp(bottom + dy, top + 240, window.innerHeight)
+          setRect({ x: left, y: top, w: right - left, h: bottom - top })
         }
         const up = () => {
           window.removeEventListener('pointermove', move)
@@ -2671,7 +2722,14 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
           'aria-label': t('action.preview'),
           style: maximized
             ? { left: 0, top: 0, width: '100vw', height: '100vh', maxHeight: '100vh', borderRadius: 0 }
-            : { left: `${String(rect.x)}px`, top: `${String(rect.y)}px`, width: `${String(rect.w)}px`, height: `${String(rect.h)}px` },
+            : {
+                left: `${String(rect.x)}px`,
+                top: `${String(rect.y)}px`,
+                width: `${String(rect.w)}px`,
+                height: `${String(rect.h)}px`,
+                maxHeight: '100vh',
+                ...(arrangedSlot === null ? {} : { borderRadius: 0 }),
+              },
           onPointerDown: (event) => event.stopPropagation(),
         },
         h(
@@ -2681,7 +2739,14 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
           h('span', null, t('action.preview')),
           h('div', { className: 'icv-spacer' }),
           h('span', { className: 'icv-mono' }, `${String(first.width ?? '?')} × ${String(first.height ?? '?')}`),
-          h(IconButton, { name: maximized ? 'collapseRight' : 'expand', title: maximized ? t('preview.restore') : t('preview.maximize'), onClick: () => setMaximized((value) => !value) }),
+          h(IconButton, {
+            name: maximized ? 'collapseRight' : 'expand',
+            title: maximized ? t('preview.restore') : t('preview.maximize'),
+            onClick: () => {
+              setArrangedSlot(null)
+              setMaximized((value) => !value)
+            },
+          }),
           h(IconButton, { name: 'close', title: t('action.close'), onClick: onClose }),
         ),
         h(
@@ -2738,11 +2803,21 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
           h(Button, { icon: 'grid', onClick: () => onGrid(first) }, t('grid.title')),
           h(Button, { icon: 'pen', onClick: () => onAnnotate(first) }, t('annotate.title')),
           h(Button, { icon: 'link', onClick: () => onUseAsReference(first) }, t('action.asReference')),
+          h(Button, {
+            icon: 'dual',
+            disabled: previewCount !== 2,
+            title: previewCount === 2 ? t('preview.dual') : t('preview.dualNeedsTwo'),
+            onClick: onDual,
+          }, t('preview.dual')),
           h('div', { className: 'icv-spacer' }),
           h('span', { className: 'icv-mono' }, t('preview.zoomHint')),
           h('span', { className: 'icv-mono' }, first.assetId ?? ''),
         ),
         maximized ? null : [
+          h('div', { key: 'n', className: 'icv-lightbox-resize icv-lightbox-resize-n', title: t('preview.resize'), onPointerDown: (event) => beginResize(event, 'n') }),
+          h('div', { key: 'e', className: 'icv-lightbox-resize icv-lightbox-resize-e', title: t('preview.resize'), onPointerDown: (event) => beginResize(event, 'e') }),
+          h('div', { key: 's', className: 'icv-lightbox-resize icv-lightbox-resize-s', title: t('preview.resize'), onPointerDown: (event) => beginResize(event, 's') }),
+          h('div', { key: 'w', className: 'icv-lightbox-resize icv-lightbox-resize-w', title: t('preview.resize'), onPointerDown: (event) => beginResize(event, 'w') }),
           h('div', { key: 'nw', className: 'icv-lightbox-resize icv-lightbox-resize-nw', title: t('preview.resize'), onPointerDown: (event) => beginResize(event, 'nw') }),
           h('div', { key: 'ne', className: 'icv-lightbox-resize icv-lightbox-resize-ne', title: t('preview.resize'), onPointerDown: (event) => beginResize(event, 'ne') }),
           h('div', { key: 'sw', className: 'icv-lightbox-resize icv-lightbox-resize-sw', title: t('preview.resize'), onPointerDown: (event) => beginResize(event, 'sw') }),
@@ -3992,6 +4067,9 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
 ﻿    function SettingsDialog({ settings, t, onClose, onSaved }) {
       const [baseUrl, setBaseUrl] = useState(settings.baseUrl ?? '')
       const [apiKey, setApiKey] = useState('')
+      const [generationQuality, setGenerationQuality] = useState(
+        RESOLUTIONS.includes(settings.generationQuality) ? settings.generationQuality : DEFAULT_GENERATION_QUALITY,
+      )
       const [busy, setBusy] = useState(false)
       const [message, setMessage] = useState('')
       const [error, setError] = useState('')
@@ -4091,6 +4169,22 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
             h(
               'div',
               { className: 'icv-field' },
+              h('label', { htmlFor: 'icv-generation-quality' }, t('label.generationQuality')),
+              h(
+                'select',
+                {
+                  id: 'icv-generation-quality',
+                  className: 'icv-select',
+                  style: { maxWidth: '100%' },
+                  value: generationQuality,
+                  onChange: (event) => setGenerationQuality(event.target.value),
+                },
+                ...RESOLUTIONS.map((tier) => h('option', { key: tier, value: tier }, tier)),
+              ),
+            ),
+            h(
+              'div',
+              { className: 'icv-field' },
               h('label', null, t('settings.folderTitle')),
               h(Button, {
                 ghost: true,
@@ -4125,7 +4219,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
                 icon: 'save',
                 disabled: busy,
                 onClick: () => {
-                  const body = { baseUrl }
+                  const body = { baseUrl, generationQuality }
                   if (apiKey.trim() !== '') body.apiKey = apiKey.trim()
                   void put(body)
                 },
@@ -6641,6 +6735,9 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
       const [notice, setNotice] = useState('')
       const [saveState, setSaveState] = useState('idle')
       const [saveError, setSaveError] = useState('')
+      const [folderReady, setFolderReady] = useState(false)
+      const folderReadyRef = useRef(false)
+      const folderWriteRef = useRef(Promise.resolve())
       const [selectedIds, setSelectedIds] = useState(() => new Set())
       /**
        * One card, or a set of them.
@@ -6676,6 +6773,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
       /** The marquee rectangle in stage coordinates, while one is being dragged. */
       const [marquee, setMarquee] = useState(null)
       const [preview, setPreview] = useState(null)
+      const [previewSplitToken, setPreviewSplitToken] = useState(0)
       const installPromptRef = useRef(null)
       useEffect(() => {
         const onPrompt = (event) => {
@@ -6695,6 +6793,13 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
       const closePreview = useCallback((id) => {
         setPreview((current) => current === null ? current : current.filter((panel) => panel._previewId !== id))
       }, [])
+      const arrangeDualPreview = useCallback(() => {
+        if (preview === null || preview.length !== 2) {
+          setNotice(t('preview.dualNeedsTwo'))
+          return
+        }
+        setPreviewSplitToken((current) => current + 1)
+      }, [preview, t])
       const saveToDesktop = async () => {
         const prompt = installPromptRef.current
         if (prompt !== null) {
@@ -6840,20 +6945,55 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
         if (!loadedOk.current) return
         const seq = saveSeq.current + 1
         saveSeq.current = seq
+        const board = serializable(docRef.current)
         setSaveState('saving')
         try {
           await requestJson('/state', {
             method: 'PUT',
             headers: { 'content-type': 'application/json' },
-            body: JSON.stringify(serializable(docRef.current)),
+            body: JSON.stringify(board),
           })
-          if (seq < savedSeq.current) return
-          savedSeq.current = seq
-          setSaveState('saved')
-          setSaveError('')
         } catch (caught) {
+          if (seq !== saveSeq.current) return
           setSaveState('error')
           setSaveError(errText(caught))
+          return
+        }
+        if (seq < savedSeq.current) return
+        savedSeq.current = seq
+        if (!folderReadyRef.current || window.GeasyFiles === undefined) {
+          setSaveState('unsaved')
+          setSaveError('')
+          return
+        }
+        const payload = {
+          ...board,
+          format: 'dsh-image-canvas-autosave',
+          version: 1,
+          savedAt: new Date().toISOString(),
+        }
+        const write = folderWriteRef.current.then(async () => {
+          if (seq !== saveSeq.current) return { mode: 'stale' }
+          try {
+            await window.GeasyFiles.saveDocument(AUTOSAVE_FILE, JSON.stringify(payload, null, 2))
+            return { mode: 'saved' }
+          } catch (caught) {
+            const mode = caught?.code === 'no-directory' || caught?.code === 'no-permission' ? 'unsaved' : 'error'
+            return { mode, error: errText(caught) }
+          }
+        })
+        folderWriteRef.current = write.then(() => undefined)
+        const outcome = await write
+        if (outcome.mode === 'stale' || seq !== saveSeq.current) return
+        if (outcome.mode === 'saved') {
+          setSaveState('saved')
+          setSaveError('')
+        } else if (outcome.mode === 'unsaved') {
+          setSaveState('unsaved')
+          setSaveError(outcome.error)
+        } else {
+          setSaveState('error')
+          setSaveError(outcome.error)
         }
       }, [serializable])
 
@@ -6866,6 +7006,23 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
           void flush()
         }, 650)
       }, [flush])
+
+      useEffect(() => {
+        if (window.GeasyFiles === undefined) return undefined
+        const initial = window.GeasyFiles.state()
+        let wasReady = initial.selected === true && initial.permission === 'granted'
+        return window.GeasyFiles.subscribe((next) => {
+          const ready = next?.selected === true && next?.permission === 'granted'
+          folderReadyRef.current = ready
+          setFolderReady(ready)
+          if (ready && !wasReady && loadedOk.current) scheduleSave()
+          wasReady = ready
+        })
+      }, [scheduleSave])
+
+      useEffect(() => {
+        if (loaded && folderReady && saveState === 'idle') scheduleSave()
+      }, [loaded, folderReady, saveState, scheduleSave])
 
       /**
        * On the way out, flush instead of dropping the pending save.
@@ -6908,7 +7065,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
           try {
             setSettings(await requestJson('/settings', { method: 'GET' }))
           } catch {
-            setSettings({ baseUrl: '', model: '', defaultSize: '', hasKey: false, keyMask: '', models: [], videoModels: [] })
+            setSettings({ baseUrl: '', model: '', generationQuality: '2K', defaultSize: '', hasKey: false, keyMask: '', models: [], videoModels: [] })
           }
         })()
         return () => {
@@ -7890,7 +8047,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
           // custom model name), not on an empty value the picker would guess at.
           model: lastModelsRef.current.image || (typeof settings?.model === 'string' && settings.model !== '' ? settings.model : DEFAULT_MODEL),
           size: DEFAULT_RATIO,
-          resolution: DEFAULT_RESOLUTION,
+          resolution: RESOLUTIONS.includes(settings?.generationQuality) ? settings.generationQuality : DEFAULT_GENERATION_QUALITY,
           count: 1,
           status: 'ready',
           history: [],
@@ -8613,6 +8770,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
 
       const view = doc.view
       const zoomLabel = `${String(Math.round(view.k * 100))}%`
+      const saveStatus = folderReady ? saveState : 'unsaved'
       const mod = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl'
       const selectedGroup = doc.groups.find(group => group.nodeIds.length === selectedIds.size && group.nodeIds.every(id => selectedIds.has(id)))
       const hint = copiedCount ? t('panel.copied', { n: copiedCount, mod })
@@ -8683,9 +8841,10 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
             refreshing ? t('status.refreshing') : t('action.refresh'),
           ),
           h('div', { className: 'icv-spacer' }),
-          saveState === 'saved' ? h('span', { className: 'icv-chip icv-chip-ok' }, t('status.saved')) : null,
-          saveState === 'saving' ? h('span', { className: 'icv-chip' }, t('status.saving')) : null,
-          saveState === 'error' ? h('span', { className: 'icv-chip icv-chip-error', title: saveError }, t('status.saveFailed')) : null,
+          saveStatus === 'saved' ? h('span', { className: 'icv-chip icv-chip-ok' }, t('status.saved')) : null,
+          saveStatus === 'saving' ? h('span', { className: 'icv-chip' }, t('status.saving')) : null,
+          saveStatus === 'unsaved' ? h('span', { className: 'icv-chip icv-chip-error', title: t('status.unsavedHint') }, t('status.unsaved')) : null,
+          saveStatus === 'error' ? h('span', { className: 'icv-chip icv-chip-error', title: saveError }, t('status.saveFailed')) : null,
           settings !== null && !settings.hasKey
             ? h(
                 'button',
@@ -8730,7 +8889,17 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
                 })
               : null,
           ),
-          h('span', { className: 'icv-sr', role: 'status', 'aria-live': 'polite' }, saveState === 'error' ? t('status.saveFailed') : saveState === 'saving' ? t('status.saving') : t('status.saved')),
+          h(
+            'span',
+            { className: 'icv-sr', role: 'status', 'aria-live': 'polite' },
+            saveStatus === 'unsaved'
+              ? t('status.unsaved')
+              : saveStatus === 'error'
+                ? t('status.saveFailed')
+                : saveStatus === 'saving'
+                  ? t('status.saving')
+                  : saveStatus === 'saved' ? t('status.saved') : '',
+          ),
           h(Button, { icon: 'export', onClick: exportBoard }, t('action.export')),
           h(Button, { icon: 'import', onClick: () => importRef.current?.click() }, t('action.import')),
             h(Button, { icon: 'history', onClick: () => setLibraryOpen(true) }, t('library.title')),
@@ -9062,6 +9231,10 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
               offsetIndex: index,
               t,
               onNotice: setNotice,
+              onDual: arrangeDualPreview,
+              previewCount: preview.length,
+              splitToken: previewSplitToken,
+              dualSlot: preview.length === 2 ? (index === 0 ? 'left' : 'right') : null,
               onClose: () => closePreview(panel._previewId),
               onCrop: (node) => {
                 closePreview(panel._previewId)

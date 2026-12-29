@@ -1,7 +1,7 @@
 {
-    "version": "1.12.0-web.11",
-    "releasedAt": "2026-12-28",
-    "notes": "1.12.0-web.11：点左上角「Geasy简单画布」文字即可把页面快捷方式保存到桌面（不再另设按钮）。",
+    "version": "1.12.0-web.12",
+    "releasedAt": "2026-12-29",
+    "notes": "1.12.0-web.12：画布自动保存到图片保存目录（未设置目录时红色「未保存」）；设置新增模型生成质量默认2K；预览窗支持拖边缩放和双栏铺满对比。",
     "page": "https://github.com/gaochangsheng0828/geasy-canvas-web",
-    "share": "https://mcp.edgeone.site/share/c8qoNadcsO5lPy8MIR3bp"
+    "share": "https://mcp.edgeone.site/share/uFRf4PMk9ANhXa1mIt5FU"
 }
