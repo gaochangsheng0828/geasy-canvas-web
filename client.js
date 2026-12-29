@@ -209,6 +209,9 @@ window.__ModuleLoader__.load({
         'preview.zoom': '缩放',
         'preview.zoomSliderHint': '向上放大 · 向下缩小',
         'preview.compare': '图片对比',
+        'preview.maximize': '最大化预览',
+        'preview.restore': '还原预览',
+        'preview.resize': '拖动边角调整预览面板大小',
       'theme.toDark': '切换到暗色',
         'annotate.title': '标注',
         'annotate.pen': '画笔',
@@ -491,6 +494,9 @@ window.__ModuleLoader__.load({
         'preview.zoom': 'Zoom',
         'preview.zoomSliderHint': 'Drag up to zoom in · drag down to zoom out',
         'preview.compare': 'Image compare',
+        'preview.maximize': 'Maximize preview',
+        'preview.restore': 'Restore preview',
+        'preview.resize': 'Drag a corner to resize the preview panel',
       'theme.toDark': 'Switch to dark',
         'annotate.title': 'Annotate',
         'annotate.pen': 'Pen',
@@ -1873,17 +1879,17 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
 .icv-crop-grid{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(to right, rgba(255,255,255,.32) 1px, transparent 1px),linear-gradient(to bottom, rgba(255,255,255,.32) 1px, transparent 1px);background-size:33.333% 33.333%}
 .icv-lightbox-float{position:fixed;z-index:75;display:flex;flex-direction:column;width:min(1040px,calc(100vw - 24px));max-height:92vh;border-radius:12px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-overlay);color:var(--dsw-alias-label-primary);box-shadow:0 18px 60px rgba(0,0,0,.45);overflow:hidden}
 .icv-lightbox-head{cursor:move;user-select:none}
-.icv-lightbox-view{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:rgba(0,0,0,.28);width:100%;height:74vh;touch-action:none;cursor:zoom-in}
+.icv-lightbox-view{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:rgba(0,0,0,.28);width:100%;flex:1;min-height:0;touch-action:none;cursor:zoom-in}
 .icv-lightbox-view[data-zoomed="true"]{cursor:grab}
 .icv-lightbox-view[data-dragging="true"]{cursor:grabbing}
 .icv-lightbox-img{display:block;max-width:100%;max-height:100%;object-fit:contain;transform-origin:center center;transition:transform .06s linear;will-change:transform;pointer-events:none;user-select:none}
 .icv-lightbox-view[data-dragging="true"] .icv-lightbox-img{transition:none}
-.icv-lightbox-pane{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-width:0;min-height:0;overflow:hidden}
-.icv-lightbox-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1fr;gap:3px;padding:3px;background:#11151d}
-.icv-lightbox-compare.icv-lightbox-fill-four{grid-template-rows:repeat(2,minmax(0,1fr))}
-.icv-lightbox-compare .icv-lightbox-pane{background:#0b0f17;border-radius:4px}
-.icv-lightbox-pane-empty{border:1px dashed var(--dsw-alias-border-l2);border-radius:4px}
-.icv-lightbox-index{position:absolute;left:6px;top:6px;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:11px;font-weight:700}
+.icv-lightbox-resize{position:absolute;width:16px;height:16px;z-index:6;opacity:.65}
+.icv-lightbox-resize:hover{opacity:1}
+.icv-lightbox-resize-nw{left:0;top:0;cursor:nwse-resize;background:linear-gradient(135deg,var(--dsw-alias-brand-primary) 0 28%,transparent 28%)}
+.icv-lightbox-resize-ne{right:0;top:0;cursor:nesw-resize;background:linear-gradient(225deg,var(--dsw-alias-brand-primary) 0 28%,transparent 28%)}
+.icv-lightbox-resize-sw{left:0;bottom:0;cursor:nesw-resize;background:linear-gradient(45deg,var(--dsw-alias-brand-primary) 0 28%,transparent 28%)}
+.icv-lightbox-resize-se{right:0;bottom:0;cursor:nwse-resize;background:linear-gradient(315deg,var(--dsw-alias-brand-primary) 0 28%,transparent 28%)}
 .icv-lightbox-zoom-side{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 4px;border-radius:999px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);opacity:.92;z-index:2}
 .icv-lightbox-zoom-label{font-size:10px;color:var(--dsw-alias-label-secondary);letter-spacing:.05em}
 .icv-lightbox-zoom-slider{writing-mode:vertical-lr;direction:rtl;width:22px;height:190px;margin:0;accent-color:var(--dsw-alias-brand-primary);cursor:pointer}
@@ -2478,9 +2484,8 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
             ),
       )
     }
-    function Lightbox({ items, t, onClose, onCrop, onGrid, onUseAsReference, onAnnotate }) {
-      const list = Array.isArray(items) ? items : []
-      const first = list[0] ?? { assetId: '' }
+    function Lightbox({ item, offsetIndex = 0, t, onClose, onCrop, onGrid, onUseAsReference, onAnnotate, onNotice }) {
+      const first = item
       const viewportRef = useRef(null)
       const [zoom, setZoom] = useState(1)
       const [offset, setOffset] = useState({ x: 0, y: 0 })
@@ -2488,10 +2493,18 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
       const viewRef = useRef({ zoom: 1, offset: { x: 0, y: 0 } })
       viewRef.current = { zoom, offset }
       const [menu, setMenu] = useState(null)
-      const [pos, setPos] = useState(() => ({
-        x: Math.max(12, Math.round((window.innerWidth - Math.min(1040, window.innerWidth - 24)) / 2)),
-        y: 64,
-      }))
+      const [maximized, setMaximized] = useState(false)
+      const [rect, setRect] = useState(() => {
+        const w = Math.min(1040, window.innerWidth - 24)
+        const h = Math.min(760, window.innerHeight - 80)
+        const step = ((Number(offsetIndex) || 0) % 8) * 24
+        return {
+          x: Math.min(Math.max(12, Math.round((window.innerWidth - w) / 2) + step), Math.max(0, window.innerWidth - 120)),
+          y: Math.min(64 + step, Math.max(0, window.innerHeight - 80)),
+          w,
+          h,
+        }
+      })
 
       const reset = () => {
         setZoom(1)
@@ -2499,17 +2512,50 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
       }
 
       const beginWindowDrag = (event) => {
-        if (event.button !== 0 || event.target.closest?.('button, input, a')) return
+        if (maximized || event.button !== 0 || event.target.closest?.('button, input, a')) return
         event.preventDefault()
         event.stopPropagation()
         const startX = event.clientX
         const startY = event.clientY
-        const origin = pos
+        const origin = rect
         const move = (moveEvent) => {
-          setPos({
+          setRect((current) => ({
+            ...current,
             x: Math.max(0, Math.min(window.innerWidth - 60, origin.x + moveEvent.clientX - startX)),
             y: Math.max(0, Math.min(window.innerHeight - 40, origin.y + moveEvent.clientY - startY)),
-          })
+          }))
+        }
+        const up = () => {
+          window.removeEventListener('pointermove', move)
+          window.removeEventListener('pointerup', up)
+          window.removeEventListener('pointercancel', up)
+        }
+        window.addEventListener('pointermove', move)
+        window.addEventListener('pointerup', up)
+        window.addEventListener('pointercancel', up)
+      }
+
+      const beginResize = (event, corner) => {
+        if (maximized || event.button !== 0) return
+        event.preventDefault()
+        event.stopPropagation()
+        const startX = event.clientX
+        const startY = event.clientY
+        const origin = rect
+        const signX = corner.includes('e') ? 1 : -1
+        const signY = corner.includes('s') ? 1 : -1
+        const move = (moveEvent) => {
+          const dx = moveEvent.clientX - startX
+          const dy = moveEvent.clientY - startY
+          let width = origin.w
+          let height = origin.h
+          let x = origin.x
+          let y = origin.y
+          if (signX > 0) width = Math.max(320, origin.w + dx)
+          else { width = Math.max(320, origin.w - dx); x = origin.x + dx }
+          if (signY > 0) height = Math.max(240, origin.h + dy)
+          else { height = Math.max(240, origin.h - dy); y = origin.y + dy }
+          setRect({ x: Math.max(0, x), y: Math.max(0, y), w: width, h: height })
         }
         const up = () => {
           window.removeEventListener('pointermove', move)
@@ -2526,18 +2572,16 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
         if (viewport === null) return
         const onWheel = (event) => {
           event.preventDefault()
-          const rect = viewport.getBoundingClientRect()
-          const px = event.clientX - rect.left
-          const py = event.clientY - rect.top
+          const box = viewport.getBoundingClientRect()
+          const px = event.clientX - box.left
+          const py = event.clientY - box.top
           const current = viewRef.current
           const factor = Math.exp(-event.deltaY * 0.0018)
           const next = clamp(current.zoom * factor, LIGHTBOX_MIN_ZOOM, LIGHTBOX_MAX_ZOOM)
           if (Math.abs(next - current.zoom) < 1e-4) return
-          // Keep the point under the cursor fixed: the offset is measured from the
-          // viewport centre, so scale it by the same ratio as the zoom.
           const ratio = next / current.zoom
-          const offsetX = (current.offset.x - (px - rect.width / 2)) * ratio + (px - rect.width / 2)
-          const offsetY = (current.offset.y - (py - rect.height / 2)) * ratio + (py - rect.height / 2)
+          const offsetX = (current.offset.x - (px - box.width / 2)) * ratio + (px - box.width / 2)
+          const offsetY = (current.offset.y - (py - box.height / 2)) * ratio + (py - box.height / 2)
           setZoom(next)
           setOffset({ x: offsetX, y: offsetY })
         }
@@ -2605,29 +2649,38 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
         }
       }
 
+      const copyImage = async () => {
+        const outcome = await copyAssetImage(first.assetId)
+        onNotice?.(outcome === 'copied' ? t('notice.copied') : t('notice.copyFailed'))
+      }
+
       return h(
         'div',
         {
           className: 'icv-lightbox-float',
+          'data-maximized': maximized ? 'true' : 'false',
           role: 'dialog',
           'aria-label': t('action.preview'),
-          style: { left: `${String(pos.x)}px`, top: `${String(pos.y)}px` },
+          style: maximized
+            ? { left: 0, top: 0, width: '100vw', height: '100vh', maxHeight: '100vh', borderRadius: 0 }
+            : { left: `${String(rect.x)}px`, top: `${String(rect.y)}px`, width: `${String(rect.w)}px`, height: `${String(rect.h)}px` },
           onPointerDown: (event) => event.stopPropagation(),
         },
         h(
           'div',
           { className: 'icv-modal-head icv-lightbox-head', onPointerDown: beginWindowDrag },
           h(Icon, { name: 'image' }),
-          h('span', null, list.length > 1 ? `${t('preview.compare')} · ${String(list.length)}/4` : t('action.preview')),
+          h('span', null, t('action.preview')),
           h('div', { className: 'icv-spacer' }),
-          h('span', { className: 'icv-mono' }, list.length === 1 ? `${String(first.width ?? '?')} × ${String(first.height ?? '?')}` : `${String(list.length)} 张`),
+          h('span', { className: 'icv-mono' }, `${String(first.width ?? '?')} × ${String(first.height ?? '?')}`),
+          h(IconButton, { name: maximized ? 'collapseRight' : 'expand', title: maximized ? t('preview.restore') : t('preview.maximize'), onClick: () => setMaximized((value) => !value) }),
           h(IconButton, { name: 'close', title: t('action.close'), onClick: onClose }),
         ),
         h(
           'div',
           {
             ref: viewportRef,
-            className: `icv-lightbox-view${list.length > 1 ? ` icv-lightbox-compare${list.length > 2 ? ' icv-lightbox-fill-four' : ''}` : ''}`,
+            className: 'icv-lightbox-view',
             'data-zoomed': zoom > 1 ? 'true' : 'false',
             'data-dragging': dragging ? 'true' : 'false',
             onPointerDown: beginPan,
@@ -2639,19 +2692,13 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
             },
             title: t('preview.zoomHint'),
           },
-          ...list.map((item, index) => h(
-            'div',
-            { key: item.assetId ?? String(index), className: 'icv-lightbox-pane' },
-            h('img', {
-              className: 'icv-lightbox-img',
-              src: assetUrl(item.assetId),
-              alt: '',
-              draggable: false,
-              style: { transform: `translate(${String(offset.x)}px, ${String(offset.y)}px) scale(${String(zoom)})` },
-            }),
-            list.length > 1 ? h('span', { className: 'icv-lightbox-index' }, String(index + 1)) : null,
-          )),
-          list.length === 3 ? h('div', { className: 'icv-lightbox-pane icv-lightbox-pane-empty' }) : null,
+          h('img', {
+            className: 'icv-lightbox-img',
+            src: assetUrl(first.assetId),
+            alt: '',
+            draggable: false,
+            style: { transform: `translate(${String(offset.x)}px, ${String(offset.y)}px) scale(${String(zoom)})` },
+          }),
           h(
             'div',
             {
@@ -2687,6 +2734,12 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
           h('span', { className: 'icv-mono' }, t('preview.zoomHint')),
           h('span', { className: 'icv-mono' }, first.assetId ?? ''),
         ),
+        maximized ? null : [
+          h('div', { key: 'nw', className: 'icv-lightbox-resize icv-lightbox-resize-nw', title: t('preview.resize'), onPointerDown: (event) => beginResize(event, 'nw') }),
+          h('div', { key: 'ne', className: 'icv-lightbox-resize icv-lightbox-resize-ne', title: t('preview.resize'), onPointerDown: (event) => beginResize(event, 'ne') }),
+          h('div', { key: 'sw', className: 'icv-lightbox-resize icv-lightbox-resize-sw', title: t('preview.resize'), onPointerDown: (event) => beginResize(event, 'sw') }),
+          h('div', { key: 'se', className: 'icv-lightbox-resize icv-lightbox-resize-se', title: t('preview.resize'), onPointerDown: (event) => beginResize(event, 'se') }),
+        ],
         menu === null
           ? null
           : h(
@@ -2712,6 +2765,20 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
                 },
                 h(Icon, { name: 'save', size: 14 }),
                 h('span', { style: { flex: 1 } }, t('action.download')),
+              ),
+              h(
+                'button',
+                {
+                  type: 'button',
+                  role: 'menuitem',
+                  className: 'icv-ctxmenu-item',
+                  onClick: () => {
+                    setMenu(null)
+                    void copyImage()
+                  },
+                },
+                h(Icon, { name: 'copy', size: 14 }),
+                h('span', { style: { flex: 1 } }, t('action.copy')),
               ),
             ),
       )
@@ -3070,15 +3137,23 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
         if (image.complete && image.naturalWidth > 0) setReady(true)
       }, [])
 
-      /** Delete or Backspace removes the picked mark. */
+      /** Delete/Backspace removes the picked mark; Ctrl+Z undoes the last mark. */
       useEffect(() => {
         const onKey = (event) => {
-          if (typingRef.current !== null || selectedRef.current === null) return
           const target = event.target
           const typing =
             target instanceof HTMLElement &&
             (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
-          if (typing) return
+          if (typing || typingRef.current !== null) return
+          if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'z') {
+            event.preventDefault()
+            event.stopPropagation()
+            setSelected(null)
+            setTyping(null)
+            setItems((list) => list.slice(0, -1))
+            return
+          }
+          if (selectedRef.current === null) return
           if (event.key !== 'Delete' && event.key !== 'Backspace') return
           event.preventDefault()
           event.stopPropagation()
@@ -6597,11 +6672,11 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
         if (entry === null || entry === undefined) return
         const item = entry.assetId ? entry : { ...entry, assetId: entry.id }
         if (!item.assetId) return
-        setPreview((current) => {
-          if (current === null) return [item]
-          if (current.some((saved) => saved.assetId === item.assetId)) return current
-          return current.length >= 4 ? current : [...current, item]
-        })
+        const panel = { ...item, _previewId: newId('pv') }
+        setPreview((current) => current === null ? [panel] : [...current, panel])
+      }, [])
+      const closePreview = useCallback((id) => {
+        setPreview((current) => current === null ? current : current.filter((panel) => panel._previewId !== id))
       }, [])
       const [cropTarget, setCropTarget] = useState(null)
       /** The picture being sliced into a grid; null closes the dialog. */
@@ -7947,7 +8022,6 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
         (node) => {
           const created = addImageNode({ x: node.x + (node.baseWidth ?? IMAGE_WIDTH) + 120, y: node.y })
           if (node.assetId !== undefined) addEdge(node.id, created.id)
-          setPreview(null)
         },
         [addEdge, addImageNode],
       )
@@ -8939,24 +9013,30 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
         ),
         preview === null
           ? null
-          : h(Lightbox, {
-              items: preview,
+          : preview.map((panel, index) => h(Lightbox, {
+              key: panel._previewId,
+              item: panel,
+              offsetIndex: index,
               t,
-              onClose: () => setPreview(null),
+              onNotice: setNotice,
+              onClose: () => closePreview(panel._previewId),
               onCrop: (node) => {
-                setPreview(null)
+                closePreview(panel._previewId)
                 setCropTarget(node)
               },
               onGrid: (node) => {
-                setPreview(null)
+                closePreview(panel._previewId)
                 setGridTarget(node)
               },
-              onUseAsReference: useAsReference,
+              onUseAsReference: (node) => {
+                useAsReference(node)
+                closePreview(panel._previewId)
+              },
               onAnnotate: (node) => {
-                setPreview(null)
+                closePreview(panel._previewId)
                 setAnnotateTarget(node)
               },
-            }),
+            })),
         cropTarget === null
           ? null
           : h(Cropper, {

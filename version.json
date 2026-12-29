@@ -1,7 +1,7 @@
 {
-    "version":  "1.12.0-web.8",
+    "version":  "1.12.0-web.9",
     "releasedAt":  "2026-12-28",
-    "notes":  "1.12.0-web.8：新增多图对比预览（可拖动/最多4张）；图片节点附属信息可折叠；记住上次模型；默认比例自动；背景默认不透明；标注滚轮调大小；素材库打开保存文件夹；改名 Geasy简单画布。",
+    "notes":  "1.12.0-web.9：标注支持 Ctrl+Z；预览改为独立可拖拽/缩放/最大化窗口（右键复制图片）；素材库文件夹按钮打开本地目录。",
     "page":  "https://github.com/gaochangsheng0828/geasy-canvas-web",
-    "share":  "https://mcp.edgeone.site/share/dCx7CMUAswW7-5J2Cnq2H"
+    "share":  "https://mcp.edgeone.site/share/AN7VxfftC_jzt9V_oy6wr"
 }
