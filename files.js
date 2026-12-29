@@ -148,6 +148,18 @@
     emit()
   }
 
+  async function revealDirectory() {
+    if (state.handle === null) throw new Error('尚未选择图片保存目录。')
+    if (typeof window.showDirectoryPicker !== 'function') throw new Error('当前浏览器不支持打开本地目录。')
+    try {
+      await window.showDirectoryPicker({ id: 'geasy-canvas-images', mode: 'read', startIn: state.handle })
+      return true
+    } catch (error) {
+      if (error?.name === 'AbortError') return false
+      throw error
+    }
+  }
+
   function safeName(name) {
     const fallback = 'image.png'
     let text = typeof name === 'string' && name.trim() !== '' ? name.trim() : fallback
@@ -274,6 +286,7 @@
     subscribe,
     state: snapshot,
     pickDirectory,
+    revealDirectory,
     grantPermission,
     clearDirectory,
     saveBlob,

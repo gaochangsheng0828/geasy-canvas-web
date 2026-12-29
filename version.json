@@ -1,7 +1,7 @@
 {
-    "version":  "1.12.0-web.7",
+    "version":  "1.12.0-web.8",
     "releasedAt":  "2026-12-28",
-    "notes":  "1.12.0-web.7：编组可改颜色；图片预览改用侧面纵向缩放滑块。",
+    "notes":  "1.12.0-web.8：新增多图对比预览（可拖动/最多4张）；图片节点附属信息可折叠；记住上次模型；默认比例自动；背景默认不透明；标注滚轮调大小；素材库打开保存文件夹；改名 Geasy简单画布。",
     "page":  "https://github.com/gaochangsheng0828/geasy-canvas-web",
-    "share":  "https://mcp.edgeone.site/share/iGDHgJqUAbsCpXY536Kt-"
+    "share":  "https://mcp.edgeone.site/share/dCx7CMUAswW7-5J2Cnq2H"
 }

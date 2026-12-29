@@ -1,6 +1,6 @@
 {
   "name": "geasy-canvas-web",
-  "version": "1.12.0-web.7",
+  "version": "1.12.0-web.8",
   "private": true,
   "description": "Standalone browser canvas for AI image work: offline editing, in-browser storage, local folder saving.",
   "type": "module",

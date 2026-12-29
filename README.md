@@ -1,4 +1,4 @@
-# G easy canvas · 网页端
+# Geasy简单画布 · 网页端
 
 在线地址：<https://gaochangsheng0828.github.io/geasy-canvas-web/>
 
@@ -6,7 +6,7 @@
 画布界面、节点、连线、裁图、标注、宫格切分、白板、素材库、导出/导入这些功能都在浏览器内完成。
 没有网络时仍可打开、编辑、裁切、导出、保存；生图和读取模型列表需要联网。
 
-> 当前版本：`1.12.0-web.7`。它写在 `version.js`、`version.json`、`sw.js` 三处，发版时要一起改。
+> 当前版本：`1.12.0-web.8`。它写在 `version.js`、`version.json`、`sw.js` 三处，发版时要一起改。
 > 本目录是独立实现，没有改动上级目录的 `Geasy-canvas` 插件。
 
 首次打开会自动弹出带标注的「使用说明」图（`guide.webp`，源文件 `guide.png`）；关掉后可在左上角齿轮 →「使用说明」里再看。画布支持 Mac 触控板双指左右滑动平移；更新后不再自动往画布插入更新文本。
@@ -22,7 +22,7 @@
    ```powershell
    git init
    git add .
-   git commit -m "G easy canvas 网页端 1.12.0-web.7"
+   git commit -m "Geasy简单画布 网页端 1.12.0-web.8"
    git branch -M main
    git remote add origin https://github.com/<你的账号>/geasy-canvas-web.git
    git push -u origin main
@@ -36,7 +36,7 @@
 
 ## 国内免费固定入口（EdgeOne Pages 匿名分享）
 
-固定入口：<https://mcp.edgeone.site/share/iGDHgJqUAbsCpXY536Kt->
+固定入口：<https://mcp.edgeone.site/share/dCx7CMUAswW7-5J2Cnq2H>
 
 这是 EdgeOne Pages 的匿名单文件 HTML 分享页，免登录、免备案。它的 CSS、JS、图标都内联在同一个 HTML 里，没有 Service Worker（不提供离线缓存、安装和自动刷新），画布数据和 API Key 仍只保存在各自浏览器的 IndexedDB。
 
@@ -136,6 +136,11 @@ Cache Storage；之后：
 - 设置面板已精简：去掉模型选项、默认尺寸，只留接口地址、API Key、图片保存目录的「选择目录」按钮。首次欢迎页只保留「选择图片保存目录」「跳过」两枚小按钮，以及出错时的提示。
 - 编组选中后在组头显示颜色圆点，可改编组边框和底色；`group.color` 随画板保存/导出/导入。
 - 图片放大预览去掉被遮住的右下角加减按钮，右侧改为纵向缩放滑块（向上放大、向下缩小）；滚轮缩放、拖动平移、双击复位保留。
+- 新建图片/视频节点记忆上次选择的模型（localStorage `geasy-canvas-last-models`）；新图片节点默认比例为「自动」；`gemini-nano-banana-3` 的背景默认选中「不透明」。
+- 已生成图片节点默认折叠提示词/模型/参数；卡片左下角小按钮展开/收起。
+- 图片预览改为可拖动、无遮罩的浮动窗口；连续点其他图片的放大镜图标会依次加入成 2 图左右分屏、3/4 图四宫格对比（最多 4 张）。
+- 素材节点底部去掉预览按钮；素材库底部加文件夹图标按钮（打开图片保存文件夹）；标注的画笔/箭头/方块/文字选中后可用鼠标滚轮或粗细滑块改大小。
+- 左上角画布名改为「Geasy简单画布」。
 
 ## 更新（GitHub Pages）
 
@@ -146,11 +151,11 @@ Cache Storage；之后：
   （GitHub 的 watch/notification 只属于 GitHub 账户，不是网页通知）。
 - 网页自己在联网时检测：`version.json`（`host.js` 的 `/update-check`）给出最新版本和更新说明；
   每次页面加载/点击顶栏版本号会查一次，联网时还会让 Service Worker 检查 `sw.js`。
-- 新的 `sw.js` 安装完成后会在页面底部显示「G easy canvas 有新版本，更新不会清掉本地画布」和
+- 新的 `sw.js` 安装完成后会在页面底部显示「Geasy简单画布 有新版本，更新不会清掉本地画布」和
   「更新并刷新」按钮。点击后新 Service Worker 接管并刷新页面；**不会**在用户编辑时自动刷新。
 - 要发新版：同时改 `version.js`（页面显示的当前版本）、`version.json`（最新版本和 `notes`；`page` 可指向
   实际 release 地址）、`sw.js` 顶部的 `VERSION`（缓存名，确保旧缓存被清）。三处版本号当前都是
-  `1.12.0-web.7`。改了静态文件而不升 `VERSION` 的话，已安装的旧 Service Worker 会继续拿旧缓存。
+  `1.12.0-web.8`。改了静态文件而不升 `VERSION` 的话，已安装的旧 Service Worker 会继续拿旧缓存。
 
 ## 目录
 

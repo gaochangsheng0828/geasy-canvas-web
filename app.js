@@ -246,14 +246,14 @@
         if (installing === null) return
         installing.addEventListener('statechange', () => {
           if (installing.state === 'installed' && navigator.serviceWorker.controller !== null) {
-            text.textContent = 'G easy canvas 有新版本，更新不会清掉本地画布。'
+            text.textContent = 'Geasy简单画布 有新版本，更新不会清掉本地画布。'
             show(installing)
           }
         })
       })
 
       if (registration.waiting !== null && navigator.serviceWorker.controller !== null) {
-        text.textContent = 'G easy canvas 有新版本，更新不会清掉本地画布。'
+        text.textContent = 'Geasy简单画布 有新版本，更新不会清掉本地画布。'
         show(registration.waiting)
       }
 
