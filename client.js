@@ -43,6 +43,12 @@ window.__ModuleLoader__.load({
         'group.rename': '点击修改组名',
         'group.move': '点击选中整组，拖动移动整组',
         'group.ungroup': '解除分组',
+        'group.link': '拖动引脚连接分组内的图片或视频',
+        'group.linked': '已引入 {n} 个素材',
+        'group.linkLimit': '最多引入 10 张图片和 1 个视频',
+        'group.linkInside': '不能连接到分组内的节点',
+        'group.noMedia': '分组内没有可引入的图片或视频',
+        'group.alreadyLinked': '这些素材已经连接到目标节点',
         'group.color': '编组颜色',
         'group.colorDefault': '默认',
         'panel.copied': '已复制 {n} 个节点 · {mod}+V 粘贴',
@@ -61,6 +67,8 @@ window.__ModuleLoader__.load({
         'canvas.keepOne': '至少保留一个画布',
         'canvas.closeFailed': '关闭画布失败',
         'canvas.reorderFailed': '调整画布顺序失败',
+        'canvas.rename': '双击重命名画布',
+        'canvas.renameFailed': '重命名画布失败',
         'action.saveToDesktop': '保存到桌面',
         'action.export': '导出',
         'action.import': '导入',
@@ -342,6 +350,12 @@ window.__ModuleLoader__.load({
         'group.rename': 'Click to rename group',
         'group.move': 'Click to select the group or drag to move it',
         'group.ungroup': 'Ungroup',
+        'group.link': 'Drag the pin to connect the group’s images or video',
+        'group.linked': 'Connected {n} asset(s)',
+        'group.linkLimit': 'Up to 10 images and 1 video',
+        'group.linkInside': 'Cannot connect to a node inside this group',
+        'group.noMedia': 'This group has no images or video to connect',
+        'group.alreadyLinked': 'These assets are already connected to the target',
         'group.color': 'Group color',
         'group.colorDefault': 'Default',
         'panel.copied': 'Copied {n} · {mod}+V to paste',
@@ -360,6 +374,8 @@ window.__ModuleLoader__.load({
         'canvas.keepOne': 'Keep at least one canvas',
         'canvas.closeFailed': 'Could not close the canvas',
         'canvas.reorderFailed': 'Could not reorder the canvases',
+        'canvas.rename': 'Double-click to rename the canvas',
+        'canvas.renameFailed': 'Could not rename the canvas',
         'action.saveToDesktop': 'Save to desktop',
         'action.export': 'Export',
         'action.import': 'Import',
@@ -1365,6 +1381,23 @@ window.__ModuleLoader__.load({
       return kind === 'whiteboard' || kind === 'image' || kind === 'video' || (kind === 'merge' && isTextSource(source))
     }
 
+    /** Images and one video a group pin can feed into another card. */
+    function groupReferenceSources(group, nodes) {
+      const byId = new Map(nodes.map((node) => [node.id, node]))
+      const members = group.nodeIds.map((id) => byId.get(id)).filter((node) => node !== undefined)
+      const images = members.filter((node) =>
+        (node.kind === 'image' || node.kind === 'asset') && typeof node.assetId === 'string' && node.assetId !== '',
+      )
+      const videos = members.filter((node) =>
+        node.kind === 'video' && typeof node.assetId === 'string' && node.assetId !== '',
+      )
+      return {
+        images: images.slice(0, 10),
+        videos: videos.slice(0, 1),
+        clipped: images.length > 10 || videos.length > 1,
+      }
+    }
+
     /**
      * The card under a viewport point, wherever the pointer is on that card.
      *
@@ -1691,7 +1724,8 @@ window.__ModuleLoader__.load({
 .icv-tab:hover{color:var(--dsw-alias-label-primary);background:var(--dsw-alias-bg-layer-2)}
 .icv-tab[aria-selected="true"]{background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);border-color:var(--dsw-alias-border-l1);font-weight:600}
 .icv-tab[data-dragging="true"]{opacity:.5}
-.icv-tab-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}
+.icv-tab-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.icv-tab-input{height:22px;width:110px;max-width:150px;padding:0 5px;border:1px solid var(--dsw-alias-brand-primary);border-radius:4px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font:inherit;font-size:12px;outline:none;box-sizing:border-box}
 .icv-tab-close{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;padding:0;border:0;border-radius:4px;background:transparent;color:inherit;opacity:.62;cursor:pointer;flex:none}
 .icv-tab-close:hover{opacity:1;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary)}
 .icv-tab-add{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;margin:0 0 5px 2px;padding:0;border:0;border-radius:7px;background:transparent;color:var(--dsw-alias-label-secondary);cursor:pointer;flex:none}
@@ -1832,7 +1866,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
 .icv-image-details-arrow{font-size:11px;line-height:1}
 .icv-refs{display:flex;align-items:center;gap:4px;padding:0 9px 7px;flex-wrap:wrap}
 .icv-ref{position:relative;width:34px;height:34px;border-radius:6px;overflow:hidden;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-2)}
-.icv-ref img{width:100%;height:100%;object-fit:cover;display:block}
+.icv-ref img,.icv-ref video{width:100%;height:100%;object-fit:cover;display:block}
 .icv-ref-x{position:absolute;top:0;right:0;width:14px;height:14px;border:0;border-radius:0 0 0 6px;background:rgba(0,0,0,.6);color:#fff;font-size:10px;line-height:14px;text-align:center;padding:0;cursor:pointer}
 .icv-text{width:100%;box-sizing:border-box;border:0;border-bottom:1px solid var(--dsw-alias-border-l1);background:transparent;color:inherit;font:inherit;font-size:12.5px;line-height:1.7;padding:10px 9px;resize:vertical;min-height:120px;outline:none}
 .icv-text::placeholder{color:var(--dsw-alias-label-secondary)}
@@ -1869,6 +1903,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
 .icv-port:hover{border-color:var(--dsw-alias-brand-primary);background:var(--dsw-alias-brand-primary)}
 .icv-port-out{right:-6px;top:50%;transform:translateY(-50%)}
 .icv-port-in{left:-6px;top:50%;transform:translateY(-50%);cursor:default}
+.icv-group-port{right:-7px;top:50%;transform:translateY(-50%);width:13px;height:13px;border-color:var(--dsw-alias-brand-primary);cursor:crosshair;z-index:6}
 .icv-resize{position:absolute;right:0;bottom:0;width:16px;height:16px;cursor:nwse-resize;background:linear-gradient(135deg, transparent 0 50%, var(--dsw-alias-border-l2) 50% 100%);border-bottom-right-radius:11px;opacity:.75}
 .icv-resize:hover{opacity:1;background:linear-gradient(135deg, transparent 0 50%, var(--dsw-alias-brand-primary) 50% 100%)}
 .icv-whiteboard{display:flex;flex-direction:column;min-height:0}
@@ -1931,7 +1966,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
 .icv-crop-rect{position:absolute;border:1px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.45);cursor:move;touch-action:none;box-sizing:border-box}
 .icv-crop-handle{position:absolute;width:12px;height:12px;border-radius:2px;background:#fff;border:1px solid rgba(0,0,0,.4);box-sizing:border-box}
 .icv-crop-grid{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(to right, rgba(255,255,255,.32) 1px, transparent 1px),linear-gradient(to bottom, rgba(255,255,255,.32) 1px, transparent 1px);background-size:33.333% 33.333%}
-.icv-lightbox-float{position:fixed;z-index:75;box-sizing:border-box;display:flex;flex-direction:column;width:min(1040px,calc(100vw - 24px));max-height:92vh;border-radius:12px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-overlay);color:var(--dsw-alias-label-primary);box-shadow:0 18px 60px rgba(0,0,0,.45);overflow:hidden}
+.icv-lightbox-float{position:fixed;z-index:85;box-sizing:border-box;display:flex;flex-direction:column;width:min(1040px,calc(100vw - 24px));max-height:92vh;border-radius:12px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-overlay);color:var(--dsw-alias-label-primary);box-shadow:0 18px 60px rgba(0,0,0,.45);overflow:hidden}
 .icv-lightbox-head{cursor:move;user-select:none}
 .icv-lightbox-view{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:rgba(0,0,0,.28);width:100%;flex:1;min-height:0;touch-action:none;cursor:zoom-in}
 .icv-lightbox-view[data-zoomed="true"]{cursor:grab}
@@ -2095,7 +2130,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
 
     const GROUP_COLOR_CHOICES = ['', '#ef4444', '#f59e0b', '#22c55e', '#14b8a6', '#3b82f6', '#8b5cf6', '#ec4899']
 
-    function GroupFrame({ group, bounds, selected, onSelect, onMove, onRename, onUngroup, onColor, stageRef, t }) {
+    function GroupFrame({ group, bounds, selected, onSelect, onMove, onRename, onUngroup, onColor, onLinkStart, stageRef, t }) {
       const [draft, setDraft] = useState(null)
       const cancelled = useRef(false)
       return h('div', {
@@ -2149,7 +2184,15 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
           )
         : null,
       h(Button, { ghost: true, small: true, onClick: () => onUngroup(group.id) }, t('group.ungroup')),
-      ))
+      ),
+      h('div', {
+        className: 'icv-port icv-group-port',
+        'data-group-port': group.id,
+        title: t('group.link'),
+        'aria-label': t('group.link'),
+        onPointerDown: (event) => onLinkStart?.(event, group, bounds),
+      }),
+      )
     }
 
     function IconButton({ name, title, onClick, disabled }) {
@@ -6331,7 +6374,9 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
                     h(
                       'div',
                       { key: reference.nodeId, className: 'icv-ref', title: reference.label },
-                      h('img', { src: assetUrl(reference.assetId), alt: '' }),
+                      reference.isVideo
+                        ? h('video', { src: assetUrl(reference.assetId), muted: true, preload: 'metadata', playsInline: true })
+                        : h('img', { src: assetUrl(reference.assetId), alt: '' }),
                       h(
                         'button',
                         {
@@ -6563,7 +6608,9 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
                   h(
                     'div',
                     { key: reference.nodeId, className: 'icv-ref', title: reference.label },
-                    h('img', { src: assetUrl(reference.assetId), alt: '' }),
+                    reference.isVideo
+                      ? h('video', { src: assetUrl(reference.assetId), muted: true, preload: 'metadata', playsInline: true })
+                      : h('img', { src: assetUrl(reference.assetId), alt: '' }),
                     h(
                       'button',
                       {
@@ -6808,6 +6855,26 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
         }
       }, [canvases])
 
+      const renameCanvas = useCallback(async (id, name) => {
+        if (canvases === null) return
+        const trimmed = typeof name === 'string' ? name.trim() : ''
+        const current = canvases.find((canvas) => canvas.id === id)
+        if (trimmed === '' || current === undefined || current.name === trimmed) return
+        const next = canvases.map((canvas) => (canvas.id === id ? { ...canvas, name: trimmed } : canvas))
+        setCanvases(next)
+        try {
+          const answer = await requestJson(`/canvases/${encodeURIComponent(id)}`, {
+            method: 'PATCH',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ name: trimmed }),
+          }, 30_000)
+          if (Array.isArray(answer?.canvases)) setCanvases(answer.canvases)
+        } catch (caught) {
+          setCanvases(canvases)
+          throw caught
+        }
+      }, [canvases])
+
       const closeCanvas = useCallback(async (id) => {
         if (canvases === null) return
         const index = canvases.findIndex((canvas) => canvas.id === id)
@@ -6885,6 +6952,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
         onCreateCanvas: createCanvas,
         onReorderCanvas: reorderCanvas,
         onCloseCanvas: closeCanvas,
+        onRenameCanvas: renameCanvas,
       })
     }
 
@@ -6900,7 +6968,15 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
       const onCreateCanvas = props.onCreateCanvas
       const onReorderCanvas = props.onReorderCanvas
       const onCloseCanvas = props.onCloseCanvas
+      const onRenameCanvas = props.onRenameCanvas
       const [draggedCanvasId, setDraggedCanvasId] = useState(null)
+      const [editingCanvasId, setEditingCanvasId] = useState(null)
+      const [canvasNameDraft, setCanvasNameDraft] = useState('')
+      const cancelCanvasRenameRef = useRef(false)
+      const tabSelectTimer = useRef(null)
+      useEffect(() => () => {
+        if (tabSelectTimer.current !== null) clearTimeout(tabSelectTimer.current)
+      }, [])
         /** Theme bridge built in apply; absent only if the plugin ran without one. */
         const themeBridge = props.theme
         const readDomMode = () =>
@@ -7577,6 +7653,20 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
         })
       }
 
+      const nodeIdAtClientPoint = (clientX, clientY) => {
+        let targetId = nodeIdAtPoint(clientX, clientY)
+        if (targetId !== null) return targetId
+        try {
+          const element = typeof document.elementFromPoint === 'function'
+            ? document.elementFromPoint(clientX, clientY)
+            : null
+          targetId = element?.closest?.('[data-node-id]')?.getAttribute('data-node-id') ?? null
+        } catch {
+          targetId = null
+        }
+        return targetId
+      }
+
       const multiSelectedCardTarget = (event) => {
         if (selectedIds.size <= 1) return false
         if (event.target.closest?.('.icv-addmenu, .icv-minimap, .icv-refpop')) return false
@@ -7788,23 +7878,52 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
         window.addEventListener('pointerup', up)
       }
 
-      /**
-       * Pull a reference line off a card's dot.
-       *
-       * Dropped anywhere on another card it links the two, as before. Dropped on
-       * empty space it opens the add menu *there*, carrying the source with it:
-       * picking an entry makes the card on the spot and links it straight away,
-       * so "connect to something new" is one gesture instead of three.
-       */
+      const connectGroupToNode = (groupId, targetId, targetNode) => {
+        const current = docRef.current
+        const group = current.groups.find((entry) => entry.id === groupId)
+        const target = targetNode ?? current.nodes.find((entry) => entry.id === targetId)
+        if (group === undefined || target === undefined) return 0
+        if (group.nodeIds.includes(targetId)) {
+          setNotice(t('group.linkInside'))
+          return 0
+        }
+        if (!['image', 'video', 'whiteboard'].includes(target.kind)) {
+          setNotice(t('text.target'))
+          return 0
+        }
+        const picked = groupReferenceSources(group, current.nodes)
+        const sources = [...picked.images, ...picked.videos]
+        if (sources.length === 0) {
+          setNotice(t('group.noMedia'))
+          return 0
+        }
+        const already = new Set(current.edges.filter((edge) => edge.to === targetId).map((edge) => edge.from))
+        const pending = sources.filter((source) =>
+          source.id !== targetId && !already.has(source.id) && acceptsLink(source, target.kind),
+        )
+        if (pending.length === 0) {
+          setNotice(t('group.alreadyLinked'))
+          return 0
+        }
+        for (const source of pending) addEdge(source.id, targetId)
+        setNotice(`${t('group.linked', { n: String(pending.length) })}${picked.clipped ? ` · ${t('group.linkLimit')}` : ''}`)
+        return pending.length
+      }
+
+      /** Pull a reference line off a card, or a group of image/video cards. */
       const beginLink = (event, node) => {
         event.stopPropagation()
         event.preventDefault()
         if (event.button !== 0 || (!isTextSource(node) && node.kind !== 'whiteboard' && !node.assetId)) return
         const sourceHeight = sizesRef.current[node.id]?.height
+        const startX = node.x + (node.baseWidth ?? IMAGE_WIDTH)
+        const startY = node.y + (typeof sourceHeight === 'number' ? sourceHeight / 2 : DOT_TOP)
         setLink({
           from: node.id,
-          x: node.x + (node.baseWidth ?? IMAGE_WIDTH),
-          y: node.y + (typeof sourceHeight === 'number' ? sourceHeight / 2 : DOT_TOP),
+          startX,
+          startY,
+          x: startX,
+          y: startY,
         })
         const move = (moveEvent) => {
           const point = toWorld(moveEvent.clientX, moveEvent.clientY)
@@ -7814,22 +7933,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
           window.removeEventListener('pointermove', move)
           window.removeEventListener('pointerup', up)
           setLink(null)
-          // Test the card boxes first: dropping anywhere on the target card
-          // connects, not only the small input port (elementFromPoint can hit
-          // an unrelated overlay). Fall back to elementFromPoint when no box
-          // is available (e.g. a test DOM without layout).
-          let targetId = nodeIdAtPoint(upEvent.clientX, upEvent.clientY)
-          if (targetId === null) {
-            let element = null
-            try {
-              element = typeof document.elementFromPoint === 'function'
-                ? document.elementFromPoint(upEvent.clientX, upEvent.clientY)
-                : null
-            } catch {
-              element = null
-            }
-            targetId = element?.closest?.('[data-node-id]')?.getAttribute('data-node-id') ?? null
-          }
+          const targetId = nodeIdAtClientPoint(upEvent.clientX, upEvent.clientY)
           if (typeof targetId === 'string') {
             const target = docRef.current.nodes.find((entry) => entry.id === targetId)
             if (targetId === node.id) return
@@ -7840,6 +7944,39 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
           }
           // Empty space: offer to make the card it should connect to.
           if (stageRef.current) openCanvasMenu(upEvent, { from: node.id })
+        }
+        window.addEventListener('pointermove', move)
+        window.addEventListener('pointerup', up)
+      }
+
+      const beginGroupLink = (event, group, bounds) => {
+        if (event.button !== 0) return
+        event.stopPropagation()
+        event.preventDefault()
+        const current = docRef.current
+        const liveGroup = current.groups.find((entry) => entry.id === group.id) ?? group
+        const picked = groupReferenceSources(liveGroup, current.nodes)
+        if (picked.images.length + picked.videos.length === 0) {
+          setNotice(t('group.noMedia'))
+          return
+        }
+        const startX = bounds.left + bounds.width
+        const startY = bounds.top + bounds.height / 2
+        setLink({ fromGroupId: liveGroup.id, startX, startY, x: startX, y: startY })
+        const move = (moveEvent) => {
+          const point = toWorld(moveEvent.clientX, moveEvent.clientY)
+          setLink((self) => (self === null ? null : { ...self, x: point.x, y: point.y }))
+        }
+        const up = (upEvent) => {
+          window.removeEventListener('pointermove', move)
+          window.removeEventListener('pointerup', up)
+          setLink(null)
+          const targetId = nodeIdAtClientPoint(upEvent.clientX, upEvent.clientY)
+          if (typeof targetId === 'string') {
+            connectGroupToNode(liveGroup.id, targetId)
+            return
+          }
+          if (stageRef.current) openCanvasMenu(upEvent, { fromGroup: liveGroup.id })
         }
         window.addEventListener('pointermove', move)
         window.addEventListener('pointerup', up)
@@ -8994,7 +9131,12 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
               const node = nodesById.get(edge.from)
               if (node === undefined || isTextSource(node) || node.assetId === undefined) return null
               const ordinal = docRef.current.nodes.findIndex((entry) => entry.id === node.id) + 1
-              return { nodeId: edge.from, assetId: node.assetId, label: `${t('node.image')} ${String(ordinal)}` }
+              return {
+                nodeId: edge.from,
+                assetId: node.assetId,
+                isVideo: node.kind === 'video',
+                label: `${t(node.kind === 'video' ? 'node.video' : 'node.image')} ${String(ordinal)}`,
+              }
             })
             .filter((entry) => entry !== null),
         [doc.edges, nodesById, t],
@@ -9018,15 +9160,12 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
       )
 
       const linkPath = useMemo(() => {
-        if (link === null) return ''
-        const source = nodesById.get(link.from)
-        if (source === undefined) return ''
-        const ax = source.x + (source.baseWidth ?? IMAGE_WIDTH)
-        const sourceSize = sizes[link.from]
-        const ay = source.y + (typeof sourceSize?.height === 'number' ? sourceSize.height / 2 : DOT_TOP)
+        if (link === null || typeof link.startX !== 'number' || typeof link.startY !== 'number') return ''
+        const ax = link.startX
+        const ay = link.startY
         const curve = Math.max(46, Math.abs(link.x - ax) * 0.45)
         return `M ${ax} ${ay} C ${ax + curve} ${ay}, ${link.x - curve} ${link.y}, ${link.x} ${link.y}`
-      }, [link, nodesById, sizes])
+      }, [link])
 
       const minimap = useMemo(() => {
         const nodes = doc.nodes
@@ -9038,11 +9177,48 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
       const view = doc.view
       const zoomLabel = `${String(Math.round(view.k * 100))}%`
       const saveStatus = localTargetReady ? saveState : 'unsaved'
+      const clearPendingTabSelect = () => {
+        if (tabSelectTimer.current !== null) {
+          clearTimeout(tabSelectTimer.current)
+          tabSelectTimer.current = null
+        }
+      }
+      const selectCanvasFromTab = (event, canvas) => {
+        if (canvas.id === canvasId) return
+        clearPendingTabSelect()
+        const onTitle = event.target?.closest?.('.icv-tab-title') !== null
+        if (!onTitle) {
+          onSelectCanvas?.(canvas.id)
+          return
+        }
+        tabSelectTimer.current = setTimeout(() => {
+          tabSelectTimer.current = null
+          onSelectCanvas?.(canvas.id)
+        }, 250)
+      }
       const createCanvasFromTab = () => {
         if (typeof onCreateCanvas !== 'function') return
         void onCreateCanvas().catch((caught) => setNotice(`${t('canvas.loadFailed')}：${errText(caught)}`))
       }
+      const beginRenameCanvas = (canvas) => {
+        clearPendingTabSelect()
+        cancelCanvasRenameRef.current = false
+        setDraggedCanvasId(null)
+        setEditingCanvasId(canvas.id)
+        setCanvasNameDraft(canvas.name)
+      }
+      const finishRenameCanvas = (canvasId, commit) => {
+        if (editingCanvasId !== canvasId) return
+        const name = canvasNameDraft.trim()
+        const original = canvases.find((canvas) => canvas.id === canvasId)?.name
+        setEditingCanvasId(null)
+        setCanvasNameDraft('')
+        if (commit && name !== '' && name !== original && typeof onRenameCanvas === 'function') {
+          void onRenameCanvas(canvasId, name).catch((caught) => setNotice(`${t('canvas.renameFailed')}：${errText(caught)}`))
+        }
+      }
       const closeCanvasFromTab = (id) => {
+        clearPendingTabSelect()
         if (typeof onCloseCanvas !== 'function') return
         void onCloseCanvas(id).catch((caught) => setNotice(`${t('canvas.closeFailed')}：${errText(caught)}`))
       }
@@ -9051,6 +9227,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
         void onReorderCanvas(sourceId, targetId).catch((caught) => setNotice(`${t('canvas.reorderFailed')}：${errText(caught)}`))
       }
       const startTabDrag = (event, canvas) => {
+        clearPendingTabSelect()
         setDraggedCanvasId(canvas.id)
         if (event.dataTransfer !== null && event.dataTransfer !== undefined) {
           event.dataTransfer.effectAllowed = 'move'
@@ -9264,8 +9441,8 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
                 'aria-label': canvas.name,
                 'data-dragging': draggedCanvasId === canvas.id ? 'true' : undefined,
                 title: canvas.name,
-                draggable: true,
-                onClick: () => onSelectCanvas?.(canvas.id),
+                draggable: editingCanvasId !== canvas.id,
+                onClick: (event) => selectCanvasFromTab(event, canvas),
                 onKeyDown: (event) => {
                   if (event.target !== event.currentTarget) return
                   if (event.key !== 'Enter' && event.key !== ' ') return
@@ -9277,7 +9454,51 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
                 onDrop: (event) => dropTab(event, canvas.id),
                 onDragEnd: () => setDraggedCanvasId(null),
               },
-              h('span', { className: 'icv-tab-title' }, canvas.name),
+              editingCanvasId === canvas.id
+                ? h('input', {
+                    className: 'icv-tab-input',
+                    value: canvasNameDraft,
+                    maxLength: 60,
+                    autoFocus: true,
+                    spellCheck: false,
+                    'aria-label': t('canvas.rename'),
+                    title: t('canvas.rename'),
+                    onFocus: (event) => event.currentTarget.select(),
+                    onPointerDown: (event) => event.stopPropagation(),
+                    onClick: (event) => event.stopPropagation(),
+                    onDoubleClick: (event) => event.stopPropagation(),
+                    onChange: (event) => setCanvasNameDraft(event.target.value),
+                    onBlur: () => {
+                      if (cancelCanvasRenameRef.current) {
+                        cancelCanvasRenameRef.current = false
+                        setEditingCanvasId(null)
+                        setCanvasNameDraft('')
+                        return
+                      }
+                      finishRenameCanvas(canvas.id, true)
+                    },
+                    onKeyDown: (event) => {
+                      event.stopPropagation()
+                      if (event.nativeEvent.isComposing) return
+                      if (event.key === 'Enter') {
+                        event.preventDefault()
+                        event.currentTarget.blur()
+                      } else if (event.key === 'Escape') {
+                        event.preventDefault()
+                        cancelCanvasRenameRef.current = true
+                        event.currentTarget.blur()
+                      }
+                    },
+                  })
+                : h('span', {
+                    className: 'icv-tab-title',
+                    title: t('canvas.rename'),
+                    onDoubleClick: (event) => {
+                      event.preventDefault()
+                      event.stopPropagation()
+                      beginRenameCanvas(canvas)
+                    },
+                  }, canvas.name),
               h(
                 'button',
                 {
@@ -9418,7 +9639,8 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
               group: group.name ? group : { ...group, name: t('group.name', { n: index + 1 }) },
               bounds: groupBounds(group, nodesById, sizes),
               selected: group.nodeIds.every(id => selectedIds.has(id)),
-              onSelect: setSelected, onMove: beginGroupMove, onRename: renameGroup, onUngroup: ungroup, onColor: setGroupColor, stageRef, t,
+              onSelect: setSelected, onMove: beginGroupMove, onRename: renameGroup, onUngroup: ungroup, onColor: setGroupColor,
+              onLinkStart: beginGroupLink, stageRef, t,
             })),
             h(
               'svg',
@@ -9504,7 +9726,9 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
             : h(AddNodeMenu, {
                 x: addMenu.x,
                 y: addMenu.y,
-                source: nodesById.get(addMenu.from),
+                source: typeof addMenu.fromGroup === 'string'
+                  ? { kind: 'image', assetId: 'group' }
+                  : nodesById.get(addMenu.from),
                 groupId: addMenu.groupId,
                 selectionSize: addMenu.contextMenu ? selectedIds.size : 0,
                 t,
@@ -9514,6 +9738,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
                   // Pulled off a card's dot: whatever gets made here is the sink
                   // of that line, so link it as soon as it exists.
                   const from = addMenu.from
+                  const fromGroup = addMenu.fromGroup
                   setAddMenu(null)
                   if (kind === 'ungroup') return ungroup(addMenu.groupId)
                   if (kind === 'group') {
@@ -9529,7 +9754,11 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
                     pickFiles(point, kind === 'file')
                     return
                   }
-                  if (typeof from === 'string' && created !== undefined && created !== null) addEdge(from, created.id)
+                  if (typeof fromGroup === 'string' && created !== undefined && created !== null) {
+                    connectGroupToNode(fromGroup, created.id, created)
+                  } else if (typeof from === 'string' && created !== undefined && created !== null) {
+                    addEdge(from, created.id)
+                  }
                 },
               }),
           doc.nodes.length === 0

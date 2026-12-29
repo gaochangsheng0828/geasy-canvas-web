@@ -954,6 +954,20 @@
     return { ok: true, canvases: next }
   }
 
+  async function renameCanvas(canvasId, name) {
+    if (!validCanvasId(canvasId)) throw new Error('画布 id 无效。')
+    const trimmed = typeof name === 'string' ? name.trim() : ''
+    if (trimmed === '') throw new Error('画布名称不能为空。')
+    if (trimmed.length > 60) throw new Error('画布名称不能超过 60 个字符。')
+    const canvases = await readCanvases()
+    const index = canvases.findIndex((canvas) => canvas.id === canvasId)
+    if (index < 0) throw new Error('画布不存在。')
+    const canvas = { ...canvases[index], name: trimmed }
+    const next = canvases.map((entry, at) => (at === index ? canvas : entry))
+    await DB.kvSet('canvases', next)
+    return { canvas, canvases: next }
+  }
+
   /* ------------------------------------------------------------------ *
    * Request router (the same routes the DSH Host used to expose)
    * ------------------------------------------------------------------ */
@@ -990,6 +1004,9 @@
     const canvasRoute = /^\/canvases\/([^/]+)$/u.exec(route)
     if (canvasRoute !== null && method === 'DELETE') {
       return await deleteCanvas(decodeURIComponent(canvasRoute[1]))
+    }
+    if (canvasRoute !== null && method === 'PATCH') {
+      return await renameCanvas(decodeURIComponent(canvasRoute[1]), readJsonBody(options)?.name)
     }
     if (route === '/state' && method === 'GET') {
       const canvasId = parsed.searchParams.get('canvas') || DEFAULT_CANVAS_ID

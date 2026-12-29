@@ -1,7 +1,7 @@
 {
-    "version": "1.12.0-web.14",
+    "version": "1.12.0-web.15",
     "releasedAt": "2026-12-29",
-    "notes": "1.12.0-web.14：新建画布「+」移入标签栏；标签支持「×」关闭、拖拽排序；框选多个节点后右键任意位置可打组。",
+    "notes": "1.12.0-web.15：画布标签双击文字可重命名；素材库预览置顶显示；分组右侧新增引脚，可批量引入最多10张图片和1个视频作为参考。",
     "page": "https://github.com/gaochangsheng0828/geasy-canvas-web",
-    "share": "https://mcp.edgeone.site/share/kUZvFrZ9qQAzMh8owLqfj"
+    "share": "https://mcp.edgeone.site/share/26bR-zhwVhK5o-frFzED1"
 }
