@@ -1,7 +1,7 @@
 {
-    "version":  "1.12.0-web.10",
-    "releasedAt":  "2026-12-28",
-    "notes":  "1.12.0-web.10：左上角新增「保存到桌面」按钮，桌面快捷方式使用 DSH 插件图标。",
-    "page":  "https://github.com/gaochangsheng0828/geasy-canvas-web",
-    "share":  "https://mcp.edgeone.site/share/20APihxKNlNoCzuwTcE6Q"
+    "version": "1.12.0-web.11",
+    "releasedAt": "2026-12-28",
+    "notes": "1.12.0-web.11：点左上角「Geasy简单画布」文字即可把页面快捷方式保存到桌面（不再另设按钮）。",
+    "page": "https://github.com/gaochangsheng0828/geasy-canvas-web",
+    "share": "https://mcp.edgeone.site/share/c8qoNadcsO5lPy8MIR3bp"
 }

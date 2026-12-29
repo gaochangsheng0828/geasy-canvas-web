@@ -363,6 +363,31 @@
     }
   }
 
+  // The shared single-file build has no manifest file next to it. Give the
+  // browser an inline install manifest so its normal "install app" flow can
+  // create a desktop shortcut with the DSH plugin icon.
+  function installShareManifest() {
+    if (document.querySelector('link[rel="manifest"]') !== null) return
+    const manifest = {
+      name: 'Geasy简单画布',
+      short_name: 'Geasy简单画布',
+      start_url: window.location.href.split('#')[0],
+      display: 'standalone',
+      theme_color: '#3c6fd9',
+      background_color: '#eef1f6',
+      icons: [
+        { src: 'https://gaochangsheng0828.github.io/geasy-canvas-web/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+        { src: 'https://gaochangsheng0828.github.io/geasy-canvas-web/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+      ],
+    }
+    const link = document.createElement('link')
+    link.rel = 'manifest'
+    link.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest))
+    document.head.appendChild(link)
+  }
+
+  installShareManifest()
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => void boot())
   else setTimeout(() => void boot(), 0)
 })()

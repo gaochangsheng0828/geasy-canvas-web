@@ -1648,6 +1648,8 @@ window.__ModuleLoader__.load({
 .icv-root{display:flex;flex-direction:column;height:100%;min-height:0;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font-size:13px;position:relative}
 .icv-bar{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);flex:none;flex-wrap:wrap}
 .icv-bar-title{font-weight:600;font-size:13px;margin-right:4px}
+.icv-bar-title-button{border:0;padding:0;background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer;text-align:left}
+.icv-bar-title-button:hover{color:var(--dsw-alias-brand-primary);text-decoration:underline;text-underline-offset:3px}
 .icv-spacer{flex:1}
 .icv-btn{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px;border-radius:7px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
 .icv-btn:hover{border-color:var(--dsw-alias-border-l2)}
@@ -8660,8 +8662,13 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
         h(
           'div',
           { className: 'icv-bar' },
-          h('span', { className: 'icv-bar-title' }, t('panel.title')),
-          h(Button, { icon: 'save', onClick: () => void saveToDesktop() }, t('action.saveToDesktop')),
+          h('button', {
+            type: 'button',
+            className: 'icv-bar-title icv-bar-title-button',
+            title: t('action.saveToDesktop'),
+            'aria-label': t('action.saveToDesktop'),
+            onClick: () => void saveToDesktop(),
+          }, t('panel.title')),
           h(IconButton, { name: 'gear', title: t('action.settings'), onClick: () => setSettingsOpen(true) }),
           h(Button, { icon: 'fit', onClick: fitView }, t('action.fit')),
           /**
