@@ -1,7 +1,7 @@
 {
-    "version":  "1.12.0-web.6",
+    "version":  "1.12.0-web.7",
     "releasedAt":  "2026-12-28",
-    "notes":  "1.12.0-web.6：修复节点内文字输入框用键盘方向键移动光标时仍会拖动节点的问题。",
+    "notes":  "1.12.0-web.7：编组可改颜色；图片预览改用侧面纵向缩放滑块。",
     "page":  "https://github.com/gaochangsheng0828/geasy-canvas-web",
-    "share":  "https://mcp.edgeone.site/share/VjzKUdYquKz9Xy8_7kz8r"
+    "share":  "https://mcp.edgeone.site/share/iGDHgJqUAbsCpXY536Kt-"
 }

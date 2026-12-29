@@ -40,6 +40,8 @@ window.__ModuleLoader__.load({
         'group.rename': '点击修改组名',
         'group.move': '点击选中整组，拖动移动整组',
         'group.ungroup': '解除分组',
+        'group.color': '编组颜色',
+        'group.colorDefault': '默认',
         'panel.copied': '已复制 {n} 个节点 · {mod}+V 粘贴',
         'action.upload': '上传',
         'action.addNode': '添加节点',
@@ -199,6 +201,8 @@ window.__ModuleLoader__.load({
         'preview.zoomIn': '放大',
         'preview.zoomOut': '缩小',
         'preview.reset': '复位',
+        'preview.zoom': '缩放',
+        'preview.zoomSliderHint': '向上放大 · 向下缩小',
       'theme.toDark': '切换到暗色',
         'annotate.title': '标注',
         'annotate.pen': '画笔',
@@ -307,6 +311,8 @@ window.__ModuleLoader__.load({
         'group.rename': 'Click to rename group',
         'group.move': 'Click to select the group or drag to move it',
         'group.ungroup': 'Ungroup',
+        'group.color': 'Group color',
+        'group.colorDefault': 'Default',
         'panel.copied': 'Copied {n} · {mod}+V to paste',
         'action.upload': 'Upload',
         'action.addNode': 'Add node',
@@ -470,6 +476,8 @@ window.__ModuleLoader__.load({
         'preview.zoomIn': 'Zoom in',
         'preview.zoomOut': 'Zoom out',
         'preview.reset': 'Reset',
+        'preview.zoom': 'Zoom',
+        'preview.zoomSliderHint': 'Drag up to zoom in · drag down to zoom out',
       'theme.toDark': 'Switch to dark',
         'annotate.title': 'Annotate',
         'annotate.pen': 'Pen',
@@ -1394,7 +1402,8 @@ window.__ModuleLoader__.load({
         if (nodeIds.length < 2) continue
         seen.add(group.id)
         for (const id of nodeIds) available.delete(id)
-        groups.push({ id: group.id, nodeIds, name: typeof group.name === 'string' ? group.name.trim().slice(0, 60) : '' })
+        const color = typeof group.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(group.color) ? group.color : ''
+        groups.push({ id: group.id, nodeIds, name: typeof group.name === 'string' ? group.name.trim().slice(0, 60) : '', ...(color ? { color } : {}) })
       }
       return { nodes, edges, groups, lastVersion: typeof board?.lastVersion === 'string' ? board.lastVersion : '' }
     }
@@ -1629,12 +1638,16 @@ body[data-ds-dark-theme] .icv-btn-primary{color:var(--dsw-static-neutral-bluish-
 .icv-stage:has(input:focus,textarea:focus,select:focus,[contenteditable]:focus) .icv-hint{display:none}
 .icv-stage[data-linking="true"]{cursor:crosshair}
 .icv-world{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
-.icv-group{position:absolute;box-sizing:border-box;border-radius:18px;border:1px solid color-mix(in srgb,var(--dsw-alias-brand-primary) 38%,var(--dsw-alias-border-l1));background:color-mix(in srgb,var(--dsw-alias-brand-primary) 7%,transparent)}
-.icv-group[data-selected="true"]{border-color:var(--dsw-alias-brand-primary);background:color-mix(in srgb,var(--dsw-alias-brand-primary) 11%,transparent)}
+.icv-group{position:absolute;box-sizing:border-box;border-radius:18px;border:1px solid color-mix(in srgb,var(--icv-group-color) 38%,var(--dsw-alias-border-l1));background:color-mix(in srgb,var(--icv-group-color) 7%,transparent)}
+.icv-group[data-selected="true"]{border-color:var(--icv-group-color);background:color-mix(in srgb,var(--icv-group-color) 11%,transparent)}
 .icv-group-head{display:flex;align-items:center;gap:8px;height:42px;padding:0 14px 0 20px;pointer-events:auto;cursor:grab;user-select:none;color:var(--dsw-alias-label-secondary)}
 .icv-group-head:active{cursor:grabbing}
 .icv-group-head .icv-node-head-title{font-size:14px;max-width:min(360px,55%);width:fit-content;field-sizing:content;min-width:72px}
 .icv-group-head .icv-btn{margin-left:auto;color:var(--dsw-alias-label-secondary)}
+.icv-group-colors{display:flex;align-items:center;gap:4px}
+.icv-group-color{width:15px;height:15px;padding:0;border:1px solid var(--dsw-alias-border-l2);border-radius:50%;cursor:pointer}
+.icv-group-color-default{background:var(--dsw-alias-brand-primary)}
+.icv-group-color[aria-pressed="true"]{outline:2px solid var(--dsw-alias-label-primary);outline-offset:1px}
 .icv-edges{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
 .icv-edge{fill:none;stroke:var(--dsw-alias-border-l2);stroke-width:1.6}
 .icv-edge-active{stroke:var(--dsw-alias-brand-primary);stroke-width:2;stroke-dasharray:6 4}
@@ -1826,12 +1839,15 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
 .icv-crop-rect{position:absolute;border:1px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.45);cursor:move;touch-action:none;box-sizing:border-box}
 .icv-crop-handle{position:absolute;width:12px;height:12px;border-radius:2px;background:#fff;border:1px solid rgba(0,0,0,.4);box-sizing:border-box}
 .icv-crop-grid{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(to right, rgba(255,255,255,.32) 1px, transparent 1px),linear-gradient(to bottom, rgba(255,255,255,.32) 1px, transparent 1px);background-size:33.333% 33.333%}
-.icv-lightbox-view{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:rgba(0,0,0,.28);width:min(1100px,90vw);height:74vh;touch-action:none;cursor:zoom-in}
+.icv-lightbox-view{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:rgba(0,0,0,.28);width:min(1040px,94vw);height:74vh;touch-action:none;cursor:zoom-in}
 .icv-lightbox-view[data-zoomed="true"]{cursor:grab}
 .icv-lightbox-view[data-dragging="true"]{cursor:grabbing}
 .icv-lightbox-img{display:block;max-width:100%;max-height:100%;object-fit:contain;transform-origin:center center;transition:transform .06s linear;will-change:transform;pointer-events:none;user-select:none}
 .icv-lightbox-view[data-dragging="true"] .icv-lightbox-img{transition:none}
-.icv-lightbox-zoom{position:absolute;right:10px;bottom:10px;display:flex;align-items:center;gap:2px;padding:3px;border-radius:8px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);opacity:.92}
+.icv-lightbox-zoom-side{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 4px;border-radius:999px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);opacity:.92;z-index:2}
+.icv-lightbox-zoom-label{font-size:10px;color:var(--dsw-alias-label-secondary);letter-spacing:.05em}
+.icv-lightbox-zoom-slider{writing-mode:vertical-lr;direction:rtl;width:22px;height:190px;margin:0;accent-color:var(--dsw-alias-brand-primary);cursor:pointer}
+.icv-lightbox-zoom-pct{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:10px;color:var(--dsw-alias-label-secondary)}
 .icv-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .icv-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;color:var(--dsw-alias-label-secondary)}
 /*
@@ -1971,11 +1987,13 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
       )
     }
 
-    function GroupFrame({ group, bounds, selected, onSelect, onMove, onRename, onUngroup, stageRef, t }) {
+    const GROUP_COLOR_CHOICES = ['', '#ef4444', '#f59e0b', '#22c55e', '#14b8a6', '#3b82f6', '#8b5cf6', '#ec4899']
+
+    function GroupFrame({ group, bounds, selected, onSelect, onMove, onRename, onUngroup, onColor, stageRef, t }) {
       const [draft, setDraft] = useState(null)
       const cancelled = useRef(false)
       return h('div', {
-        className: 'icv-group', style: bounds, 'data-selected': selected, 'data-group-id': group.id,
+        className: 'icv-group', style: { ...bounds, '--icv-group-color': group.color || 'var(--dsw-alias-brand-primary)' }, 'data-selected': selected, 'data-group-id': group.id,
       }, h('div', {
         className: 'icv-group-head', title: t('group.move'),
         onPointerDown: event => {
@@ -2008,6 +2026,22 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
         },
       }),
       h('span', { className: 'icv-chip' }, group.nodeIds.length),
+      selected
+        ? h(
+            'div',
+            { className: 'icv-group-colors', role: 'group', 'aria-label': t('group.color'), onPointerDown: event => event.stopPropagation() },
+            GROUP_COLOR_CHOICES.map(color => h('button', {
+              key: color || 'default',
+              type: 'button',
+              className: `icv-group-color${color ? '' : ' icv-group-color-default'}`,
+              style: color ? { background: color } : undefined,
+              'aria-pressed': (group.color || '') === color,
+              'aria-label': color ? `${t('group.color')} ${color}` : t('group.colorDefault'),
+              title: color ? `${t('group.color')} ${color}` : t('group.colorDefault'),
+              onClick: () => onColor(group.id, color),
+            })),
+          )
+        : null,
       h(Button, { ghost: true, small: true, onClick: () => onUngroup(group.id) }, t('group.ungroup')),
       ))
     }
@@ -2518,28 +2552,25 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
             }),
             h(
               'div',
-              { className: 'icv-lightbox-zoom', onPointerDown: (event) => event.stopPropagation() },
-              h(IconButton, {
-                name: 'zoomOut',
-                title: t('preview.zoomOut'),
-                onClick: () => setZoom((value) => clamp(value / 1.4, LIGHTBOX_MIN_ZOOM, LIGHTBOX_MAX_ZOOM)),
+              {
+                className: 'icv-lightbox-zoom-side',
+                onPointerDown: (event) => event.stopPropagation(),
+                onDoubleClick: (event) => event.stopPropagation(),
+              },
+              h('span', { className: 'icv-lightbox-zoom-label' }, t('preview.zoom')),
+              h('input', {
+                type: 'range',
+                className: 'icv-lightbox-zoom-slider',
+                min: String(LIGHTBOX_MIN_ZOOM * 100),
+                max: String(LIGHTBOX_MAX_ZOOM * 100),
+                step: '1',
+                value: String(Math.round(zoom * 100)),
+                'aria-label': t('preview.zoom'),
+                'aria-valuetext': `${String(Math.round(zoom * 100))}%`,
+                title: t('preview.zoomSliderHint'),
+                onChange: (event) => setZoom(clamp(Number(event.target.value) / 100, LIGHTBOX_MIN_ZOOM, LIGHTBOX_MAX_ZOOM)),
               }),
-              h(
-                'button',
-                {
-                  type: 'button',
-                  className: 'icv-btn icv-btn-ghost',
-                  style: { height: '26px', padding: '0 8px', fontSize: '11px', minWidth: '56px' },
-                  title: t('preview.reset'),
-                  onClick: reset,
-                },
-                `${String(Math.round(zoom * 100))}%`,
-              ),
-              h(IconButton, {
-                name: 'zoomIn',
-                title: t('preview.zoomIn'),
-                onClick: () => setZoom((value) => clamp(value * 1.4, LIGHTBOX_MIN_ZOOM, LIGHTBOX_MAX_ZOOM)),
-              }),
+              h('span', { className: 'icv-lightbox-zoom-pct' }, `${String(Math.round(zoom * 100))}%`),
             ),
           ),
           h(
@@ -6683,6 +6714,11 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
         scheduleSave()
       }
 
+      const setGroupColor = (id, color) => {
+        setDoc(current => ({ ...current, groups: current.groups.map(group => group.id === id ? { ...group, color } : group) }))
+        scheduleSave()
+      }
+
       const ungroup = id => {
         setDoc(current => ({ ...current, groups: current.groups.filter(group => group.id !== id) }))
         setSelected(null)
@@ -8548,7 +8584,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
               group: group.name ? group : { ...group, name: t('group.name', { n: index + 1 }) },
               bounds: groupBounds(group, nodesById, sizes),
               selected: group.nodeIds.every(id => selectedIds.has(id)),
-              onSelect: setSelected, onMove: beginGroupMove, onRename: renameGroup, onUngroup: ungroup, stageRef, t,
+              onSelect: setSelected, onMove: beginGroupMove, onRename: renameGroup, onUngroup: ungroup, onColor: setGroupColor, stageRef, t,
             })),
             h(
               'svg',
