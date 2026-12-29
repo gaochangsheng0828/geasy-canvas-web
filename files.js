@@ -19,6 +19,7 @@
 
   const DB = window.GeasyDB
   const HANDLE_KEY = 'directoryHandle'
+  const CANVAS_HANDLES_KEY = 'canvasFileHandles'
   const state = {
     supported: typeof window.showDirectoryPicker === 'function',
     handle: null,
@@ -26,6 +27,9 @@
     permission: 'none',
   }
   const listeners = new Set()
+  const canvasHandles = new Map()
+  const canvasPermissions = new Map()
+  const canvasListeners = new Map()
 
   function snapshot() {
     return {
@@ -57,6 +61,57 @@
     return () => listeners.delete(listener)
   }
 
+  function canvasSnapshot(canvasId) {
+    const handle = canvasHandles.get(canvasId)
+    return {
+      selected: handle !== undefined,
+      name: typeof handle?.name === 'string' ? handle.name : '',
+      permission: handle === undefined ? 'none' : (canvasPermissions.get(canvasId) ?? 'prompt'),
+    }
+  }
+
+  function emitCanvas(canvasId) {
+    const listenersForCanvas = canvasListeners.get(canvasId)
+    if (listenersForCanvas === undefined) return
+    const value = canvasSnapshot(canvasId)
+    for (const listener of listenersForCanvas) {
+      try {
+        listener(value)
+      } catch {
+        // A broken listener must not block the file write itself.
+      }
+    }
+  }
+
+  function subscribeCanvas(canvasId, listener) {
+    let listenersForCanvas = canvasListeners.get(canvasId)
+    if (listenersForCanvas === undefined) {
+      listenersForCanvas = new Set()
+      canvasListeners.set(canvasId, listenersForCanvas)
+    }
+    listenersForCanvas.add(listener)
+    try {
+      listener(canvasSnapshot(canvasId))
+    } catch {
+      // ignore
+    }
+    return () => {
+      listenersForCanvas.delete(listener)
+      if (listenersForCanvas.size === 0) canvasListeners.delete(canvasId)
+    }
+  }
+
+  async function queryFile(handle) {
+    try {
+      if (typeof handle?.queryPermission === 'function') {
+        return await handle.queryPermission({ mode: 'readwrite' })
+      }
+    } catch {
+      // A handle that cannot be queried needs a user-authorized save.
+    }
+    return 'prompt'
+  }
+
   async function query(handle) {
     try {
       if (typeof handle.queryPermission === 'function') {
@@ -81,6 +136,19 @@
       state.name = stored.name
       state.permission = await query(stored)
     }
+    let storedFiles
+    try {
+      storedFiles = await DB.kvGet(CANVAS_HANDLES_KEY)
+    } catch {
+      storedFiles = undefined
+    }
+    if (storedFiles !== null && typeof storedFiles === 'object' && !Array.isArray(storedFiles)) {
+      for (const [canvasId, handle] of Object.entries(storedFiles)) {
+        if (typeof canvasId !== 'string' || handle === null || typeof handle !== 'object') continue
+        canvasHandles.set(canvasId, handle)
+        canvasPermissions.set(canvasId, await queryFile(handle))
+      }
+    }
     emit()
     return snapshot()
   }
@@ -92,6 +160,16 @@
       // A handle could not be cloned (older browser); the selection still works
       // for this tab, it just will not survive a reload.
       console.warn('[Geasy canvas] 无法记住本地保存目录：', error)
+    }
+  }
+
+  async function persistCanvasHandles() {
+    try {
+      await DB.kvSet(CANVAS_HANDLES_KEY, Object.fromEntries(canvasHandles))
+    } catch (error) {
+      // A handle could not be cloned (older browser); this tab can still write
+      // until it closes, but the location will not survive a reload.
+      console.warn('[Geasy canvas] 无法记住画布保存位置：', error)
     }
   }
 
@@ -285,6 +363,73 @@
   }
 
   /**
+   * Choose (or re-authorize) the save file for one canvas.
+   *
+   * Only this interactive path opens the browser save dialog. Subsequent
+   * automatic saves reuse the remembered handle without prompting.
+   */
+  async function authorizeCanvasFile(canvasId, suggestedName) {
+    if (typeof canvasId !== 'string' || canvasId === '') throw new Error('画布不存在。')
+    let handle = canvasHandles.get(canvasId)
+    if (handle === undefined) {
+      if (typeof window.showSaveFilePicker !== 'function') throw new Error('当前浏览器不支持选择画布保存位置。')
+      handle = await window.showSaveFilePicker({
+        suggestedName: typeof suggestedName === 'string' && suggestedName.trim() !== '' ? suggestedName.trim() : '画布.json',
+        types: [{ description: 'Geasy 画布文件', accept: { 'application/json': ['.json'] } }],
+      })
+      canvasHandles.set(canvasId, handle)
+      await persistCanvasHandles()
+      canvasPermissions.set(canvasId, 'granted')
+      emitCanvas(canvasId)
+      return canvasSnapshot(canvasId)
+    }
+    let permission = await queryFile(handle)
+    if (permission !== 'granted' && typeof handle.requestPermission === 'function') {
+      try {
+        permission = await handle.requestPermission({ mode: 'readwrite' })
+      } catch {
+        permission = 'prompt'
+      }
+    }
+    const changed = canvasPermissions.get(canvasId) !== permission
+    canvasPermissions.set(canvasId, permission)
+    if (changed) emitCanvas(canvasId)
+    if (permission !== 'granted') {
+      const error = new Error('没有该画布保存位置的写入权限。')
+      error.code = 'no-permission'
+      throw error
+    }
+    return canvasSnapshot(canvasId)
+  }
+
+  /** Quietly write one canvas to its already chosen file. Never opens a dialog. */
+  async function saveCanvasDocument(canvasId, text) {
+    const handle = canvasHandles.get(canvasId)
+    if (handle === undefined) return { mode: 'none', reason: 'no-file' }
+    const permission = await queryFile(handle)
+    const changed = canvasPermissions.get(canvasId) !== permission
+    canvasPermissions.set(canvasId, permission)
+    if (changed) emitCanvas(canvasId)
+    if (permission !== 'granted') return { mode: 'none', reason: 'permission' }
+    try {
+      const writable = await handle.createWritable()
+      try {
+        await writable.write(new Blob([String(text)], { type: 'application/json' }))
+      } finally {
+        await writable.close()
+      }
+      return { mode: 'file', name: typeof handle.name === 'string' && handle.name !== '' ? handle.name : '画布.json' }
+    } catch (error) {
+      if (error?.name === 'NotAllowedError' || error?.name === 'SecurityError') {
+        canvasPermissions.set(canvasId, 'prompt')
+        emitCanvas(canvasId)
+        return { mode: 'none', reason: 'permission' }
+      }
+      return { mode: 'error', error: String(error?.message ?? error) }
+    }
+  }
+
+  /**
    * Write every picture already stored in IndexedDB into the chosen folder.
    * Files whose name already exists are left alone (the name is the content
    * hash, so an existing file is the same picture). Returns how many new files
@@ -331,6 +476,10 @@
     saveBlob,
     mirrorAsset,
     saveDocument,
+    canvasState: canvasSnapshot,
+    subscribeCanvas,
+    authorizeCanvasFile,
+    saveCanvasDocument,
     copyAllAssets,
     safeName,
     browserDownload,

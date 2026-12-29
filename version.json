@@ -1,7 +1,7 @@
 {
-    "version": "1.12.0-web.12",
+    "version": "1.12.0-web.13",
     "releasedAt": "2026-12-29",
-    "notes": "1.12.0-web.12：画布自动保存到图片保存目录（未设置目录时红色「未保存」）；设置新增模型生成质量默认2K；预览窗支持拖边缩放和双栏铺满对比。",
+    "notes": "1.12.0-web.13：刷新旁新增「+」新建画布与标签切换；各画布文档独立；新建画布首次点「保存」选择文件位置，之后自动保存到该文件。",
     "page": "https://github.com/gaochangsheng0828/geasy-canvas-web",
-    "share": "https://mcp.edgeone.site/share/uFRf4PMk9ANhXa1mIt5FU"
+    "share": "https://mcp.edgeone.site/share/vkd6c-R-pst_sl3ri8EaW"
 }

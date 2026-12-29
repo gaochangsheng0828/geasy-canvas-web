@@ -883,6 +883,51 @@
   }
 
   /* ------------------------------------------------------------------ *
+   * Multiple canvases
+   * ------------------------------------------------------------------ */
+
+  const DEFAULT_CANVAS_ID = 'default'
+
+  function canvasStateKey(canvasId) {
+    return canvasId === DEFAULT_CANVAS_ID ? 'state' : `canvasState:${canvasId}`
+  }
+
+  function validCanvasId(canvasId) {
+    return canvasId === DEFAULT_CANVAS_ID || /^canvas-[a-z0-9-]+$/u.test(canvasId)
+  }
+
+  async function readCanvases() {
+    const stored = await DB.kvGet('canvases')
+    if (Array.isArray(stored) && stored.length > 0 && stored.every((item) => item?.id && item?.name)) {
+      return stored
+    }
+    const first = { id: DEFAULT_CANVAS_ID, name: '画布 1', createdAt: Date.now() }
+    await DB.kvSet('canvases', [first])
+    let counter = Number(await DB.kvGet('canvasCounter'))
+    if (!Number.isFinite(counter) || counter < 1) {
+      counter = 1
+      await DB.kvSet('canvasCounter', counter)
+    }
+    return [first]
+  }
+
+  async function createCanvas() {
+    const canvases = await readCanvases()
+    let counter = Number(await DB.kvGet('canvasCounter'))
+    if (!Number.isFinite(counter) || counter < canvases.length) counter = canvases.length
+    counter += 1
+    const canvas = {
+      id: `canvas-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
+      name: `画布 ${counter}`,
+      createdAt: Date.now(),
+    }
+    const next = [...canvases, canvas]
+    await DB.kvSet('canvasCounter', counter)
+    await DB.kvSet('canvases', next)
+    return { canvas, canvases: next }
+  }
+
+  /* ------------------------------------------------------------------ *
    * Request router (the same routes the DSH Host used to expose)
    * ------------------------------------------------------------------ */
 
@@ -906,16 +951,26 @@
     const route = parsed.pathname
     const method = String(options.method ?? 'GET').toUpperCase()
 
+    if (route === '/canvases' && method === 'GET') {
+      return { canvases: await readCanvases() }
+    }
+    if (route === '/canvases' && method === 'POST') {
+      return await createCanvas()
+    }
     if (route === '/state' && method === 'GET') {
-      const board = await DB.kvGet('state')
+      const canvasId = parsed.searchParams.get('canvas') || DEFAULT_CANVAS_ID
+      if (!validCanvasId(canvasId)) throw new Error('画布 id 无效。')
+      const board = await DB.kvGet(canvasStateKey(canvasId))
       return board ?? { nodes: [], edges: [], view: null }
     }
     if (route === '/state' && method === 'PUT') {
+      const canvasId = parsed.searchParams.get('canvas') || DEFAULT_CANVAS_ID
+      if (!validCanvasId(canvasId)) throw new Error('画布 id 无效。')
       const state = readJsonBody(options)
       if (state === null || typeof state !== 'object' || !Array.isArray(state.nodes)) {
         throw new Error('画布文档缺少 nodes 数组。')
       }
-      await DB.kvSet('state', state)
+      await DB.kvSet(canvasStateKey(canvasId), state)
       return { ok: true, pruned: 0, savedAt: Date.now() }
     }
     if (route === '/settings' && method === 'GET') return await readSettings()

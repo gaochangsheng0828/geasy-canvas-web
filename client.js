@@ -48,6 +48,12 @@ window.__ModuleLoader__.load({
         'action.fit': '显示全部',
         'action.refresh': '刷新',
         'action.save': '保存',
+        'canvas.new': '新建画布',
+        'canvas.tabs': '画布标签',
+        'canvas.saveNow': '保存当前画布',
+        'canvas.saveLocationFailed': '无法选择画布保存位置',
+        'canvas.loading': '正在加载画布列表…',
+        'canvas.loadFailed': '画布列表加载失败',
         'action.saveToDesktop': '保存到桌面',
         'action.export': '导出',
         'action.import': '导入',
@@ -94,7 +100,7 @@ window.__ModuleLoader__.load({
         'status.saving': '保存中…',
         'status.saveFailed': '保存失败',
         'status.unsaved': '未保存',
-        'status.unsavedHint': '尚未设置或授权图片保存目录，设置后才会自动保存',
+        'status.unsavedHint': '尚未选择保存位置，点击保存后才会自动保存',
         'status.generating': '生成中…',
         'status.refreshing': '刷新中…',
         'status.failed': '失败',
@@ -337,6 +343,12 @@ window.__ModuleLoader__.load({
         'action.fit': 'Show all',
         'action.refresh': 'Refresh',
         'action.save': 'Save',
+        'canvas.new': 'New canvas',
+        'canvas.tabs': 'Canvas tabs',
+        'canvas.saveNow': 'Save the current canvas',
+        'canvas.saveLocationFailed': 'Could not choose the canvas save location',
+        'canvas.loading': 'Loading canvases…',
+        'canvas.loadFailed': 'Could not load the canvas list',
         'action.saveToDesktop': 'Save to desktop',
         'action.export': 'Export',
         'action.import': 'Import',
@@ -387,7 +399,7 @@ window.__ModuleLoader__.load({
         'status.saving': 'Saving…',
         'status.saveFailed': 'Save failed',
         'status.unsaved': 'Not saved',
-        'status.unsavedHint': 'No writable image save folder. Choose one in Settings to enable autosave.',
+        'status.unsavedHint': 'No save location selected. Click Save to enable autosave.',
         'status.generating': 'Generating…',
         'status.refreshing': 'Refreshing…',
         'status.failed': 'Failed',
@@ -1663,6 +1675,10 @@ window.__ModuleLoader__.load({
 .icv-bar-title{font-weight:600;font-size:13px;margin-right:4px}
 .icv-bar-title-button{border:0;padding:0;background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer;text-align:left}
 .icv-bar-title-button:hover{color:var(--dsw-alias-brand-primary);text-decoration:underline;text-underline-offset:3px}
+.icv-tabs{display:flex;align-items:stretch;gap:4px;padding:5px 10px 0;background:var(--dsw-alias-bg-layer-1);border-bottom:1px solid var(--dsw-alias-border-l1);overflow-x:auto;flex:none}
+.icv-tab{appearance:none;border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:12px;padding:6px 14px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;position:relative;top:1px}
+.icv-tab:hover{color:var(--dsw-alias-label-primary);background:var(--dsw-alias-bg-layer-2)}
+.icv-tab[aria-selected="true"]{background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);border-color:var(--dsw-alias-border-l1);font-weight:600}
 .icv-spacer{flex:1}
 .icv-btn{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px;border-radius:7px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
 .icv-btn:hover{border-color:var(--dsw-alias-border-l2)}
@@ -6702,8 +6718,95 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
      * The board
      * ------------------------------------------------------------------ */
 
+    function CanvasWorkspace(props) {
+      const t = typeof props.t === 'function' ? props.t : (key) => key
+      const [canvases, setCanvases] = useState(null)
+      const [activeId, setActiveId] = useState('')
+      const [loadError, setLoadError] = useState('')
+
+      useEffect(() => {
+        let cancelled = false
+        void (async () => {
+          try {
+            const answer = await requestJson('/canvases', { method: 'GET' }, 30_000)
+            const list = Array.isArray(answer?.canvases)
+              ? answer.canvases.filter((canvas) => typeof canvas?.id === 'string' && typeof canvas?.name === 'string')
+              : []
+            if (list.length === 0) throw new Error(t('canvas.loadFailed'))
+            if (cancelled) return
+            let saved = ''
+            try {
+              saved = localStorage.getItem('geasy-canvas-active') ?? ''
+            } catch {
+              // Storage may be blocked; the first canvas is still usable.
+            }
+            const first = list.some((canvas) => canvas.id === saved) ? saved : list[0].id
+            setCanvases(list)
+            setActiveId(first)
+          } catch (caught) {
+            if (!cancelled) setLoadError(errText(caught))
+          }
+        })()
+        return () => {
+          cancelled = true
+        }
+      }, [])
+
+      const selectCanvas = useCallback((id) => {
+        setActiveId(id)
+        try {
+          localStorage.setItem('geasy-canvas-active', id)
+        } catch {
+          // The tab still switches for this page lifetime.
+        }
+      }, [])
+
+      const createCanvas = useCallback(async () => {
+        const answer = await requestJson('/canvases', { method: 'POST' }, 30_000)
+        if (answer?.canvas?.id === undefined || !Array.isArray(answer.canvases)) throw new Error(t('canvas.loadFailed'))
+        setCanvases(answer.canvases)
+        selectCanvas(answer.canvas.id)
+        return answer.canvas
+      }, [selectCanvas, t])
+
+      if (canvases === null) {
+        return h(
+          'div',
+          { className: 'icv-root' },
+          h('style', null, CSS),
+          h('div', { className: 'icv-bar' }, h('span', { className: 'icv-bar-title' }, t('panel.title'))),
+          h(
+            'div',
+            { style: { flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' } },
+            loadError === ''
+              ? [h('span', { key: 'spin', className: 'icv-spin' }), h('span', { key: 'label' }, t('canvas.loading'))]
+              : h('span', { className: 'icv-chip icv-chip-error' }, `${t('canvas.loadFailed')}：${loadError}`),
+          ),
+        )
+      }
+
+      const active = canvases.find((canvas) => canvas.id === activeId) ?? canvases[0]
+      return h(CanvasPanel, {
+        ...props,
+        key: active.id,
+        canvasId: active.id,
+        canvasName: active.name,
+        canvases,
+        onSelectCanvas: selectCanvas,
+        onCreateCanvas: createCanvas,
+      })
+    }
+
     function CanvasPanel(props) {
       const t = typeof props.t === 'function' ? props.t : (key) => key
+      const canvasId = typeof props.canvasId === 'string' && props.canvasId !== '' ? props.canvasId : 'default'
+      const canvasName = typeof props.canvasName === 'string' && props.canvasName !== '' ? props.canvasName : '画布 1'
+      const statePath = `/state?canvas=${encodeURIComponent(canvasId)}`
+      const canvases = Array.isArray(props.canvases) && props.canvases.length > 0
+        ? props.canvases
+        : [{ id: canvasId, name: canvasName }]
+      const onSelectCanvas = props.onSelectCanvas
+      const onCreateCanvas = props.onCreateCanvas
         /** Theme bridge built in apply; absent only if the plugin ran without one. */
         const themeBridge = props.theme
         const readDomMode = () =>
@@ -6738,6 +6841,14 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
       const [folderReady, setFolderReady] = useState(false)
       const folderReadyRef = useRef(false)
       const folderWriteRef = useRef(Promise.resolve())
+      const [canvasFile, setCanvasFile] = useState(() =>
+        window.GeasyFiles?.canvasState?.(canvasId) ?? { selected: false, name: '', permission: 'none' },
+      )
+      const usesDefaultFolder = canvasId === 'default' && !canvasFile.selected
+      const localTargetReady = usesDefaultFolder
+        ? folderReady
+        : canvasFile.selected && canvasFile.permission === 'granted'
+      const initialAutoSaveRef = useRef(false)
       const [selectedIds, setSelectedIds] = useState(() => new Set())
       /**
        * One card, or a set of them.
@@ -6948,7 +7059,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
         const board = serializable(docRef.current)
         setSaveState('saving')
         try {
-          await requestJson('/state', {
+          await requestJson(statePath, {
             method: 'PUT',
             headers: { 'content-type': 'application/json' },
             body: JSON.stringify(board),
@@ -6961,11 +7072,6 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
         }
         if (seq < savedSeq.current) return
         savedSeq.current = seq
-        if (!folderReadyRef.current || window.GeasyFiles === undefined) {
-          setSaveState('unsaved')
-          setSaveError('')
-          return
-        }
         const payload = {
           ...board,
           format: 'dsh-image-canvas-autosave',
@@ -6974,12 +7080,26 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
         }
         const write = folderWriteRef.current.then(async () => {
           if (seq !== saveSeq.current) return { mode: 'stale' }
+          const files = window.GeasyFiles
+          if (files === undefined) return { mode: 'unsaved', error: '' }
+          const fileState = files.canvasState?.(canvasId)
+          if (canvasId === 'default' && !fileState?.selected) {
+            if (!folderReadyRef.current) return { mode: 'unsaved', error: '' }
+            try {
+              await files.saveDocument(AUTOSAVE_FILE, JSON.stringify(payload, null, 2))
+              return { mode: 'saved' }
+            } catch (caught) {
+              const mode = caught?.code === 'no-directory' || caught?.code === 'no-permission' ? 'unsaved' : 'error'
+              return { mode, error: errText(caught) }
+            }
+          }
           try {
-            await window.GeasyFiles.saveDocument(AUTOSAVE_FILE, JSON.stringify(payload, null, 2))
-            return { mode: 'saved' }
+            const outcome = await files.saveCanvasDocument(canvasId, JSON.stringify(payload, null, 2))
+            if (outcome?.mode === 'file') return { mode: 'saved' }
+            if (outcome?.mode === 'none') return { mode: 'unsaved', error: '' }
+            return { mode: 'error', error: outcome?.error ?? '' }
           } catch (caught) {
-            const mode = caught?.code === 'no-directory' || caught?.code === 'no-permission' ? 'unsaved' : 'error'
-            return { mode, error: errText(caught) }
+            return { mode: 'error', error: errText(caught) }
           }
         })
         folderWriteRef.current = write.then(() => undefined)
@@ -6990,12 +7110,37 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
           setSaveError('')
         } else if (outcome.mode === 'unsaved') {
           setSaveState('unsaved')
-          setSaveError(outcome.error)
+          setSaveError(outcome.error ?? '')
         } else {
           setSaveState('error')
           setSaveError(outcome.error)
         }
-      }, [serializable])
+      }, [canvasId, serializable, statePath])
+
+      const saveNow = useCallback(async () => {
+        if (!loadedOk.current) return
+        const files = window.GeasyFiles
+        if (files === undefined) {
+          setNotice(t('status.saveFailed'))
+          return
+        }
+        const fileState = files.canvasState?.(canvasId)
+        const useFolderDirectly = canvasId === 'default' && !fileState?.selected && folderReadyRef.current
+        if (!useFolderDirectly) {
+          try {
+            await files.authorizeCanvasFile(canvasId, `${canvasName}.json`)
+          } catch (caught) {
+            if (caught?.name !== 'AbortError') setNotice(`${t('canvas.saveLocationFailed')}：${errText(caught)}`)
+            return
+          }
+        }
+        initialAutoSaveRef.current = true
+        if (saveTimer.current !== null) {
+          clearTimeout(saveTimer.current)
+          saveTimer.current = null
+        }
+        await flush()
+      }, [canvasId, canvasName, flush, t])
 
       const scheduleSave = useCallback(() => {
         if (!loadedOk.current) return
@@ -7009,20 +7154,24 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
 
       useEffect(() => {
         if (window.GeasyFiles === undefined) return undefined
-        const initial = window.GeasyFiles.state()
-        let wasReady = initial.selected === true && initial.permission === 'granted'
         return window.GeasyFiles.subscribe((next) => {
           const ready = next?.selected === true && next?.permission === 'granted'
           folderReadyRef.current = ready
           setFolderReady(ready)
-          if (ready && !wasReady && loadedOk.current) scheduleSave()
-          wasReady = ready
         })
-      }, [scheduleSave])
+      }, [])
 
       useEffect(() => {
-        if (loaded && folderReady && saveState === 'idle') scheduleSave()
-      }, [loaded, folderReady, saveState, scheduleSave])
+        const files = window.GeasyFiles
+        if (files?.subscribeCanvas === undefined) return undefined
+        return files.subscribeCanvas(canvasId, setCanvasFile)
+      }, [canvasId])
+
+      useEffect(() => {
+        if (!loaded || !localTargetReady || initialAutoSaveRef.current) return
+        initialAutoSaveRef.current = true
+        scheduleSave()
+      }, [loaded, localTargetReady, scheduleSave])
 
       /**
        * On the way out, flush instead of dropping the pending save.
@@ -7045,7 +7194,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
         void (async () => {
           let board
           try {
-            board = await requestJson('/state', { method: 'GET' })
+            board = await requestJson(statePath, { method: 'GET' })
           } catch (caught) {
             // Without the stored board the canvas must stay read-only: showing an
             // empty board and then autosaving it would overwrite the real one.
@@ -7071,7 +7220,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
         return () => {
           cancelled = true
         }
-      }, [])
+      }, [statePath])
 
       useEffect(() => {
         let cancelled = false
@@ -8382,7 +8531,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
         setRefreshing(true)
         try {
           if (loadedOk.current) await flush()
-          const board = await requestJson('/state', { method: 'GET' }, 30_000)
+          const board = await requestJson(statePath, { method: 'GET' }, 30_000)
           const { nodes, edges, groups } = migrateBoard(board)
           setDoc((current) => ({ ...current, nodes, edges, groups }))
           // A selection pointing at a card that is gone must not linger.
@@ -8399,7 +8548,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
         } finally {
           setRefreshing(false)
         }
-      }, [flush, pollJobs, refreshing, t])
+      }, [flush, pollJobs, refreshing, statePath, t])
 
       /* ----- crop ----- */
 
@@ -8770,7 +8919,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
 
       const view = doc.view
       const zoomLabel = `${String(Math.round(view.k * 100))}%`
-      const saveStatus = folderReady ? saveState : 'unsaved'
+      const saveStatus = localTargetReady ? saveState : 'unsaved'
       const mod = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl'
       const selectedGroup = doc.groups.find(group => group.nodeIds.length === selectedIds.size && group.nodeIds.every(id => selectedIds.has(id)))
       const hint = copiedCount ? t('panel.copied', { n: copiedCount, mod })
@@ -8839,6 +8988,20 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
             Button,
             { icon: 'refresh', onClick: () => void refreshBoard(), disabled: refreshing || !loaded },
             refreshing ? t('status.refreshing') : t('action.refresh'),
+          ),
+          h(IconButton, {
+            name: 'plus',
+            title: t('canvas.new'),
+            disabled: typeof onCreateCanvas !== 'function',
+            onClick: () => {
+              if (typeof onCreateCanvas !== 'function') return
+              void onCreateCanvas().catch((caught) => setNotice(`${t('canvas.loadFailed')}：${errText(caught)}`))
+            },
+          }),
+          h(
+            Button,
+            { icon: 'save', title: t('canvas.saveNow'), onClick: () => void saveNow(), disabled: saveStatus === 'saving' },
+            t('action.save'),
           ),
           h('div', { className: 'icv-spacer' }),
           saveStatus === 'saved' ? h('span', { className: 'icv-chip icv-chip-ok' }, t('status.saved')) : null,
@@ -8935,6 +9098,25 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
               if (files.length > 0) void uploadFiles(files, origin ?? toWorldFromCentre())
             },
           }),
+        ),
+        h(
+          'div',
+          { className: 'icv-tabs', role: 'tablist', 'aria-label': t('canvas.tabs') },
+          ...canvases.map((canvas) =>
+            h(
+              'button',
+              {
+                key: canvas.id,
+                type: 'button',
+                role: 'tab',
+                className: 'icv-tab',
+                'aria-selected': canvas.id === canvasId,
+                title: canvas.name,
+                onClick: () => onSelectCanvas?.(canvas.id),
+              },
+              canvas.name,
+            ),
+          ),
         ),
         loadError === ''
           ? null
@@ -9494,7 +9676,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
           () =>
             ctx.slots.inject('main', () =>
               ctx.slots.register({ name: 'main', key: 'image-canvas', locale: NS }, (slotProps) =>
-                h(CanvasPanel, { ...slotProps, t, theme: themeBridge }),
+                h(CanvasWorkspace, { ...slotProps, t, theme: themeBridge }),
               ),
             ),
           'image-canvas: main panel',
@@ -9555,7 +9737,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
                 inner.slots.inject('sidebar.right.pane.tab', () =>
                   inner.slots.register(
                     { name: 'sidebar.right.pane.tab', key: RIGHT_TAB_ID, locale: NS },
-                    (slotProps) => h(CanvasPanel, { ...slotProps, t, theme: themeBridge }),
+                    (slotProps) => h(CanvasWorkspace, { ...slotProps, t, theme: themeBridge }),
                   ),
                 ),
               'image-canvas: right tab body',
