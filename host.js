@@ -927,6 +927,33 @@
     return { canvas, canvases: next }
   }
 
+  async function reorderCanvases(order) {
+    const canvases = await readCanvases()
+    if (!Array.isArray(order) || order.length !== canvases.length) throw new Error('画布排序数据无效。')
+    const byId = new Map(canvases.map((canvas) => [canvas.id, canvas]))
+    const next = []
+    for (const id of order) {
+      const canvas = byId.get(id)
+      if (canvas === undefined) throw new Error('画布排序数据无效。')
+      next.push(canvas)
+      byId.delete(id)
+    }
+    if (byId.size !== 0) throw new Error('画布排序数据无效。')
+    await DB.kvSet('canvases', next)
+    return { canvases: next }
+  }
+
+  async function deleteCanvas(canvasId) {
+    if (!validCanvasId(canvasId)) throw new Error('画布 id 无效。')
+    const canvases = await readCanvases()
+    if (!canvases.some((canvas) => canvas.id === canvasId)) throw new Error('画布不存在。')
+    if (canvases.length <= 1) throw new Error('至少保留一个画布。')
+    const next = canvases.filter((canvas) => canvas.id !== canvasId)
+    await DB.kvSet('canvases', next)
+    await DB.kvDelete(canvasStateKey(canvasId))
+    return { ok: true, canvases: next }
+  }
+
   /* ------------------------------------------------------------------ *
    * Request router (the same routes the DSH Host used to expose)
    * ------------------------------------------------------------------ */
@@ -956,6 +983,13 @@
     }
     if (route === '/canvases' && method === 'POST') {
       return await createCanvas()
+    }
+    if (route === '/canvases/order' && method === 'PUT') {
+      return await reorderCanvases(readJsonBody(options)?.order)
+    }
+    const canvasRoute = /^\/canvases\/([^/]+)$/u.exec(route)
+    if (canvasRoute !== null && method === 'DELETE') {
+      return await deleteCanvas(decodeURIComponent(canvasRoute[1]))
     }
     if (route === '/state' && method === 'GET') {
       const canvasId = parsed.searchParams.get('canvas') || DEFAULT_CANVAS_ID

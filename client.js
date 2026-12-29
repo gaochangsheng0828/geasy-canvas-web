@@ -26,6 +26,9 @@ window.__ModuleLoader__.load({
     let lastCanvasPanel = ''
     /** How many CanvasPanel instances are mounted right now. */
     let canvasPanelCount = 0
+    /** Canvases being closed must not receive a late flush after deletion. */
+    const closedCanvasIds = new Set()
+    const activeCanvasFlushes = new Map()
 
     const DICT = {
       zh: {
@@ -54,6 +57,10 @@ window.__ModuleLoader__.load({
         'canvas.saveLocationFailed': '无法选择画布保存位置',
         'canvas.loading': '正在加载画布列表…',
         'canvas.loadFailed': '画布列表加载失败',
+        'canvas.close': '关闭画布',
+        'canvas.keepOne': '至少保留一个画布',
+        'canvas.closeFailed': '关闭画布失败',
+        'canvas.reorderFailed': '调整画布顺序失败',
         'action.saveToDesktop': '保存到桌面',
         'action.export': '导出',
         'action.import': '导入',
@@ -349,6 +356,10 @@ window.__ModuleLoader__.load({
         'canvas.saveLocationFailed': 'Could not choose the canvas save location',
         'canvas.loading': 'Loading canvases…',
         'canvas.loadFailed': 'Could not load the canvas list',
+        'canvas.close': 'Close canvas',
+        'canvas.keepOne': 'Keep at least one canvas',
+        'canvas.closeFailed': 'Could not close the canvas',
+        'canvas.reorderFailed': 'Could not reorder the canvases',
         'action.saveToDesktop': 'Save to desktop',
         'action.export': 'Export',
         'action.import': 'Import',
@@ -1675,10 +1686,16 @@ window.__ModuleLoader__.load({
 .icv-bar-title{font-weight:600;font-size:13px;margin-right:4px}
 .icv-bar-title-button{border:0;padding:0;background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer;text-align:left}
 .icv-bar-title-button:hover{color:var(--dsw-alias-brand-primary);text-decoration:underline;text-underline-offset:3px}
-.icv-tabs{display:flex;align-items:stretch;gap:4px;padding:5px 10px 0;background:var(--dsw-alias-bg-layer-1);border-bottom:1px solid var(--dsw-alias-border-l1);overflow-x:auto;flex:none}
-.icv-tab{appearance:none;border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:12px;padding:6px 14px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;position:relative;top:1px}
+.icv-tabs{display:flex;align-items:flex-end;gap:2px;padding:5px 10px 0;background:var(--dsw-alias-bg-layer-1);border-bottom:1px solid var(--dsw-alias-border-l1);overflow-x:auto;flex:none}
+.icv-tab{display:inline-flex;align-items:center;gap:6px;border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:12px;padding:6px 7px 6px 12px;max-width:220px;cursor:grab;position:relative;top:1px;user-select:none;flex:none}
 .icv-tab:hover{color:var(--dsw-alias-label-primary);background:var(--dsw-alias-bg-layer-2)}
 .icv-tab[aria-selected="true"]{background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);border-color:var(--dsw-alias-border-l1);font-weight:600}
+.icv-tab[data-dragging="true"]{opacity:.5}
+.icv-tab-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}
+.icv-tab-close{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;padding:0;border:0;border-radius:4px;background:transparent;color:inherit;opacity:.62;cursor:pointer;flex:none}
+.icv-tab-close:hover{opacity:1;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary)}
+.icv-tab-add{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;margin:0 0 5px 2px;padding:0;border:0;border-radius:7px;background:transparent;color:var(--dsw-alias-label-secondary);cursor:pointer;flex:none}
+.icv-tab-add:hover{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary)}
 .icv-spacer{flex:1}
 .icv-btn{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px;border-radius:7px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
 .icv-btn:hover{border-color:var(--dsw-alias-border-l2)}
@@ -6769,6 +6786,78 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
         return answer.canvas
       }, [selectCanvas, t])
 
+      const reorderCanvas = useCallback(async (sourceId, targetId) => {
+        if (sourceId === targetId || canvases === null) return
+        const from = canvases.findIndex((canvas) => canvas.id === sourceId)
+        const to = canvases.findIndex((canvas) => canvas.id === targetId)
+        if (from < 0 || to < 0) return
+        const next = canvases.slice()
+        const [moved] = next.splice(from, 1)
+        next.splice(to, 0, moved)
+        setCanvases(next)
+        try {
+          const answer = await requestJson('/canvases/order', {
+            method: 'PUT',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ order: next.map((canvas) => canvas.id) }),
+          }, 30_000)
+          if (Array.isArray(answer?.canvases)) setCanvases(answer.canvases)
+        } catch (caught) {
+          setCanvases(canvases)
+          throw caught
+        }
+      }, [canvases])
+
+      const closeCanvas = useCallback(async (id) => {
+        if (canvases === null) return
+        const index = canvases.findIndex((canvas) => canvas.id === id)
+        if (index < 0) return
+        if (canvases.length === 1) {
+          closedCanvasIds.add(id)
+          let created
+          try {
+            const pending = activeCanvasFlushes.get(id)
+            if (pending !== undefined) await Promise.all([...pending].map((task) => task.catch(() => undefined)))
+            const answer = await requestJson('/canvases', { method: 'POST' }, 30_000)
+            created = answer?.canvas
+            if (created?.id === undefined) throw new Error(t('canvas.loadFailed'))
+            await requestJson(`/canvases/${encodeURIComponent(id)}`, { method: 'DELETE' }, 30_000)
+            await window.GeasyFiles?.forgetCanvasFile?.(id)
+            selectCanvas(created.id)
+            setCanvases([created])
+          } catch (caught) {
+            closedCanvasIds.delete(id)
+            if (created?.id !== undefined) {
+              try {
+                const answer = await requestJson('/canvases', { method: 'GET' }, 30_000)
+                if (Array.isArray(answer?.canvases)) setCanvases(answer.canvases)
+              } catch {
+                // Keep the visible canvas usable; the list refreshes next load.
+              }
+            }
+            throw caught
+          }
+          return
+        }
+        const next = canvases.filter((canvas) => canvas.id !== id)
+        closedCanvasIds.add(id)
+        setCanvases(next)
+        if (activeId === id) {
+          const replacement = next[Math.min(index, next.length - 1)] ?? next[0]
+          selectCanvas(replacement.id)
+        }
+        try {
+          const pending = activeCanvasFlushes.get(id)
+          if (pending !== undefined) await Promise.all([...pending].map((task) => task.catch(() => undefined)))
+          await requestJson(`/canvases/${encodeURIComponent(id)}`, { method: 'DELETE' }, 30_000)
+          await window.GeasyFiles?.forgetCanvasFile?.(id)
+        } catch (caught) {
+          closedCanvasIds.delete(id)
+          setCanvases(canvases)
+          throw caught
+        }
+      }, [activeId, canvases, selectCanvas, t])
+
       if (canvases === null) {
         return h(
           'div',
@@ -6794,6 +6883,8 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
         canvases,
         onSelectCanvas: selectCanvas,
         onCreateCanvas: createCanvas,
+        onReorderCanvas: reorderCanvas,
+        onCloseCanvas: closeCanvas,
       })
     }
 
@@ -6807,6 +6898,9 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
         : [{ id: canvasId, name: canvasName }]
       const onSelectCanvas = props.onSelectCanvas
       const onCreateCanvas = props.onCreateCanvas
+      const onReorderCanvas = props.onReorderCanvas
+      const onCloseCanvas = props.onCloseCanvas
+      const [draggedCanvasId, setDraggedCanvasId] = useState(null)
         /** Theme bridge built in apply; absent only if the plugin ran without one. */
         const themeBridge = props.theme
         const readDomMode = () =>
@@ -7052,8 +7146,9 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
        * Saves are sequenced and never overlap: a slower older PUT must not land
        * after a newer one and resurrect a deleted card.
        */
-      const flush = useCallback(async () => {
-        if (!loadedOk.current) return
+      const flush = useCallback(() => {
+        if (!loadedOk.current || closedCanvasIds.has(canvasId)) return Promise.resolve()
+        const task = (async () => {
         const seq = saveSeq.current + 1
         saveSeq.current = seq
         const board = serializable(docRef.current)
@@ -7115,6 +7210,21 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
           setSaveState('error')
           setSaveError(outcome.error)
         }
+        })()
+        let pendingSet = activeCanvasFlushes.get(canvasId)
+        if (pendingSet === undefined) {
+          pendingSet = new Set()
+          activeCanvasFlushes.set(canvasId, pendingSet)
+        }
+        pendingSet.add(task)
+        const clear = () => {
+          pendingSet.delete(task)
+          if (pendingSet.size === 0 && activeCanvasFlushes.get(canvasId) === pendingSet) {
+            activeCanvasFlushes.delete(canvasId)
+          }
+        }
+        task.then(clear, clear)
+        return task
       }, [canvasId, serializable, statePath])
 
       const saveNow = useCallback(async () => {
@@ -7467,11 +7577,19 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
         })
       }
 
+      const multiSelectedCardTarget = (event) => {
+        if (selectedIds.size <= 1) return false
+        if (event.target.closest?.('.icv-addmenu, .icv-minimap, .icv-refpop')) return false
+        const cardId = event.target.closest?.('[data-node-id]')?.dataset.nodeId
+        return typeof cardId === 'string' && selectedIds.has(cardId)
+      }
+
       // Remember the original target before pointer capture redirects release to the stage.
       const beginPan = (event) => {
         if (panRef.current) return
-        if (event.target.closest?.('.icv-wb-canvas[data-wb-active="true"]') !== null) return
-        const right = canRightDrag(event)
+        const forceGroupMenu = event.button === 2 && multiSelectedCardTarget(event)
+        if (event.target.closest?.('.icv-wb-canvas[data-wb-active="true"]') !== null && !forceGroupMenu) return
+        const right = canRightDrag(event) || forceGroupMenu
         const blank = event.target === event.currentTarget || event.target.matches?.('.icv-group')
         if (!right && (!blank || (event.button !== 0 && event.button !== 1))) return
         const startX = event.clientX
@@ -7571,11 +7689,11 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
         if (pan.moved) {
           setPanning(false)
           scheduleSave()
+        } else if (event.type === 'pointerup' && pan.canvasMenu) {
+          openCanvasMenu(event, { groupId: pan.groupId, contextMenu: true })
         } else if (event.type === 'pointerup' && pan.imageId) {
           const node = nodesById.get(pan.imageId)
           if (node?.assetId) openImageMenu(event, node)
-        } else if (event.type === 'pointerup' && pan.canvasMenu) {
-          openCanvasMenu(event, { groupId: pan.groupId, contextMenu: true })
         }
       }
 
@@ -8920,6 +9038,47 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
       const view = doc.view
       const zoomLabel = `${String(Math.round(view.k * 100))}%`
       const saveStatus = localTargetReady ? saveState : 'unsaved'
+      const createCanvasFromTab = () => {
+        if (typeof onCreateCanvas !== 'function') return
+        void onCreateCanvas().catch((caught) => setNotice(`${t('canvas.loadFailed')}：${errText(caught)}`))
+      }
+      const closeCanvasFromTab = (id) => {
+        if (typeof onCloseCanvas !== 'function') return
+        void onCloseCanvas(id).catch((caught) => setNotice(`${t('canvas.closeFailed')}：${errText(caught)}`))
+      }
+      const reorderCanvasFromTab = (sourceId, targetId) => {
+        if (typeof onReorderCanvas !== 'function') return
+        void onReorderCanvas(sourceId, targetId).catch((caught) => setNotice(`${t('canvas.reorderFailed')}：${errText(caught)}`))
+      }
+      const startTabDrag = (event, canvas) => {
+        setDraggedCanvasId(canvas.id)
+        if (event.dataTransfer !== null && event.dataTransfer !== undefined) {
+          event.dataTransfer.effectAllowed = 'move'
+          try {
+            event.dataTransfer.setData('text/plain', canvas.id)
+          } catch {
+            // Some embedded browsers expose a read-only drag store.
+          }
+        }
+      }
+      const dragOverTab = (event, targetId) => {
+        if (draggedCanvasId === null || draggedCanvasId === targetId) return
+        event.preventDefault()
+        if (event.dataTransfer !== null && event.dataTransfer !== undefined) event.dataTransfer.dropEffect = 'move'
+      }
+      const dropTab = (event, targetId) => {
+        event.preventDefault()
+        let sourceId = draggedCanvasId
+        if (sourceId === null) {
+          try {
+            sourceId = event.dataTransfer?.getData('text/plain') || null
+          } catch {
+            sourceId = null
+          }
+        }
+        setDraggedCanvasId(null)
+        if (sourceId !== null && sourceId !== targetId) reorderCanvasFromTab(sourceId, targetId)
+      }
       const mod = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl'
       const selectedGroup = doc.groups.find(group => group.nodeIds.length === selectedIds.size && group.nodeIds.every(id => selectedIds.has(id)))
       const hint = copiedCount ? t('panel.copied', { n: copiedCount, mod })
@@ -8989,15 +9148,6 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
             { icon: 'refresh', onClick: () => void refreshBoard(), disabled: refreshing || !loaded },
             refreshing ? t('status.refreshing') : t('action.refresh'),
           ),
-          h(IconButton, {
-            name: 'plus',
-            title: t('canvas.new'),
-            disabled: typeof onCreateCanvas !== 'function',
-            onClick: () => {
-              if (typeof onCreateCanvas !== 'function') return
-              void onCreateCanvas().catch((caught) => setNotice(`${t('canvas.loadFailed')}：${errText(caught)}`))
-            },
-          }),
           h(
             Button,
             { icon: 'save', title: t('canvas.saveNow'), onClick: () => void saveNow(), disabled: saveStatus === 'saving' },
@@ -9104,18 +9254,60 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
           { className: 'icv-tabs', role: 'tablist', 'aria-label': t('canvas.tabs') },
           ...canvases.map((canvas) =>
             h(
-              'button',
+              'div',
               {
                 key: canvas.id,
-                type: 'button',
                 role: 'tab',
+                tabIndex: 0,
                 className: 'icv-tab',
                 'aria-selected': canvas.id === canvasId,
+                'aria-label': canvas.name,
+                'data-dragging': draggedCanvasId === canvas.id ? 'true' : undefined,
                 title: canvas.name,
+                draggable: true,
                 onClick: () => onSelectCanvas?.(canvas.id),
+                onKeyDown: (event) => {
+                  if (event.target !== event.currentTarget) return
+                  if (event.key !== 'Enter' && event.key !== ' ') return
+                  event.preventDefault()
+                  onSelectCanvas?.(canvas.id)
+                },
+                onDragStart: (event) => startTabDrag(event, canvas),
+                onDragOver: (event) => dragOverTab(event, canvas.id),
+                onDrop: (event) => dropTab(event, canvas.id),
+                onDragEnd: () => setDraggedCanvasId(null),
               },
-              canvas.name,
+              h('span', { className: 'icv-tab-title' }, canvas.name),
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'icv-tab-close',
+                  disabled: typeof onCloseCanvas !== 'function',
+                  draggable: false,
+                  title: t('canvas.close'),
+                  'aria-label': `${t('canvas.close')} ${canvas.name}`,
+                  onDragStart: (event) => event.stopPropagation(),
+                  onClick: (event) => {
+                    event.stopPropagation()
+                    closeCanvasFromTab(canvas.id)
+                  },
+                },
+                h(Icon, { name: 'close', size: 11 }),
+              ),
             ),
+          ),
+          h(
+            'button',
+            {
+              type: 'button',
+              className: 'icv-tab-add',
+              title: t('canvas.new'),
+              'aria-label': t('canvas.new'),
+              disabled: typeof onCreateCanvas !== 'function',
+              onClick: createCanvasFromTab,
+            },
+            h(Icon, { name: 'plus', size: 15 }),
           ),
         ),
         loadError === ''
@@ -9192,7 +9384,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
             onPointerCancel: endPan,
             onLostPointerCapture: endPan,
             onContextMenuCapture: (event) => {
-              if (!canRightDrag(event)) return
+              if (!canRightDrag(event) && !multiSelectedCardTarget(event)) return
               event.preventDefault()
               event.stopPropagation()
             },

@@ -429,6 +429,16 @@
     }
   }
 
+  /** Forget a closed canvas's save location; the user's file on disk is kept. */
+  async function forgetCanvasFile(canvasId) {
+    const existed = canvasHandles.delete(canvasId)
+    canvasPermissions.delete(canvasId)
+    if (existed) {
+      await persistCanvasHandles()
+      emitCanvas(canvasId)
+    }
+  }
+
   /**
    * Write every picture already stored in IndexedDB into the chosen folder.
    * Files whose name already exists are left alone (the name is the content
@@ -480,6 +490,7 @@
     subscribeCanvas,
     authorizeCanvasFile,
     saveCanvasDocument,
+    forgetCanvasFile,
     copyAllAssets,
     safeName,
     browserDownload,

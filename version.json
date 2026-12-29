@@ -1,7 +1,7 @@
 {
-    "version": "1.12.0-web.13",
+    "version": "1.12.0-web.14",
     "releasedAt": "2026-12-29",
-    "notes": "1.12.0-web.13：刷新旁新增「+」新建画布与标签切换；各画布文档独立；新建画布首次点「保存」选择文件位置，之后自动保存到该文件。",
+    "notes": "1.12.0-web.14：新建画布「+」移入标签栏；标签支持「×」关闭、拖拽排序；框选多个节点后右键任意位置可打组。",
     "page": "https://github.com/gaochangsheng0828/geasy-canvas-web",
-    "share": "https://mcp.edgeone.site/share/vkd6c-R-pst_sl3ri8EaW"
+    "share": "https://mcp.edgeone.site/share/kUZvFrZ9qQAzMh8owLqfj"
 }
