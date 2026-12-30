@@ -87,6 +87,10 @@ window.__ModuleLoader__.load({
         'vip.wrong': '密码错误',
         'vip.empty': '请输入密码',
         'vip.unlocked': 'VIP 已解锁',
+        'vip.unlockedToast': '恭喜解锁尊贵的VIP。',
+        'vip.lockOpen': '已解锁',
+        'vip.lockClosed': '未解锁',
+        'vip.menuLabel': 'VIP 模型状态',
         'action.generate': '生成',
         'action.regenerate': '重新生成',
         'action.asReference': '作为参考生图',
@@ -415,6 +419,10 @@ window.__ModuleLoader__.load({
         'vip.wrong': 'Incorrect password',
         'vip.empty': 'Enter the password',
         'vip.unlocked': 'VIP unlocked',
+        'vip.unlockedToast': 'Congratulations, you have unlocked VIP.',
+        'vip.lockOpen': 'Unlocked',
+        'vip.lockClosed': 'Locked',
+        'vip.menuLabel': 'VIP model status',
         'action.generate': 'Generate',
         'action.regenerate': 'Generate again',
         'action.asReference': 'Use as reference',
@@ -1836,17 +1844,32 @@ window.__ModuleLoader__.load({
 .icv-root{display:flex;flex-direction:column;height:100%;min-height:0;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font-size:13px;position:relative}
 .icv-bar{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);flex:none;flex-wrap:wrap}
 .icv-bar-title{font-weight:600;font-size:13px;margin-right:4px}
-.icv-vip-btn{display:inline-flex;align-items:center;flex:none;margin:-2px 0 -2px -2px;padding:0;border:0;border-radius:4px;background:transparent;line-height:0;cursor:pointer}
-.icv-vip-btn:hover{filter:brightness(1.1) drop-shadow(0 0 5px rgba(240,182,46,.5))}
+.icv-vip-wrap{position:relative;display:inline-flex;align-items:center;flex:none}
+.icv-vip-btn{display:inline-flex;align-items:center;justify-content:center;height:17px;margin:-1px 0 -1px -2px;padding:0;border:0;border-radius:3px;background:transparent;line-height:17px;cursor:pointer}
+.icv-vip-btn:hover{filter:brightness(1.08) drop-shadow(0 0 4px rgba(235,181,47,.4))}
 .icv-vip-btn:focus-visible{outline:2px solid #e5ad2c;outline-offset:2px}
+.icv-vip-ink{display:inline-block;font-family:"PingFang SC","苹方-简","Microsoft YaHei",sans-serif;font-weight:700;color:#e1a81e;-webkit-text-stroke:.8px #8a5804;paint-order:stroke fill;text-shadow:0 1px 0 rgba(255,243,177,.85),0 -1px 0 rgba(93,57,0,.28);letter-spacing:.02em;line-height:1}
+.icv-vip-word{font-size:15px;line-height:17px;white-space:nowrap}
+.icv-vip-toast{position:fixed;left:50%;top:94px;z-index:160;pointer-events:none;filter:drop-shadow(0 4px 10px rgba(41,27,0,.22));transform:translateX(-50%);animation:icvVipToastIn .32s cubic-bezier(.2,.8,.2,1);white-space:nowrap}
+.icv-vip-toast-text{font-size:25px;line-height:1.35;letter-spacing:.035em}
+@keyframes icvVipToastIn{from{opacity:0;transform:translate(-50%,-10px) scale(.96)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+.icv-vip-menu{position:absolute;top:calc(100% + 10px);left:-8px;z-index:120;padding:1.5px;border-radius:10px;background:linear-gradient(135deg,#7b4f05 0%,#e8ba3d 22%,#fff0ae 38%,#c28a12 55%,#f4d168 72%,#8d5d08 100%);box-shadow:0 12px 28px rgba(0,0,0,.22),0 3px 8px rgba(120,78,0,.16)}
+.icv-vip-menu-inner{min-width:220px;padding:11px 14px;border-radius:8.5px;background:var(--dsw-alias-bg-overlay);display:flex;flex-direction:column;gap:10px}
+.icv-vip-menu-row{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.icv-vip-menu-text{font-size:14px;line-height:1.15}
+.icv-vip-lock{display:block;flex:none}
 .icv-vip-modal{width:min(380px,92vw)}
-.icv-vip-heading{font-family:"PingFang SC","苹方-简","Microsoft YaHei",sans-serif;font-weight:700;letter-spacing:.06em;background:linear-gradient(180deg,#fff6c7 0%,#f5cf5e 38%,#b57a0a 62%,#ffe89a 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .icv-vip-field{display:flex;flex-direction:column;gap:8px}
 .icv-vip-label{font-size:12px;color:var(--dsw-alias-label-secondary)}
-.icv-vip-shell{padding:2px;border-radius:8px;background:linear-gradient(135deg,#6d4301 0%,#f4ca54 16%,#fff8cf 30%,#c58a0b 47%,#ffdf74 63%,#fff3ae 78%,#936007 100%);box-shadow:0 0 0 1px rgba(84,51,0,.35),0 5px 16px rgba(204,142,16,.22)}
-.icv-vip-shell:focus-within{box-shadow:0 0 0 1px rgba(84,51,0,.45),0 0 0 3px rgba(250,202,74,.3),0 6px 18px rgba(204,142,16,.3)}
+.icv-vip-shell{padding:1px;border-radius:7px;background:linear-gradient(135deg,#6d4301 0%,#f4ca54 16%,#fff8cf 30%,#c58a0b 47%,#ffdf74 63%,#fff3ae 78%,#936007 100%);box-shadow:0 0 0 1px rgba(84,51,0,.32),0 4px 14px rgba(204,142,16,.2)}
+.icv-vip-shell:focus-within{box-shadow:0 0 0 1px rgba(84,51,0,.4),0 4px 14px rgba(204,142,16,.26)}
 .icv-vip-input{width:100%;height:38px;padding:0 12px;border:0;border-radius:6px;background:var(--dsw-alias-bg-layer-1,#fff);color:var(--dsw-alias-label-primary);font:inherit;font-size:14px;outline:none;box-sizing:border-box}
 .icv-vip-input::placeholder{color:var(--dsw-alias-label-secondary);opacity:.75}
+.icv-vip-confirm{display:inline-flex;align-items:center;justify-content:center;width:46px;height:28px;padding:0;border:0;border-radius:7px;background:transparent;cursor:pointer;flex:none;line-height:0;box-shadow:0 3px 7px rgba(103,65,0,.2)}
+.icv-vip-confirm:hover{filter:brightness(1.05)}
+.icv-vip-confirm:active{transform:translateY(1px);box-shadow:0 2px 4px rgba(103,65,0,.2)}
+.icv-vip-confirm:disabled{opacity:.55;cursor:default;transform:none}
+.icv-vip-confirm:focus-visible{outline:2px solid #c38a13;outline-offset:2px}
 .icv-tabs{display:flex;align-items:flex-end;gap:2px;padding:5px 10px 0;background:var(--dsw-alias-bg-layer-1);border-bottom:1px solid var(--dsw-alias-border-l1);overflow-x:auto;flex:none}
 .icv-tab{display:inline-flex;align-items:center;gap:6px;border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:12px;padding:6px 7px 6px 12px;max-width:220px;cursor:grab;position:relative;top:1px;user-select:none;flex:none}
 .icv-tab:hover{color:var(--dsw-alias-label-primary);background:var(--dsw-alias-bg-layer-2)}
@@ -2333,62 +2356,78 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
       )
     }
 
-    function VipBadge() {
+    function GoldLockIcon({ open, label }) {
+      const dark = '#895704'
+      const gold = '#dfa51c'
+      const shackle = open
+        ? 'M13.4 9V6.3a3.3 3.3 0 0 1 6.2-1.7'
+        : 'M6.5 9V6.1a4.4 4.4 0 0 1 8.8 0V9'
       return h(
         'svg',
         {
-          width: 54,
-          height: 23,
-          viewBox: '0 0 54 23',
-          'aria-hidden': true,
-          focusable: 'false',
-          style: { display: 'block' },
+          className: 'icv-vip-lock',
+          width: 18,
+          height: 17,
+          viewBox: '0 0 22 20',
+          role: 'img',
+          'aria-label': label,
+          'data-lock': open ? 'unlocked' : 'locked',
+        },
+        h('title', null, label),
+        h('path', { d: shackle, fill: 'none', stroke: dark, strokeWidth: 3.4, strokeLinecap: 'round', strokeLinejoin: 'round' }),
+        h('path', { d: shackle, fill: 'none', stroke: gold, strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' }),
+        h('rect', { x: 3.2, y: 8.6, width: 15.6, height: 10, rx: 2.4, fill: gold, stroke: dark, strokeWidth: 1 }),
+        h('circle', { cx: 11, cy: 13.1, r: 1.5, fill: dark }),
+        h('rect', { x: 10.2, y: 13.2, width: 1.6, height: 2.7, rx: 0.7, fill: dark }),
+      )
+    }
+
+    function VipConfirmButton({ label, onClick, disabled }) {
+      return h(
+        'button',
+        {
+          type: 'button',
+          className: 'icv-vip-confirm',
+          title: label,
+          'aria-label': label,
+          'data-vip-confirm': 'true',
+          disabled,
+          onClick,
         },
         h(
-          'defs',
-          null,
+          'svg',
+          { width: 46, height: 28, viewBox: '0 0 46 28', 'aria-hidden': true, focusable: 'false', style: { display: 'block' } },
           h(
-            'linearGradient',
-            { id: 'icvVipGold', x1: '0', y1: '0', x2: '54', y2: '23', gradientUnits: 'userSpaceOnUse' },
-            h('stop', { offset: '0', stopColor: '#6c4300' }),
-            h('stop', { offset: '.12', stopColor: '#d69a16' }),
-            h('stop', { offset: '.24', stopColor: '#fff1a6' }),
-            h('stop', { offset: '.38', stopColor: '#e3aa25' }),
-            h('stop', { offset: '.52', stopColor: '#995f03' }),
-            h('stop', { offset: '.66', stopColor: '#f7d15e' }),
-            h('stop', { offset: '.8', stopColor: '#fffbd9' }),
-            h('stop', { offset: '1', stopColor: '#b97a08' }),
-          ),
-          h(
-            'linearGradient',
-            { id: 'icvVipShine', x1: '0', y1: '0', x2: '0', y2: '23', gradientUnits: 'userSpaceOnUse' },
-            h('stop', { offset: '0', stopColor: '#ffffff', stopOpacity: '.5' }),
-            h('stop', { offset: '.2', stopColor: '#ffffff', stopOpacity: '.08' }),
-            h('stop', { offset: '.55', stopColor: '#ffffff', stopOpacity: '0' }),
-            h('stop', { offset: '1', stopColor: '#4c2f00', stopOpacity: '.2' }),
-          ),
-          h(
-            'mask',
-            { id: 'icvVipCut', x: '0', y: '0', width: '54', height: '23', maskUnits: 'userSpaceOnUse' },
-            h('rect', { width: 54, height: 23, fill: '#ffffff' }),
+            'defs',
+            null,
             h(
-              'text',
-              {
-                x: 27,
-                y: 17.3,
-                textAnchor: 'middle',
-                fill: '#000000',
-                fontFamily: '"PingFang SC", "苹方-简", "Microsoft YaHei", sans-serif',
-                fontSize: 14.5,
-                fontWeight: 700,
-                letterSpacing: '.6',
-              },
-              'VIP',
+              'mask',
+              { id: 'icvVipConfirmCut', x: '0', y: '0', width: '46', height: '28', maskUnits: 'userSpaceOnUse' },
+              h('rect', { width: 46, height: 28, fill: '#ffffff' }),
+              h(
+                'text',
+                {
+                  x: 23,
+                  y: 17.4,
+                  textAnchor: 'middle',
+                  fill: '#000000',
+                  fontFamily: '"PingFang SC", "苹方-简", "Microsoft YaHei", sans-serif',
+                  fontSize: 13.5,
+                  fontWeight: 700,
+                  letterSpacing: '.3',
+                },
+                label,
+              ),
             ),
           ),
+          h(
+            'g',
+            { mask: 'url(#icvVipConfirmCut)' },
+            h('rect', { x: 0, y: 3, width: 46, height: 25, rx: 7, fill: '#8e5904' }),
+            h('rect', { x: 0, y: 0, width: 46, height: 25, rx: 7, fill: '#d7a01c' }),
+            h('rect', { x: 0.5, y: 0.5, width: 45, height: 24, rx: 6.5, fill: 'none', stroke: '#ffe6a5', strokeOpacity: '.5', strokeWidth: 1 }),
+          ),
         ),
-        h('rect', { width: 54, height: 23, rx: 2.5, fill: 'url(#icvVipGold)', mask: 'url(#icvVipCut)' }),
-        h('rect', { width: 54, height: 23, rx: 2.5, fill: 'url(#icvVipShine)', mask: 'url(#icvVipCut)' }),
       )
     }
 
@@ -4375,7 +4414,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
           h(
             'div',
             { className: 'icv-modal-head' },
-            h('span', { className: 'icv-vip-heading', style: { fontSize: '18px' } }, 'VIP'),
+            h('span', { className: 'icv-vip-ink', style: { fontSize: '18px', lineHeight: 1.2 } }, 'VIP'),
             h('div', { className: 'icv-spacer' }),
             h(IconButton, { name: 'close', title: t('action.close'), onClick: onClose }),
           ),
@@ -4421,7 +4460,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
             { className: 'icv-modal-foot' },
             h('div', { className: 'icv-spacer' }),
             h(Button, { ghost: true, onClick: onClose }, t('action.cancel')),
-            h(Button, { primary: true, disabled: busy, onClick: () => void submit() }, t('vip.confirm')),
+            h(VipConfirmButton, { label: t('vip.confirm'), disabled: busy, onClick: () => void submit() }),
           ),
         ),
       )
@@ -7512,6 +7551,29 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
       const [settingsOpen, setSettingsOpen] = useState(false)
       const [vipUnlocked, setVipUnlocked] = useState(false)
       const [vipOpen, setVipOpen] = useState(false)
+      const [vipMenuOpen, setVipMenuOpen] = useState(false)
+      const [vipToast, setVipToast] = useState(false)
+      const vipWrapRef = useRef(null)
+      useEffect(() => {
+        if (!vipMenuOpen) return undefined
+        const onPointer = (event) => {
+          if (vipWrapRef.current !== null && !vipWrapRef.current.contains(event.target)) setVipMenuOpen(false)
+        }
+        const onKey = (event) => {
+          if (event.key === 'Escape') setVipMenuOpen(false)
+        }
+        window.addEventListener('pointerdown', onPointer, true)
+        window.addEventListener('keydown', onKey, true)
+        return () => {
+          window.removeEventListener('pointerdown', onPointer, true)
+          window.removeEventListener('keydown', onKey, true)
+        }
+      }, [vipMenuOpen])
+      useEffect(() => {
+        if (!vipToast) return undefined
+        const timer = window.setTimeout(() => setVipToast(false), 3200)
+        return () => window.clearTimeout(timer)
+      }, [vipToast])
       /** The left history rail is open until the user folds it away. */
       /** The asset library: pictures that outlive the card that made them. */
       const [libraryOpen, setLibraryOpen] = useState(false)
@@ -9727,16 +9789,53 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
           { className: 'icv-bar' },
           h('span', { className: 'icv-bar-title' }, t('panel.title')),
           h(
-            'button',
-            {
-              type: 'button',
-              className: 'icv-vip-btn',
-              title: vipUnlocked ? t('vip.unlocked') : 'VIP',
-              'aria-label': 'VIP',
-              'data-vip-unlocked': vipUnlocked ? 'true' : 'false',
-              onClick: () => setVipOpen(true),
-            },
-            h(VipBadge),
+            'div',
+            { className: 'icv-vip-wrap', ref: vipWrapRef },
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'icv-vip-btn',
+                title: vipUnlocked ? t('vip.unlocked') : 'VIP',
+                'aria-label': 'VIP',
+                'aria-haspopup': vipUnlocked ? 'dialog' : undefined,
+                'aria-expanded': vipUnlocked ? vipMenuOpen : undefined,
+                'data-vip-unlocked': vipUnlocked ? 'true' : 'false',
+                'data-vip-menu-open': vipMenuOpen ? 'true' : 'false',
+                onClick: () => {
+                  if (vipUnlocked) setVipMenuOpen((open) => !open)
+                  else setVipOpen(true)
+                },
+              },
+              h('span', { className: 'icv-vip-ink icv-vip-word' }, 'VIP'),
+            ),
+            vipUnlocked && vipMenuOpen
+              ? h(
+                  'div',
+                  {
+                    className: 'icv-vip-menu',
+                    role: 'dialog',
+                    'aria-label': t('vip.menuLabel'),
+                    'data-vip-menu': 'true',
+                  },
+                  h(
+                    'div',
+                    { className: 'icv-vip-menu-inner' },
+                    h(
+                      'div',
+                      { className: 'icv-vip-menu-row', 'data-vip-row': 'seedream' },
+                      h('span', { className: 'icv-vip-ink icv-vip-menu-text' }, 'Seedream 5.5模型'),
+                      h(GoldLockIcon, { open: true, label: t('vip.lockOpen') }),
+                    ),
+                    h(
+                      'div',
+                      { className: 'icv-vip-menu-row', 'data-vip-row': 'minimax' },
+                      h('span', { className: 'icv-vip-ink icv-vip-menu-text' }, 'Minimax H3'),
+                      h(GoldLockIcon, { open: false, label: t('vip.lockClosed') }),
+                    ),
+                  ),
+                )
+              : null,
           ),
           h(IconButton, { name: 'gear', title: t('action.settings'), onClick: () => setSettingsOpen(true) }),
           h(Button, { icon: 'fit', onClick: fitView }, t('action.fit')),
@@ -10339,6 +10438,18 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
               }),
             )
           : null,
+        vipToast
+          ? h(
+              'div',
+              {
+                className: 'icv-vip-toast',
+                role: 'status',
+                'aria-live': 'polite',
+                'data-vip-toast': 'true',
+              },
+              h('span', { className: 'icv-vip-ink icv-vip-toast-text' }, t('vip.unlockedToast')),
+            )
+          : null,
         vipOpen
           ? h(VipDialog, {
               t,
@@ -10346,6 +10457,8 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
               onUnlocked: () => {
                 setVipUnlocked(true)
                 setVipOpen(false)
+                setVipMenuOpen(false)
+                setVipToast(true)
                 setNotice((current) => (current === t('vip.required') ? '' : current))
               },
             })

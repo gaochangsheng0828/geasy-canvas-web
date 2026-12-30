@@ -1,7 +1,7 @@
 {
-    "version": "1.12.0-web.18",
+    "version": "1.12.0-web.19",
     "releasedAt": "2026-12-29",
-    "notes": "1.12.0-web.18：移除点击左上角标题创建桌面快捷方式；新增金色 VIP 图标与密码解锁，未解锁时选择或生成 seedream-5.5 会提示请充值 VIP。",
+    "notes": "1.12.0-web.19：VIP 改为实心金字与金属描边；密码框边线减半；金色镂空实体确定按钮；解锁提示；再次点击 VIP 显示 Seedream 5.5模型已解锁、Minimax H3未解锁状态。",
     "page": "https://github.com/gaochangsheng0828/geasy-canvas-web",
-    "share": "https://mcp.edgeone.site/share/SoHwD7kRjq7BsZocwD2j5"
+    "share": "https://mcp.edgeone.site/share/m6lfcY2a7MxHhavQAD6Rd"
 }
