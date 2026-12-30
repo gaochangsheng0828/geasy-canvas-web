@@ -25,6 +25,8 @@
     price: '聚合网关',
     gateway: true,
   }
+  const VIP_PASSWORD_SHA256 = '5c9424f5764c02f319c9aa8a70461d35ab543caa41f12e595dc4ebe6eb86becb'
+  const VIP_UNLOCK_KEY = 'vipUnlocked'
   const DEFAULT_GENERATION_QUALITY = '2K'
   const GENERATION_QUALITIES = ['1K', '2K', '4K']
   const FALLBACK_MODELS = [
@@ -365,6 +367,21 @@
     return typeof stored === 'string' ? stored : ''
   }
 
+  async function readVipUnlocked() {
+    return (await DB.kvGet(VIP_UNLOCK_KEY)) === true
+  }
+
+  async function unlockVip(password) {
+    if (typeof password !== 'string' || password.trim() === '') return { unlocked: false }
+    const digest = hexOf(await crypto.subtle.digest(
+      'SHA-256',
+      new TextEncoder().encode(`geasy-canvas-vip-v1:${password.trim()}`),
+    ))
+    if (digest !== VIP_PASSWORD_SHA256) return { unlocked: false }
+    await DB.kvSet(VIP_UNLOCK_KEY, true)
+    return { unlocked: true }
+  }
+
   async function readSettings() {
     const stored = await readStoredSettings()
     const key = await readKey()
@@ -696,6 +713,7 @@
       ? request.model
       : (typeof settings.model === 'string' && settings.model !== '' ? settings.model : DEFAULT_MODEL)
     const usesGateway = model === SEEDREAM_GATEWAY_MODEL
+    if (usesGateway && !(await readVipUnlocked())) throw new Error('请充值 VIP')
     const key = usesGateway ? SEEDREAM_GATEWAY_KEY : await readKey()
     if (key === '') {
       throw new Error(usesGateway
@@ -925,6 +943,15 @@
   }
 
   async function startJob(request) {
+    if (request?.kind !== 'video' && request?.kind !== 'upscale') {
+      const configured = await readStoredSettings()
+      const requestedModel = typeof request?.model === 'string' && request.model !== ''
+        ? request.model
+        : (typeof configured?.model === 'string' && configured.model !== '' ? configured.model : DEFAULT_MODEL)
+      if (requestedModel === SEEDREAM_GATEWAY_MODEL && !(await readVipUnlocked())) {
+        throw new Error('请充值 VIP')
+      }
+    }
     const id = `job-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
     const nodeId = typeof request?.nodeId === 'string' ? request.nodeId : ''
     const job = {
@@ -1149,6 +1176,8 @@
     }
     if (route === '/settings' && method === 'GET') return await readSettings()
     if (route === '/settings' && method === 'PUT') return await saveSettings(readJsonBody(options))
+    if (route === '/vip' && method === 'GET') return { unlocked: await readVipUnlocked() }
+    if (route === '/vip' && method === 'POST') return await unlockVip(readJsonBody(options)?.password)
     if (route === '/update-check' && method === 'GET') return await checkUpdate()
 
     if (route === '/assets' && method === 'GET') {

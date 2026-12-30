@@ -13,7 +13,7 @@
  * page shows that prompt, not GitHub — GitHub Pages itself cannot notify a
  * page visitor.
  */
-const VERSION = '1.12.0-web.17'
+const VERSION = '1.12.0-web.18'
 const CACHE_PREFIX = 'geasy-canvas-web-'
 const CACHE = `${CACHE_PREFIX}${VERSION}`
 const RELATIVE = [

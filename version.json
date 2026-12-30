@@ -1,7 +1,7 @@
 {
-    "version": "1.12.0-web.17",
+    "version": "1.12.0-web.18",
     "releasedAt": "2026-12-29",
-    "notes": "1.12.0-web.17：内置聚合网关鉴权，设置里不再需要填写聚合网关 Key；seedream-5.5 显示价改为 $50/张。",
+    "notes": "1.12.0-web.18：移除点击左上角标题创建桌面快捷方式；新增金色 VIP 图标与密码解锁，未解锁时选择或生成 seedream-5.5 会提示请充值 VIP。",
     "page": "https://github.com/gaochangsheng0828/geasy-canvas-web",
-    "share": "https://mcp.edgeone.site/share/lZyQx-1uZWzBvt5ZRNiR-"
+    "share": "https://mcp.edgeone.site/share/SoHwD7kRjq7BsZocwD2j5"
 }

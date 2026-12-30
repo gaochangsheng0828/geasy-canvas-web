@@ -69,7 +69,6 @@ window.__ModuleLoader__.load({
         'canvas.reorderFailed': '调整画布顺序失败',
         'canvas.rename': '双击重命名画布',
         'canvas.renameFailed': '重命名画布失败',
-        'action.saveToDesktop': '保存到桌面',
         'action.export': '导出',
         'action.import': '导入',
         'action.settings': '设置',
@@ -80,6 +79,14 @@ window.__ModuleLoader__.load({
         'action.delete': '删除',
         'action.close': '关闭',
         'action.cancel': '取消',
+        'vip.title': 'VIP 密码',
+        'vip.passwordLabel': 'VIP 密码',
+        'vip.placeholder': '请输入密码',
+        'vip.confirm': '确定',
+        'vip.required': '请充值 VIP',
+        'vip.wrong': '密码错误',
+        'vip.empty': '请输入密码',
+        'vip.unlocked': 'VIP 已解锁',
         'action.generate': '生成',
         'action.regenerate': '重新生成',
         'action.asReference': '作为参考生图',
@@ -106,8 +113,6 @@ window.__ModuleLoader__.load({
         'action.saveAs': '另存为…',
         'notice.copied': '已复制到剪贴板',
         'notice.copyFailed': '复制失败，已改为下载',
-        'notice.desktopSaved': '已创建桌面快捷方式',
-        'notice.desktopFailed': '创建桌面快捷方式失败',
         'action.expand': '放大编辑',
         'action.apply': '应用',
         'status.loading': '载入中…',
@@ -392,7 +397,6 @@ window.__ModuleLoader__.load({
         'canvas.reorderFailed': 'Could not reorder the canvases',
         'canvas.rename': 'Double-click to rename the canvas',
         'canvas.renameFailed': 'Could not rename the canvas',
-        'action.saveToDesktop': 'Save to desktop',
         'action.export': 'Export',
         'action.import': 'Import',
         'action.settings': 'Settings',
@@ -403,6 +407,14 @@ window.__ModuleLoader__.load({
         'action.delete': 'Delete',
         'action.close': 'Close',
         'action.cancel': 'Cancel',
+        'vip.title': 'VIP password',
+        'vip.passwordLabel': 'VIP password',
+        'vip.placeholder': 'Enter password',
+        'vip.confirm': 'OK',
+        'vip.required': 'Please top up for VIP',
+        'vip.wrong': 'Incorrect password',
+        'vip.empty': 'Enter the password',
+        'vip.unlocked': 'VIP unlocked',
         'action.generate': 'Generate',
         'action.regenerate': 'Generate again',
         'action.asReference': 'Use as reference',
@@ -429,8 +441,6 @@ window.__ModuleLoader__.load({
         'action.saveAs': 'Save as…',
         'notice.copied': 'Copied to clipboard',
         'notice.copyFailed': 'Copy failed; downloaded instead',
-        'notice.desktopSaved': 'Desktop shortcut created',
-        'notice.desktopFailed': 'Could not create the desktop shortcut',
         'notice.refreshed': 'Refreshed',
         'notice.exported': 'Exported with {n} embedded image(s)',
         'error.export': 'Could not export',
@@ -873,6 +883,7 @@ window.__ModuleLoader__.load({
     const DEFAULT_MODEL = 'gpt-image-2.5-flare'
     const DEFAULT_VIDEO_MODEL = 'seedance-2.0-fast-native'
     const LAST_MODEL_STORAGE_KEY = 'geasy-canvas-last-models'
+    const VIP_MODEL = 'seedream-5.5'
     const VIDEO_MODES = ['text', 'first_frame', 'first_last', 'reference']
     const SEEDANCE_25_PIXELS = {
       '480p': { '16:9': [854, 480], '4:3': [752, 560], '1:1': [640, 640], '3:4': [560, 752], '9:16': [480, 854], '21:9': [992, 432] },
@@ -1825,8 +1836,17 @@ window.__ModuleLoader__.load({
 .icv-root{display:flex;flex-direction:column;height:100%;min-height:0;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font-size:13px;position:relative}
 .icv-bar{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);flex:none;flex-wrap:wrap}
 .icv-bar-title{font-weight:600;font-size:13px;margin-right:4px}
-.icv-bar-title-button{border:0;padding:0;background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer;text-align:left}
-.icv-bar-title-button:hover{color:var(--dsw-alias-brand-primary);text-decoration:underline;text-underline-offset:3px}
+.icv-vip-btn{display:inline-flex;align-items:center;flex:none;margin:-2px 0 -2px -2px;padding:0;border:0;border-radius:4px;background:transparent;line-height:0;cursor:pointer}
+.icv-vip-btn:hover{filter:brightness(1.1) drop-shadow(0 0 5px rgba(240,182,46,.5))}
+.icv-vip-btn:focus-visible{outline:2px solid #e5ad2c;outline-offset:2px}
+.icv-vip-modal{width:min(380px,92vw)}
+.icv-vip-heading{font-family:"PingFang SC","苹方-简","Microsoft YaHei",sans-serif;font-weight:700;letter-spacing:.06em;background:linear-gradient(180deg,#fff6c7 0%,#f5cf5e 38%,#b57a0a 62%,#ffe89a 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.icv-vip-field{display:flex;flex-direction:column;gap:8px}
+.icv-vip-label{font-size:12px;color:var(--dsw-alias-label-secondary)}
+.icv-vip-shell{padding:2px;border-radius:8px;background:linear-gradient(135deg,#6d4301 0%,#f4ca54 16%,#fff8cf 30%,#c58a0b 47%,#ffdf74 63%,#fff3ae 78%,#936007 100%);box-shadow:0 0 0 1px rgba(84,51,0,.35),0 5px 16px rgba(204,142,16,.22)}
+.icv-vip-shell:focus-within{box-shadow:0 0 0 1px rgba(84,51,0,.45),0 0 0 3px rgba(250,202,74,.3),0 6px 18px rgba(204,142,16,.3)}
+.icv-vip-input{width:100%;height:38px;padding:0 12px;border:0;border-radius:6px;background:var(--dsw-alias-bg-layer-1,#fff);color:var(--dsw-alias-label-primary);font:inherit;font-size:14px;outline:none;box-sizing:border-box}
+.icv-vip-input::placeholder{color:var(--dsw-alias-label-secondary);opacity:.75}
 .icv-tabs{display:flex;align-items:flex-end;gap:2px;padding:5px 10px 0;background:var(--dsw-alias-bg-layer-1);border-bottom:1px solid var(--dsw-alias-border-l1);overflow-x:auto;flex:none}
 .icv-tab{display:inline-flex;align-items:center;gap:6px;border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:12px;padding:6px 7px 6px 12px;max-width:220px;cursor:grab;position:relative;top:1px;user-select:none;flex:none}
 .icv-tab:hover{color:var(--dsw-alias-label-primary);background:var(--dsw-alias-bg-layer-2)}
@@ -2310,6 +2330,65 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
         'button',
         { type: 'button', className: 'icv-icon-btn', title, 'aria-label': title, onClick, disabled },
         h(Icon, { name }),
+      )
+    }
+
+    function VipBadge() {
+      return h(
+        'svg',
+        {
+          width: 54,
+          height: 23,
+          viewBox: '0 0 54 23',
+          'aria-hidden': true,
+          focusable: 'false',
+          style: { display: 'block' },
+        },
+        h(
+          'defs',
+          null,
+          h(
+            'linearGradient',
+            { id: 'icvVipGold', x1: '0', y1: '0', x2: '54', y2: '23', gradientUnits: 'userSpaceOnUse' },
+            h('stop', { offset: '0', stopColor: '#6c4300' }),
+            h('stop', { offset: '.12', stopColor: '#d69a16' }),
+            h('stop', { offset: '.24', stopColor: '#fff1a6' }),
+            h('stop', { offset: '.38', stopColor: '#e3aa25' }),
+            h('stop', { offset: '.52', stopColor: '#995f03' }),
+            h('stop', { offset: '.66', stopColor: '#f7d15e' }),
+            h('stop', { offset: '.8', stopColor: '#fffbd9' }),
+            h('stop', { offset: '1', stopColor: '#b97a08' }),
+          ),
+          h(
+            'linearGradient',
+            { id: 'icvVipShine', x1: '0', y1: '0', x2: '0', y2: '23', gradientUnits: 'userSpaceOnUse' },
+            h('stop', { offset: '0', stopColor: '#ffffff', stopOpacity: '.5' }),
+            h('stop', { offset: '.2', stopColor: '#ffffff', stopOpacity: '.08' }),
+            h('stop', { offset: '.55', stopColor: '#ffffff', stopOpacity: '0' }),
+            h('stop', { offset: '1', stopColor: '#4c2f00', stopOpacity: '.2' }),
+          ),
+          h(
+            'mask',
+            { id: 'icvVipCut', x: '0', y: '0', width: '54', height: '23', maskUnits: 'userSpaceOnUse' },
+            h('rect', { width: 54, height: 23, fill: '#ffffff' }),
+            h(
+              'text',
+              {
+                x: 27,
+                y: 17.3,
+                textAnchor: 'middle',
+                fill: '#000000',
+                fontFamily: '"PingFang SC", "苹方-简", "Microsoft YaHei", sans-serif',
+                fontSize: 14.5,
+                fontWeight: 700,
+                letterSpacing: '.6',
+              },
+              'VIP',
+            ),
+          ),
+        ),
+        h('rect', { width: 54, height: 23, rx: 2.5, fill: 'url(#icvVipGold)', mask: 'url(#icvVipCut)' }),
+        h('rect', { width: 54, height: 23, rx: 2.5, fill: 'url(#icvVipShine)', mask: 'url(#icvVipCut)' }),
       )
     }
 
@@ -4246,6 +4325,108 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
       )
     }
 
+    function VipDialog({ t, onClose, onUnlocked }) {
+      const [password, setPassword] = useState('')
+      const [error, setError] = useState('')
+      const [busy, setBusy] = useState(false)
+      const inputRef = useRef(null)
+
+      useEffect(() => {
+        const timer = window.setTimeout(() => inputRef.current?.focus(), 0)
+        return () => window.clearTimeout(timer)
+      }, [])
+
+      const submit = async () => {
+        if (busy) return
+        if (password.trim() === '') {
+          setError(t('vip.empty'))
+          inputRef.current?.focus()
+          return
+        }
+        setBusy(true)
+        setError('')
+        try {
+          const answer = await requestJson('/vip', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ password }),
+          })
+          if (answer?.unlocked === true) {
+            setPassword('')
+            onUnlocked()
+            return
+          }
+          setError(t('vip.wrong'))
+          inputRef.current?.focus()
+          inputRef.current?.select?.()
+        } catch (caught) {
+          setError(errText(caught))
+        } finally {
+          setBusy(false)
+        }
+      }
+
+      return h(
+        Overlay,
+        { label: t('vip.title'), onClose },
+        h(
+          'div',
+          { className: 'icv-modal icv-vip-modal' },
+          h(
+            'div',
+            { className: 'icv-modal-head' },
+            h('span', { className: 'icv-vip-heading', style: { fontSize: '18px' } }, 'VIP'),
+            h('div', { className: 'icv-spacer' }),
+            h(IconButton, { name: 'close', title: t('action.close'), onClick: onClose }),
+          ),
+          h(
+            'div',
+            { className: 'icv-modal-body' },
+            h(
+              'div',
+              { className: 'icv-vip-field' },
+              h('label', { htmlFor: 'icv-vip-password', className: 'icv-vip-label' }, t('vip.passwordLabel')),
+              h(
+                'div',
+                { className: 'icv-vip-shell' },
+                h('input', {
+                  ref: inputRef,
+                  id: 'icv-vip-password',
+                  className: 'icv-vip-input',
+                  type: 'password',
+                  value: password,
+                  placeholder: t('vip.placeholder'),
+                  autoComplete: 'off',
+                  autoCapitalize: 'off',
+                  autoCorrect: 'off',
+                  spellCheck: false,
+                  disabled: busy,
+                  onChange: (event) => {
+                    setPassword(event.target.value)
+                    if (error !== '') setError('')
+                  },
+                  onKeyDown: (event) => {
+                    if (event.key === 'Enter') {
+                      event.preventDefault()
+                      void submit()
+                    }
+                  },
+                }),
+              ),
+              error === '' ? null : h('span', { className: 'icv-chip icv-chip-error', role: 'alert' }, error),
+            ),
+          ),
+          h(
+            'div',
+            { className: 'icv-modal-foot' },
+            h('div', { className: 'icv-spacer' }),
+            h(Button, { ghost: true, onClick: onClose }, t('action.cancel')),
+            h(Button, { primary: true, disabled: busy, onClick: () => void submit() }, t('vip.confirm')),
+          ),
+        ),
+      )
+    }
+
     /* ------------------------------------------------------------------ *
      * Settings
      * ------------------------------------------------------------------ */
@@ -5314,7 +5495,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
       return typeof node?.assetId === 'string' && node.assetId !== ''
     }
 
-    function PromptEditor({ node, t, graph, expanded, candidates, onPatch, onReference, onExpand, onGenerate, onPickFragment, busy, hasImage, count, onCount, modelOptions, onOpenSettings }) {
+    function PromptEditor({ node, t, graph, expanded, candidates, onPatch, onReference, onExpand, onGenerate, onPickFragment, busy, hasImage, count, onCount, modelOptions, onOpenSettings, vipUnlocked, onVipRequired }) {
       const inputCount = graph.inputs(node.id).length
       const linked = graph.linked(node.id)
       const areaRef = useRef(null)
@@ -5455,6 +5636,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
                 title: choices.find((entry) => entry.value === current)?.label ?? current,
                 onChange: (event) => {
                   const model = event.target.value
+                  if (model === VIP_MODEL && !vipUnlocked) onVipRequired?.()
                   onPatch(node.id, model === 'gemini-nano-banana-3'
                     ? { model, resolution: '4K', thinking: 'high', background: 'opaque' }
                     : { model })
@@ -5599,7 +5781,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
      * Expanded prompt modal
      * ------------------------------------------------------------------ */
 
-    function PromptModal({ node, t, graph, candidates, onPatch, onReference, onClose, onGenerate, busy, modelOptions, onOpenSettings }) {
+    function PromptModal({ node, t, graph, candidates, onPatch, onReference, onClose, onGenerate, busy, modelOptions, onOpenSettings, vipUnlocked, onVipRequired }) {
       // The inner editor swallows Escape to close its own @ picker, so the modal
       // listens in the capture phase and closes unless a picker is open.
       useEffect(() => {
@@ -5649,6 +5831,8 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
               onCount: (id, value) => onPatch(id, { count: value }),
               modelOptions,
               onOpenSettings,
+              vipUnlocked,
+              onVipRequired,
             }),
           ),
         ),
@@ -6864,6 +7048,8 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
             onCount: (id, value) => props.onPatch(id, { count: value }),
             modelOptions: props.modelOptions,
             onOpenSettings: props.onOpenSettings,
+            vipUnlocked: props.vipUnlocked,
+            onVipRequired: props.onVipRequired,
           }) : null,
           node.error ? h('div', { className: 'icv-node-error' }, node.error) : null,
           hasImage && detailsOpen
@@ -7295,14 +7481,6 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
         }
         setPreviewSplitToken((current) => current + 1)
       }, [preview, t])
-      const saveToDesktop = async () => {
-        try {
-          const file = await window.GeasyFiles.createDesktopShortcut(window.location.href.split('#')[0], t('panel.title'))
-          setNotice(`${t('notice.desktopSaved')}：${file}`)
-        } catch (caught) {
-          if (caught?.name !== 'AbortError') setNotice(`${t('notice.desktopFailed')}：${errText(caught)}`)
-        }
-      }
       const [cropTarget, setCropTarget] = useState(null)
       /** The picture being sliced into a grid; null closes the dialog. */
       const [gridTarget, setGridTarget] = useState(null)
@@ -7332,6 +7510,8 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
       const [addMenu, setAddMenu] = useState(null)
       const [imageMenu, setImageMenu] = useState(null)
       const [settingsOpen, setSettingsOpen] = useState(false)
+      const [vipUnlocked, setVipUnlocked] = useState(false)
+      const [vipOpen, setVipOpen] = useState(false)
       /** The left history rail is open until the user folds it away. */
       /** The asset library: pictures that outlive the card that made them. */
       const [libraryOpen, setLibraryOpen] = useState(false)
@@ -7603,6 +7783,12 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
             setSettings(await requestJson('/settings', { method: 'GET' }))
           } catch {
             setSettings({ baseUrl: '', model: '', generationQuality: '2K', defaultSize: '', hasKey: false, keyMask: '', models: [], videoModels: [] })
+          }
+          try {
+            const vip = await requestJson('/vip', { method: 'GET' })
+            if (!cancelled) setVipUnlocked(vip?.unlocked === true)
+          } catch {
+            // A failed status check leaves the VIP gate locked.
           }
         })()
         return () => {
@@ -8606,6 +8792,12 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
             return
           }
           if (node?.kind !== 'image') return
+          const modelId = typeof node.model === 'string' && node.model !== '' ? node.model : DEFAULT_MODEL
+          if (modelId === VIP_MODEL && !vipUnlocked) {
+            patchNode(nodeId, { status: 'error', error: t('vip.required') })
+            setNotice(t('vip.required'))
+            return
+          }
           const prompt = imagePrompt(node, graph)
           if (!prompt) {
             patchNode(nodeId, { status: 'error', error: t(prompt === null ? 'text.invalid' : 'prompt.empty') })
@@ -8616,7 +8808,6 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
             .map((edge) => nodesById.get(edge.from))
             .filter((entry) => !isTextSource(entry) && entry?.kind !== 'video' && typeof entry?.assetId === 'string')
             .map((entry) => entry.assetId)
-          const modelId = typeof node.model === 'string' && node.model !== '' ? node.model : DEFAULT_MODEL
           const byPair = usesRatioPair(modelId)
           patchNode(nodeId, { status: 'busy', error: '' })
           try {
@@ -8650,7 +8841,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
             patchNode(nodeId, { status: 'error', error: `${t('error.generate')}：${errText(caught)}` })
           }
         },
-        [graph, nodesById, patchNode, pollJobs, t],
+        [graph, nodesById, patchNode, pollJobs, t, vipUnlocked],
       )
 
       /* ----- node factories ----- */
@@ -8660,7 +8851,8 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
         (point) => {
           // A new card starts on the configured default model (which may be a
           // custom model name), not on an empty value the picker would guess at.
-          const model = lastModelsRef.current.image || (typeof settings?.model === 'string' && settings.model !== '' ? settings.model : DEFAULT_MODEL)
+          const preferred = lastModelsRef.current.image || (typeof settings?.model === 'string' && settings.model !== '' ? settings.model : DEFAULT_MODEL)
+          const model = !vipUnlocked && preferred === VIP_MODEL ? DEFAULT_MODEL : preferred
           const nano = model === 'gemini-nano-banana-3'
           return {
             id: newId('img'),
@@ -8680,7 +8872,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
             history: [],
           }
         },
-        [settings],
+        [settings, vipUnlocked],
       )
 
       const addImageNode = useCallback(
@@ -9533,13 +9725,19 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
         h(
           'div',
           { className: 'icv-bar' },
-          h('button', {
-            type: 'button',
-            className: 'icv-bar-title icv-bar-title-button',
-            title: t('action.saveToDesktop'),
-            'aria-label': t('action.saveToDesktop'),
-            onClick: () => void saveToDesktop(),
-          }, t('panel.title')),
+          h('span', { className: 'icv-bar-title' }, t('panel.title')),
+          h(
+            'button',
+            {
+              type: 'button',
+              className: 'icv-vip-btn',
+              title: vipUnlocked ? t('vip.unlocked') : 'VIP',
+              'aria-label': 'VIP',
+              'data-vip-unlocked': vipUnlocked ? 'true' : 'false',
+              onClick: () => setVipOpen(true),
+            },
+            h(VipBadge),
+          ),
           h(IconButton, { name: 'gear', title: t('action.settings'), onClick: () => setSettingsOpen(true) }),
           h(Button, { icon: 'fit', onClick: fitView }, t('action.fit')),
           /**
@@ -9935,6 +10133,8 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
                 modelOptions: settings?.models ?? [],
                 videoModelOptions: settings?.videoModels ?? [],
                 onOpenSettings: () => setSettingsOpen(true),
+                vipUnlocked,
+                onVipRequired: () => setNotice(t('vip.required')),
                 onImageMenu: openImageMenu,
                 onReference: attachReference,
                 onArrows: (event, entry) => {
@@ -10139,6 +10339,17 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
               }),
             )
           : null,
+        vipOpen
+          ? h(VipDialog, {
+              t,
+              onClose: () => setVipOpen(false),
+              onUnlocked: () => {
+                setVipUnlocked(true)
+                setVipOpen(false)
+                setNotice((current) => (current === t('vip.required') ? '' : current))
+              },
+            })
+          : null,
         settingsOpen && settings !== null
           ? h(SettingsDialog, {
               settings,
@@ -10163,6 +10374,8 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
               onClose: () => setExpandedNode(null),
               modelOptions: settings?.models ?? [],
               onOpenSettings: () => setSettingsOpen(true),
+              vipUnlocked,
+              onVipRequired: () => setNotice(t('vip.required')),
             }),
             )
           : null,
