@@ -1,7 +1,7 @@
 {
-    "version": "1.12.0-web.15",
+    "version": "1.12.0-web.16",
     "releasedAt": "2026-12-29",
-    "notes": "1.12.0-web.15：画布标签双击文字可重命名；素材库预览置顶显示；分组右侧新增引脚，可批量引入最多10张图片和1个视频作为参考。",
+    "notes": "1.12.0-web.16：新增 Seedream 5.5 独立聚合网关接入；真实 LNK 快捷方式；Seedance 多模式与动态价格；文字区滚轮；模型价格补全；Nano Banana 3 默认4K/高/不透明；新版说明图。",
     "page": "https://github.com/gaochangsheng0828/geasy-canvas-web",
-    "share": "https://mcp.edgeone.site/share/26bR-zhwVhK5o-frFzED1"
+    "share": "https://mcp.edgeone.site/share/1jSvmLThj-jwJuetJUShK"
 }

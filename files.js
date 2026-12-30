@@ -20,6 +20,7 @@
   const DB = window.GeasyDB
   const HANDLE_KEY = 'directoryHandle'
   const CANVAS_HANDLES_KEY = 'canvasFileHandles'
+  const SHORTCUT_HANDLE_KEY = 'shortcutFileHandle'
   const state = {
     supported: typeof window.showDirectoryPicker === 'function',
     handle: null,
@@ -30,6 +31,7 @@
   const canvasHandles = new Map()
   const canvasPermissions = new Map()
   const canvasListeners = new Map()
+  let shortcutHandle = null
 
   function snapshot() {
     return {
@@ -135,6 +137,12 @@
       state.handle = stored
       state.name = stored.name
       state.permission = await query(stored)
+    }
+    try {
+      const storedShortcut = await DB.kvGet(SHORTCUT_HANDLE_KEY)
+      if (storedShortcut && typeof storedShortcut === 'object') shortcutHandle = storedShortcut
+    } catch {
+      // A missing shortcut handle only means the next save asks once.
     }
     let storedFiles
     try {
@@ -464,14 +472,142 @@
     return written
   }
 
+  function utf16leBytes(text) {
+    const value = String(text)
+    const bytes = new Uint8Array(value.length * 2)
+    for (let index = 0; index < value.length; index += 1) {
+      const code = value.charCodeAt(index)
+      bytes[index * 2] = code & 0xff
+      bytes[index * 2 + 1] = (code >>> 8) & 0xff
+    }
+    return bytes
+  }
+
+  function writeUint16(bytes, offset, value) {
+    bytes[offset] = value & 0xff
+    bytes[offset + 1] = (value >>> 8) & 0xff
+  }
+
+  function writeUint32(bytes, offset, value) {
+    bytes[offset] = value & 0xff
+    bytes[offset + 1] = (value >>> 8) & 0xff
+    bytes[offset + 2] = (value >>> 16) & 0xff
+    bytes[offset + 3] = (value >>> 24) & 0xff
+  }
+
+  /**
+   * Build a real Windows Internet Shortcut (.lnk) in the browser.
+   *
+   * The target is stored in the URL shell item (the same layout Explorer's
+   * "Create Shortcut" wizard writes), with the display name and an environment
+   * icon location. A standard 4-byte terminal block closes the link.
+   */
+  function buildInternetShortcut(url, title, iconLocation) {
+    const urlBytes = utf16leBytes(url)
+    const titleBytes = utf16leBytes(title)
+    const iconBytes = utf16leBytes(iconLocation)
+    const envIcon = String(iconLocation).replace(/,-?\d+$/u, '')
+    const envAnsi = new Uint8Array(260)
+    for (let index = 0; index < Math.min(envIcon.length, 259); index += 1) {
+      envAnsi[index] = envIcon.charCodeAt(index) & 0xff
+    }
+    const envWide = new Uint8Array(520)
+    envWide.set(utf16leBytes(envIcon).subarray(0, 518), 0)
+    const itemSize = 12 + urlBytes.length
+    const idListSize = 20 + itemSize + 2
+    const total = 76 + 2 + idListSize + 2 + titleBytes.length + 2 + iconBytes.length + 788 + 4
+    const bytes = new Uint8Array(total)
+    writeUint32(bytes, 0, 0x4c)
+    bytes.set([0x01, 0x14, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0xc0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46], 4)
+    writeUint32(bytes, 20, 0x60c5)
+    let offset = 76
+    writeUint16(bytes, offset, idListSize)
+    offset += 2
+    bytes.set([0x14, 0x00, 0x1f, 0x68, 0x80, 0x53, 0x1c, 0x87, 0xa0, 0x42, 0x69, 0x10, 0xa2, 0xea, 0x08, 0x00, 0x2b, 0x30, 0x30, 0x9d], offset)
+    offset += 20
+    writeUint16(bytes, offset, itemSize)
+    offset += 2
+    bytes.set([0x61, 0x80, 0x00, 0x00, 0x00, 0x00], offset)
+    offset += 6
+    bytes.set(urlBytes, offset)
+    offset += urlBytes.length
+    offset += 4
+    writeUint16(bytes, offset, 0)
+    offset += 2
+    writeUint16(bytes, offset, title.length)
+    offset += 2
+    bytes.set(titleBytes, offset)
+    offset += titleBytes.length
+    writeUint16(bytes, offset, iconLocation.length)
+    offset += 2
+    bytes.set(iconBytes, offset)
+    offset += iconBytes.length
+    writeUint32(bytes, offset, 0x314)
+    offset += 4
+    writeUint32(bytes, offset, 0xa0000007)
+    offset += 4
+    bytes.set(envAnsi, offset)
+    offset += 260
+    bytes.set(envWide, offset)
+    offset += 520
+    writeUint32(bytes, offset, 0)
+    return bytes
+  }
+
   async function createDesktopShortcut(url, title) {
-    if (typeof window.showDirectoryPicker !== 'function') throw new Error('当前浏览器不支持创建桌面快捷方式。')
-    const dir = await window.showDirectoryPicker({ id: 'geasy-canvas-desktop', mode: 'readwrite', startIn: 'desktop' })
-    const bin = Uint8Array.from(atob(SHORTCUT_ICON_B64), (c) => c.charCodeAt(0))
-    await write(dir, 'geasy-canvas.ico', new Blob([bin], { type: 'image/x-icon' }))
-    const body = ['[InternetShortcut]', 'URL=' + url, 'IconIndex=0', 'IconFile=geasy-canvas.ico', ''].join('\r\n')
-    await write(dir, title + '.url', new Blob([body], { type: 'text/plain' }))
-    return dir.name
+    const icon = Uint8Array.from(atob(SHORTCUT_ICON_B64), (char) => char.charCodeAt(0))
+    const iconPath = '%USERPROFILE%\\Downloads\\geasy-canvas.ico'
+    const shortcut = buildInternetShortcut(url, title, iconPath)
+    let iconDownloaded = false
+    try {
+      iconDownloaded = window.localStorage.getItem('geasy-canvas-shortcut-icon') === '1'
+    } catch {
+      iconDownloaded = false
+    }
+    if (!iconDownloaded) {
+      browserDownload('geasy-canvas.ico', new Blob([icon], { type: 'image/x-icon' }))
+      try {
+        window.localStorage.setItem('geasy-canvas-shortcut-icon', '1')
+      } catch {
+        // The download still happened; only the one-time marker was unavailable.
+      }
+    }
+    if (typeof window.showSaveFilePicker !== 'function') {
+      browserDownload(`${title}.lnk`, new Blob([shortcut], { type: 'application/octet-stream' }))
+      return `${title}.lnk`
+    }
+    let handle = shortcutHandle
+    if (handle !== null) {
+      let permission = await queryFile(handle)
+      if (permission !== 'granted' && typeof handle.requestPermission === 'function') {
+        try {
+          permission = await handle.requestPermission({ mode: 'readwrite' })
+        } catch {
+          permission = 'prompt'
+        }
+      }
+      if (permission !== 'granted') handle = null
+    }
+    if (handle === null) {
+      handle = await window.showSaveFilePicker({
+        suggestedName: `${title}.lnk`,
+        startIn: 'desktop',
+        types: [{ description: 'Windows 快捷方式', accept: { 'application/octet-stream': ['.lnk'] } }],
+      })
+      shortcutHandle = handle
+      try {
+        await DB.kvSet(SHORTCUT_HANDLE_KEY, handle)
+      } catch {
+        // The shortcut is still written; only the remembered target is lost.
+      }
+    }
+    const writable = await handle.createWritable()
+    try {
+      await writable.write(new Blob([shortcut], { type: 'application/octet-stream' }))
+    } finally {
+      await writable.close()
+    }
+    return typeof handle.name === 'string' && handle.name !== '' ? handle.name : `${title}.lnk`
   }
 
   window.GeasyFiles = {
@@ -481,6 +617,7 @@
     pickDirectory,
     revealDirectory,
     createDesktopShortcut,
+    buildInternetShortcut,
     grantPermission,
     clearDirectory,
     saveBlob,

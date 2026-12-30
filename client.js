@@ -223,6 +223,22 @@ window.__ModuleLoader__.load({
         'label.apiKey': 'API Key',
         'label.defaultSize': '默认尺寸',
         'label.duration': '时长',
+        'label.videoMode': '模式',
+        'videoMode.text': '文生视频',
+        'videoMode.first_frame': '首帧生视频',
+        'videoMode.first_last': '首尾帧',
+        'videoMode.reference': '多参生成',
+        'videoMode.textHint': '仅使用文字提示词生成',
+        'videoMode.firstFrameHint': '使用第 1 张已连图片作为首帧',
+        'videoMode.firstLastHint': '按连线顺序使用前 2 张图片：首帧、尾帧',
+        'videoMode.referenceHint': '使用已连图片和最多 1 个视频作为参考',
+        'videoMode.needOneImage': '首帧模式需要至少连接 1 张图片，且不能连接视频',
+        'videoMode.needTwoImages': '首尾帧模式需要按顺序连接至少 2 张图片，且不能连接视频',
+        'videoMode.needMedia': '多参生成需要先连接图片或视频',
+        'videoMode.tooManyImages': '参考图片最多 {n} 张',
+        'videoMode.oneVideo': '多参生成最多连接 1 个视频',
+        'videoMode.readingVideo': '正在读取参考视频时长…',
+        'videoMode.priceHint': '按 65535 当前分组价与视频 token 公式估算；最终以任务实际结算为准',
         'label.keyConfigured': '已配置',
         'label.keyMissing': '未配置',
         'empty.title': '开始你的第一张画布',
@@ -284,6 +300,12 @@ window.__ModuleLoader__.load({
         'settings.modelHint': '可填列表里的模型名，也可直接输入自定义模型名；留空则使用默认模型',
         'settings.keyHint': '密钥只保存在本机，不会写进画布文件。',
         'settings.keyShortHint': '只保存在此浏览器。',
+        'settings.gatewayTitle': 'Seedream 5.5 聚合网关（仅 seedream-5.5 使用）',
+        'label.gatewayApiKey': '聚合网关 Key',
+        'settings.gatewayHint': '接口地址固定为 http://127.0.0.1:8787。这里仅影响 seedream-5.5 图片节点；上方原 API 地址和 Key 不变，其他模型继续使用上方配置。',
+        'settings.gatewayKeyShortHint': '粘贴 gateway.key 内容；只保存在此浏览器。',
+        'settings.gatewayConfigured': '聚合网关 Key 已配置',
+        'settings.gatewayMissing': '未配置聚合网关 Key',
         'settings.keyStripLabel': '生图密钥',
         'settings.saveKey': '保存',
         'settings.savingKey': '保存中',
@@ -534,6 +556,22 @@ window.__ModuleLoader__.load({
         'label.apiKey': 'API key',
         'label.defaultSize': 'Default size',
         'label.duration': 'Duration',
+        'label.videoMode': 'Mode',
+        'videoMode.text': 'Text to video',
+        'videoMode.first_frame': 'First-frame video',
+        'videoMode.first_last': 'First & last frames',
+        'videoMode.reference': 'Multi-reference',
+        'videoMode.textHint': 'Generate from the prompt only',
+        'videoMode.firstFrameHint': 'Use the first connected image as the first frame',
+        'videoMode.firstLastHint': 'Use the first two connected images as the first and last frames',
+        'videoMode.referenceHint': 'Use connected images and at most one connected video as references',
+        'videoMode.needOneImage': 'First-frame mode needs at least one connected image and no video',
+        'videoMode.needTwoImages': 'First & last frames needs at least two images in order and no video',
+        'videoMode.needMedia': 'Multi-reference needs at least one connected image or video',
+        'videoMode.tooManyImages': 'At most {n} reference images',
+        'videoMode.oneVideo': 'Multi-reference accepts at most one video',
+        'videoMode.readingVideo': 'Reading the reference video duration…',
+        'videoMode.priceHint': 'Estimated from the current 65535 group price and the video token formula; the final task charge may differ',
         'label.keyConfigured': 'Configured',
         'label.keyMissing': 'Not set',
         'empty.title': 'Start your first board',
@@ -595,6 +633,12 @@ window.__ModuleLoader__.load({
         'settings.modelHint': 'Use a name from the list, or type a custom model name; leave empty for the default model',
         'settings.keyHint': 'The key stays on this machine and is never written into the board file.',
         'settings.keyShortHint': 'Stored only in this browser.',
+        'settings.gatewayTitle': 'Seedream 5.5 aggregation gateway (seedream-5.5 only)',
+        'label.gatewayApiKey': 'Gateway key',
+        'settings.gatewayHint': 'Uses the fixed URL http://127.0.0.1:8787 only for seedream-5.5 image nodes. The original API address and key above stay unchanged for every other model.',
+        'settings.gatewayKeyShortHint': 'Paste the contents of gateway.key; stored only in this browser.',
+        'settings.gatewayConfigured': 'Gateway key configured',
+        'settings.gatewayMissing': 'Gateway key not configured',
         'settings.keyStripLabel': 'Image API key',
         'settings.saveKey': 'Save',
         'settings.savingKey': 'Saving',
@@ -841,6 +885,82 @@ window.__ModuleLoader__.load({
     const DEFAULT_MODEL = 'gpt-image-2.5-flare'
     const DEFAULT_VIDEO_MODEL = 'seedance-2.0-fast-native'
     const LAST_MODEL_STORAGE_KEY = 'geasy-canvas-last-models'
+    const VIDEO_MODES = ['text', 'first_frame', 'first_last', 'reference']
+    const SEEDANCE_25_PIXELS = {
+      '480p': { '16:9': [854, 480], '4:3': [752, 560], '1:1': [640, 640], '3:4': [560, 752], '9:16': [480, 854], '21:9': [992, 432] },
+      '720p': { '16:9': [1280, 720], '4:3': [1112, 834], '1:1': [960, 960], '3:4': [834, 1112], '9:16': [720, 1280], '21:9': [1470, 630] },
+      '1080p': { '16:9': [1920, 1080], '4:3': [1664, 1248], '1:1': [1440, 1440], '3:4': [1248, 1664], '9:16': [1080, 1920], '21:9': [2206, 946] },
+      '4K': { '16:9': [3840, 2160], '4:3': [3326, 2494], '1:1': [2880, 2880], '3:4': [2494, 3326], '9:16': [2160, 3840], '21:9': [4398, 1886] },
+    }
+    const SEEDANCE_20_PIXELS = {
+      ...SEEDANCE_25_PIXELS,
+      '480p': { ...SEEDANCE_25_PIXELS['480p'], '16:9': [864, 496], '9:16': [496, 864] },
+    }
+
+    function videoModeOf(node, references = []) {
+      if (VIDEO_MODES.includes(node?.videoMode)) return node.videoMode
+      if (references.length === 0) return 'text'
+      if (references.length === 1 && references[0]?.isVideo !== true) return 'first_frame'
+      return 'reference'
+    }
+
+    function videoPixels(model, resolution, ratio, reference) {
+      const table = /^seedance-2\.5-|^seedance-2-5-/u.test(model) ? SEEDANCE_25_PIXELS : SEEDANCE_20_PIXELS
+      const row = table[resolution]
+      if (row === undefined) return undefined
+      if (typeof ratio === 'string' && row[ratio] !== undefined) return row[ratio]
+      if (reference?.width > 0 && reference?.height > 0) {
+        const aspect = reference.width / reference.height
+        const nearest = Object.keys(row).reduce((best, key) => {
+          const [w, h] = row[key]
+          const distance = Math.abs(w / h - aspect)
+          return distance < best.distance ? { key, distance } : best
+        }, { key: '16:9', distance: Infinity }).key
+        return row[nearest]
+      }
+      return row['16:9']
+    }
+
+    function videoPriceFor(modelEntry, model, node, references, durations) {
+      const pricing = modelEntry?.pricing
+      if (pricing === undefined || pricing === null) return null
+      const seconds = Number(node?.seconds) || modelEntry.defaultDuration || 5
+      const mode = videoModeOf(node, references)
+      if (pricing.type === 'per_second') {
+        const micro = Number(pricing.sizePrices?.[node?.resolution]) || Number(pricing.perSecondMicro) || 0
+        if (micro <= 0) return null
+        const amount = (micro / 1e6) * seconds
+        return { label: `$${amount.toFixed(amount < 0.1 ? 3 : 2)}`, amount, currency: 'USD' }
+      }
+      if (pricing.type === 'per_request') {
+        const amount = (Number(pricing.perRequestMicro) || 0) / 1e6
+        if (amount <= 0) return null
+        return { label: `$${amount.toFixed(3)}`, amount, currency: 'USD' }
+      }
+      if (pricing.type !== 'token') return null
+      const resolution = modelEntry.resolutions?.includes(node?.resolution) ? node.resolution : (modelEntry.resolutions?.[0] ?? '720p')
+      const ratio = node?.ratio === 'auto' || !node?.ratio ? 'auto' : node.ratio
+      const reference = (mode === 'first_frame' || mode === 'first_last') ? references.find((entry) => !entry.isVideo) : undefined
+      const dims = videoPixels(model, resolution, ratio, reference)
+      const rate = pricing.tokenPrices?.[resolution]
+      if (dims === undefined || rate === undefined) return null
+      const videoRefs = mode === 'reference'
+        ? references.filter((entry) => entry.isVideo && durations[entry.assetId] > 0)
+        : []
+      const inputSeconds = videoRefs.reduce((total, entry) => total + durations[entry.assetId], 0)
+      const inputRate = videoRefs.length > 0 ? (rate.withVideo ?? rate.noVideo) : rate.noVideo
+      if (!(inputRate > 0)) return null
+      const tokens = (inputSeconds + seconds) * dims[0] * dims[1] * 24 / 1024
+      const amount = tokens * inputRate / 1e9
+      return {
+        label: `${ratio === 'auto' ? '约 ' : ''}¥${amount.toFixed(2)}`,
+        amount,
+        currency: 'CNY',
+        tokens,
+        inputSeconds,
+        rateCnyPerMillion: inputRate / 1000,
+      }
+    }
 
     function readLastModels() {
       try {
@@ -1831,7 +1951,7 @@ body[data-ds-dark-theme] .icv-thumb-zoom:hover{color:var(--dsw-static-neutral-bl
 .icv-prompt-expand:hover{color:var(--dsw-alias-brand-primary)}
 .icv-controls{display:flex;align-items:center;gap:5px;padding:7px 9px;flex-wrap:wrap;border-bottom:1px solid var(--dsw-alias-border-l1)}
 .icv-select{height:26px;padding:0 4px;border-radius:6px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font:inherit;font-size:11px;max-width:120px;min-width:0}
-.icv-select-model{max-width:230px}
+.icv-select-model{max-width:300px}
 .icv-controls-label{flex:none;white-space:nowrap;font-size:11px;color:var(--dsw-alias-label-secondary)}
 .icv-busy-elapsed{font-size:11px;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums}
 .icv-annotate{width:auto;max-width:min(1100px,95vw);display:flex;flex-direction:column}
@@ -1860,6 +1980,8 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
 .icv-annotate-hint{font-size:11px;color:var(--dsw-alias-label-secondary)}
 
 .icv-node-foot{display:flex;align-items:center;gap:4px;padding:5px 9px;flex-wrap:wrap}
+.icv-video-mode-hint{padding:0 9px 7px;font-size:10.5px;line-height:1.5;color:var(--dsw-alias-label-secondary)}
+.icv-video-mode-hint[data-error="true"]{color:var(--dsw-alias-state-error-primary)}
 .icv-image-details-toggle-wrap{display:flex;justify-content:flex-start;padding:2px 8px 8px}
 .icv-image-details-toggle{display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 7px;border:1px solid var(--dsw-alias-border-l1);border-radius:6px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);font:inherit;font-size:10.5px;cursor:pointer}
 .icv-image-details-toggle:hover{color:var(--dsw-alias-label-primary);border-color:var(--dsw-alias-border-l2)}
@@ -1957,6 +2079,8 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
 .icv-modal-body{display:flex;flex-direction:column;min-height:0;overflow:auto;padding:14px;gap:12px}
 .icv-modal-foot{display:flex;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid var(--dsw-alias-border-l1);flex-wrap:wrap;flex:none}
 .icv-field{display:flex;flex-direction:column;gap:4px;font-size:12px;min-width:220px}
+.icv-gateway-box{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-layer-2)}
+.icv-gateway-box .icv-mono{line-height:1.55}
 .icv-field label{color:var(--dsw-alias-label-secondary);font-size:11px}
 .icv-input{height:28px;padding:0 8px;border-radius:6px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-2);color:inherit;font:inherit;font-size:12px;box-sizing:border-box;width:100%}
 .icv-input:focus{outline:none;border-color:var(--dsw-alias-brand-primary)}
@@ -4143,6 +4267,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
 ﻿    function SettingsDialog({ settings, t, onClose, onSaved }) {
       const [baseUrl, setBaseUrl] = useState(settings.baseUrl ?? '')
       const [apiKey, setApiKey] = useState('')
+      const [gatewayApiKey, setGatewayApiKey] = useState('')
       const [generationQuality, setGenerationQuality] = useState(
         RESOLUTIONS.includes(settings.generationQuality) ? settings.generationQuality : DEFAULT_GENERATION_QUALITY,
       )
@@ -4171,6 +4296,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
             body: JSON.stringify(body),
           })
           setApiKey('')
+          setGatewayApiKey('')
           setMessage(t('settings.saved'))
           onSaved(next)
         } catch (caught) {
@@ -4244,6 +4370,38 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
             ),
             h(
               'div',
+              { className: 'icv-gateway-box' },
+              h(
+                'div',
+                { style: { display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' } },
+                h('span', { style: { fontWeight: 600 } }, t('settings.gatewayTitle')),
+                h(
+                  'span',
+                  { className: `icv-chip ${settings.hasGatewayKey ? 'icv-chip-ok' : 'icv-chip-warn'}` },
+                  settings.hasGatewayKey
+                    ? `${t('settings.gatewayConfigured')} ${settings.gatewayKeyMask ?? ''}`
+                    : t('settings.gatewayMissing'),
+                ),
+              ),
+              h(
+                'div',
+                { className: 'icv-field' },
+                h('label', { htmlFor: 'icv-gateway-api-key' }, t('label.gatewayApiKey')),
+                h('input', {
+                  id: 'icv-gateway-api-key',
+                  className: 'icv-input',
+                  type: 'password',
+                  value: gatewayApiKey,
+                  placeholder: settings.hasGatewayKey ? (settings.gatewayKeyMask ?? '') : '',
+                  autoComplete: 'off',
+                  onChange: (event) => setGatewayApiKey(event.target.value),
+                }),
+                h('span', { className: 'icv-mono' }, t('settings.gatewayKeyShortHint')),
+              ),
+              h('span', { className: 'icv-mono' }, t('settings.gatewayHint')),
+            ),
+            h(
+              'div',
               { className: 'icv-field' },
               h('label', { htmlFor: 'icv-generation-quality' }, t('label.generationQuality')),
               h(
@@ -4297,6 +4455,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
                 onClick: () => {
                   const body = { baseUrl, generationQuality }
                   if (apiKey.trim() !== '') body.apiKey = apiKey.trim()
+                  if (gatewayApiKey.trim() !== '') body.gatewayApiKey = gatewayApiKey.trim()
                   void put(body)
                 },
               },
@@ -4973,33 +5132,123 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
      * ------------------------------------------------------------------ */
 
 ﻿    /** Controls for a video node: prompt, model, ratio, resolution and duration. */
-    function VideoEditor({ node, t, graph, options, onPatch, onGenerate, busy }) {
+    /** Controls for a video node: prompt, model, mode, ratio, resolution, duration and price. */
+    function VideoEditor({ node, t, graph, options, references = [], onPatch, onGenerate, busy }) {
       const models = Array.isArray(options) ? options : []
       const current = models.find((entry) => entry.value === node.model) ?? models[0] ?? null
       const currentValue = current?.value ?? (node.model ?? '')
       const choices = currentValue !== '' && !models.some((entry) => entry.value === currentValue)
         ? [...models, { value: currentValue, label: `${currentValue} · ${t('option.custom')}` }]
         : models
+      const refs = Array.isArray(references) ? references : []
+      const imageRefs = refs.filter((entry) => entry.isVideo !== true)
+      const videoRefs = refs.filter((entry) => entry.isVideo === true)
+      const [durations, setDurations] = useState({})
+      const videoKey = videoRefs.map((entry) => `${entry.nodeId}:${entry.assetId}:${Number(entry.duration) || 0}`).join('|')
+
+      useEffect(() => {
+        let cancelled = false
+        const known = {}
+        const unknown = []
+        for (const reference of videoRefs) {
+          if (Number(reference.duration) > 0) known[reference.assetId] = Number(reference.duration)
+          else unknown.push(reference)
+        }
+        setDurations(known)
+        const cleanups = []
+        for (const reference of unknown) {
+          const video = document.createElement('video')
+          const cleanup = () => {
+            video.onloadedmetadata = null
+            video.onerror = null
+            video.removeAttribute('src')
+            try { video.load() } catch { /* ignore */ }
+          }
+          const done = () => {
+            if (!cancelled && Number.isFinite(video.duration) && video.duration > 0) {
+              setDurations((currentDurations) => currentDurations[reference.assetId] ? currentDurations : { ...currentDurations, [reference.assetId]: video.duration })
+            }
+            cleanup()
+          }
+          video.preload = 'metadata'
+          video.muted = true
+          video.onloadedmetadata = done
+          video.onerror = done
+          video.src = assetUrl(reference.assetId)
+          cleanups.push(cleanup)
+        }
+        return () => {
+          cancelled = true
+          for (const cleanup of cleanups) cleanup()
+        }
+      }, [videoKey])
+
+      const seedance = current?.supportsVideoModes === true || /^seedance-/u.test(currentValue)
+      const mode = seedance ? videoModeOf(node, refs) : null
+      const frameMode = seedance && (mode === 'first_frame' || mode === 'first_last')
       const resolutions = current?.resolutions?.length ? current.resolutions : ['720p']
       const ratios = current?.ratios?.length ? current.ratios : ['16:9', '9:16', '1:1', '4:3', '3:4', '3:2', '2:3']
       const resolution = resolutions.includes(node.resolution) ? node.resolution : resolutions[0]
-      const ratio = node.ratio === 'auto' || ratios.includes(node.ratio)
-        ? node.ratio
-        : (ratios.includes('16:9') ? '16:9' : ratios[0])
+      const ratio = frameMode
+        ? 'auto'
+        : (node.ratio === 'auto' || ratios.includes(node.ratio)
+            ? node.ratio
+            : (ratios.includes('16:9') ? '16:9' : ratios[0]))
       const durationMin = current?.durationMin ?? 1
       const durationMax = current?.durationMax ?? 15
       const seconds = clamp(Number(node.seconds) || current?.defaultDuration || 5, durationMin, durationMax)
       const linked = graph.linked(node.id)
+
+      let modeIssue = ''
+      let modeHint = ''
+      if (seedance) {
+        modeHint = t(`videoMode.${mode}Hint`)
+        const imageLimit = /^seedance-2[.-]5-/u.test(currentValue) ? 30 : 9
+        if (mode === 'first_frame' && (imageRefs.length < 1 || videoRefs.length > 0)) modeIssue = t('videoMode.needOneImage')
+        else if (mode === 'first_last' && (imageRefs.length < 2 || videoRefs.length > 0)) modeIssue = t('videoMode.needTwoImages')
+        else if (mode === 'reference') {
+          if (refs.length === 0) modeIssue = t('videoMode.needMedia')
+          else if (videoRefs.length > 1) modeIssue = t('videoMode.oneVideo')
+          else if (imageRefs.length > imageLimit) modeIssue = t('videoMode.tooManyImages', { n: String(imageLimit) })
+          else if (videoRefs.length === 1 && !(durations[videoRefs[0].assetId] > 0)) modeIssue = t('videoMode.readingVideo')
+        }
+      }
+
+      const pricedNode = {
+        ...node,
+        videoMode: seedance ? mode : node.videoMode,
+        seconds,
+        resolution,
+        ratio,
+      }
+      const estimate = videoPriceFor(current, currentValue, pricedNode, refs, durations)
+      const actionLabel = hasVideoTitle(node) ? t('action.regenerate') : t('action.generate')
+      const buttonLabel = estimate !== null && modeIssue === ''
+        ? `${estimate.label} ${actionLabel}`
+        : actionLabel
+
       const changeModel = (event) => {
         const value = event.target.value
         const next = models.find((entry) => entry.value === value)
+        const nextMode = next?.supportsVideoModes === true ? videoModeOf(node, refs) : undefined
         onPatch(node.id, {
           model: value,
           resolution: next?.resolutions?.[0] ?? '',
-          ratio: node.ratio === 'auto' || (next?.ratios ?? []).includes(node.ratio) ? node.ratio : '16:9',
+          ratio: nextMode === 'first_frame' || nextMode === 'first_last'
+            ? 'auto'
+            : (node.ratio === 'auto' || (next?.ratios ?? []).includes(node.ratio) ? node.ratio : '16:9'),
           seconds: clamp(Number(node.seconds) || 5, next?.durationMin ?? 1, next?.durationMax ?? 15),
+          videoMode: nextMode,
         })
       }
+      const changeMode = (event) => {
+        const next = event.target.value
+        onPatch(node.id, {
+          videoMode: next,
+          ...(next === 'first_frame' || next === 'first_last' ? { ratio: 'auto' } : {}),
+        })
+      }
+
       return h(
         'div',
         null,
@@ -5036,11 +5285,26 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
                 },
                 ...choices.map((entry) => h('option', { key: entry.value, value: entry.value }, entry.label)),
               ),
+          seedance
+            ? h(
+                'select',
+                {
+                  className: 'icv-select',
+                  value: mode,
+                  'aria-label': t('label.videoMode'),
+                  title: modeHint,
+                  onChange: changeMode,
+                },
+                ...VIDEO_MODES.map((value) => h('option', { key: value, value }, t(`videoMode.${value}`))),
+              )
+            : null,
           h(
             'select',
             {
               className: 'icv-select',
               value: ratio,
+              disabled: frameMode,
+              title: frameMode ? modeHint : undefined,
               'aria-label': t('label.ratio'),
               onChange: (event) => onPatch(node.id, { ratio: event.target.value }),
             },
@@ -5072,6 +5336,9 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
             ),
           ),
         ),
+        seedance
+          ? h('div', { className: 'icv-video-mode-hint', 'data-error': modeIssue === '' ? 'false' : 'true' }, modeIssue === '' ? modeHint : modeIssue)
+          : null,
         h(
           'div',
           { className: 'icv-node-foot' },
@@ -5082,17 +5349,16 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
             {
               type: 'button',
               className: 'icv-btn icv-btn-primary',
-              disabled: busy,
-              title: t('action.generate'),
+              disabled: busy || modeIssue !== '',
+              title: modeIssue !== '' ? modeIssue : estimate === null ? actionLabel : `${estimate.label} · ${t('videoMode.priceHint')}`,
               onClick: () => onGenerate(node.id),
             },
             busy ? h('span', { className: 'icv-spin' }) : h(Icon, { name: 'spark', size: 14 }),
-            h('span', null, hasVideoTitle(node) ? t('action.regenerate') : t('action.generate')),
+            h('span', null, busy ? t('status.generating') : buttonLabel),
           ),
         ),
       )
     }
-
     function hasVideoTitle(node) {
       return typeof node?.assetId === 'string' && node.assetId !== ''
     }
@@ -5236,7 +5502,12 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
                 value: current,
                 'aria-label': t('label.model'),
                 title: choices.find((entry) => entry.value === current)?.label ?? current,
-                onChange: (event) => onPatch(node.id, { model: event.target.value }),
+                onChange: (event) => {
+                  const model = event.target.value
+                  onPatch(node.id, model === 'gemini-nano-banana-3'
+                    ? { model, resolution: '4K', thinking: 'high', background: 'opaque' }
+                    : { model })
+                },
               },
               ...choices.map((entry) => h('option', { key: entry.value, value: entry.value }, entry.label)),
             )
@@ -5276,7 +5547,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
                 'select',
                 {
                   className: 'icv-select',
-                  value: node.thinking ?? '',
+                  value: node.thinking ?? 'high',
                   'aria-label': t('thinking.label'),
                   title: t('thinking.label'),
                   onChange: (event) => onPatch(node.id, { thinking: event.target.value === '' ? undefined : event.target.value }),
@@ -6396,6 +6667,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
               t,
               graph: props.graph,
               options: props.videoModelOptions,
+              references,
               onPatch: props.onPatch,
               onGenerate: props.onGenerate,
               busy,
@@ -7055,15 +7327,6 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
       const [marquee, setMarquee] = useState(null)
       const [preview, setPreview] = useState(null)
       const [previewSplitToken, setPreviewSplitToken] = useState(0)
-      const installPromptRef = useRef(null)
-      useEffect(() => {
-        const onPrompt = (event) => {
-          event.preventDefault()
-          installPromptRef.current = event
-        }
-        window.addEventListener('beforeinstallprompt', onPrompt)
-        return () => window.removeEventListener('beforeinstallprompt', onPrompt)
-      }, [])
       const openPreview = useCallback((entry) => {
         if (entry === null || entry === undefined) return
         const item = entry.assetId ? entry : { ...entry, assetId: entry.id }
@@ -7082,21 +7345,9 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
         setPreviewSplitToken((current) => current + 1)
       }, [preview, t])
       const saveToDesktop = async () => {
-        const prompt = installPromptRef.current
-        if (prompt !== null) {
-          prompt.prompt()
-          try {
-            const choice = await prompt.userChoice
-            if (choice?.outcome === 'accepted') setNotice(t('notice.desktopSaved'))
-          } catch {
-            // The browser may ignore a stale prompt; the fallback is still available next click.
-          }
-          installPromptRef.current = null
-          return
-        }
         try {
-          const folder = await window.GeasyFiles.createDesktopShortcut(window.location.href.split('#')[0], t('panel.title'))
-          setNotice(`${t('notice.desktopSaved')}：${folder}`)
+          const file = await window.GeasyFiles.createDesktopShortcut(window.location.href.split('#')[0], t('panel.title'))
+          setNotice(`${t('notice.desktopSaved')}：${file}`)
         } catch (caught) {
           if (caught?.name !== 'AbortError') setNotice(`${t('notice.desktopFailed')}：${errText(caught)}`)
         }
@@ -7596,6 +7847,9 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
           // scrolls itself keeps the wheel.
           if (event.target !== stage && event.target.closest?.('.icv-addmenu, .icv-refpop') !== null) return
           if (event.target !== stage && event.target.closest?.('.icv-wb-canvas[data-wb-active="true"]') !== null) return
+          // Typing areas keep their native wheel scrolling instead of zooming
+          // the board underneath them.
+          if (event.target !== stage && event.target.closest?.('textarea, [contenteditable="true"], input[type="text"], input[type="search"], input:not([type])') !== null) return
           event.preventDefault()
           // On a Mac trackpad a two-finger left/right swipe arrives as a
           // horizontal wheel event. Treat it as panning, not zoom.
@@ -8188,6 +8442,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
                 assetId: first.id,
                 width: first.width,
                 height: first.height,
+                ...(job.kind === 'video' && Number(first.duration) > 0 ? { duration: Number(first.duration) } : {}),
                 history,
                 error: '',
               }
@@ -8360,8 +8615,14 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
             const videoReferences = docRef.current.edges
               .filter((edge) => edge.to === nodeId)
               .map((edge) => nodesById.get(edge.from))
-              .filter((entry) => !isTextSource(entry) && entry?.kind !== 'video' && typeof entry?.assetId === 'string')
-              .map((entry) => entry.assetId)
+              .filter((entry) => !isTextSource(entry) && typeof entry?.assetId === 'string')
+              .map((entry) => ({
+                assetId: entry.assetId,
+                isVideo: entry.kind === 'video',
+                duration: Number(entry.duration) || 0,
+              }))
+            const videoModel = node.model || DEFAULT_VIDEO_MODEL
+            const videoMode = /^seedance-/u.test(videoModel) ? videoModeOf(node, videoReferences) : undefined
             patchNode(nodeId, { status: 'busy', error: '' })
             try {
               await requestJson(
@@ -8373,11 +8634,16 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
                     kind: 'video',
                     nodeId,
                     prompt: videoPrompt,
-                    model: node.model || DEFAULT_VIDEO_MODEL,
+                    model: videoModel,
                     resolution: node.resolution ?? '',
                     aspect_ratio: node.ratio ?? '16:9',
                     seconds: Number(node.seconds) || 5,
-                    references: videoReferences,
+                    videoMode,
+                    references: videoReferences.map((entry) => ({
+                      assetId: entry.assetId,
+                      media: entry.isVideo ? 'video' : 'image',
+                      duration: entry.duration,
+                    })),
                   }),
                 },
                 30_000,
@@ -8416,7 +8682,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
                     ? ratioOfNode(node)
                     : pixelSize(ratioOfNode(node), resolutionForModel(node, modelId)),
                   resolution: byPair ? resolutionForModel(node, modelId) : '',
-                  thinking: modelId === 'gemini-nano-banana-3' ? (node.thinking ?? '') : '',
+                  thinking: modelId === 'gemini-nano-banana-3' ? (node.thinking ?? 'high') : '',
                   background: modelId === 'gemini-nano-banana-3' ? (typeof node.background === 'string' ? node.background : 'opaque') : '',
                   quality: hasQuality(modelId) ? (node.quality ?? '') : '',
                   complexity: /^gpt-image-2\.6-/u.test(modelId) ? (node.complexity ?? '') : '',
@@ -8440,22 +8706,29 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
 
       /** A blank image node at a board position. */
       const makeImageNode = useCallback(
-        (point) => ({
-          id: newId('img'),
-          kind: 'image',
-          x: Math.round(point.x),
-          y: Math.round(point.y),
-          baseWidth: IMAGE_WIDTH,
-          prompt: '',
+        (point) => {
           // A new card starts on the configured default model (which may be a
           // custom model name), not on an empty value the picker would guess at.
-          model: lastModelsRef.current.image || (typeof settings?.model === 'string' && settings.model !== '' ? settings.model : DEFAULT_MODEL),
-          size: DEFAULT_RATIO,
-          resolution: RESOLUTIONS.includes(settings?.generationQuality) ? settings.generationQuality : DEFAULT_GENERATION_QUALITY,
-          count: 1,
-          status: 'ready',
-          history: [],
-        }),
+          const model = lastModelsRef.current.image || (typeof settings?.model === 'string' && settings.model !== '' ? settings.model : DEFAULT_MODEL)
+          const nano = model === 'gemini-nano-banana-3'
+          return {
+            id: newId('img'),
+            kind: 'image',
+            x: Math.round(point.x),
+            y: Math.round(point.y),
+            baseWidth: IMAGE_WIDTH,
+            prompt: '',
+            model,
+            size: DEFAULT_RATIO,
+            resolution: nano
+              ? '4K'
+              : (RESOLUTIONS.includes(settings?.generationQuality) ? settings.generationQuality : DEFAULT_GENERATION_QUALITY),
+            ...(nano ? { thinking: 'high', background: 'opaque' } : {}),
+            count: 1,
+            status: 'ready',
+            history: [],
+          }
+        },
         [settings],
       )
 
@@ -8485,6 +8758,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
             resolution: first?.resolutions?.[0] ?? '720p',
             ratio: '16:9',
             seconds: first?.defaultDuration ?? 5,
+            videoMode: first?.supportsVideoModes === true ? 'text' : undefined,
             status: 'ready',
             history: [],
           }
@@ -9135,6 +9409,9 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
                 nodeId: edge.from,
                 assetId: node.assetId,
                 isVideo: node.kind === 'video',
+                width: Number(node.width) || 0,
+                height: Number(node.height) || 0,
+                duration: Number(node.duration) || 0,
                 label: `${t(node.kind === 'video' ? 'node.video' : 'node.image')} ${String(ordinal)}`,
               }
             })

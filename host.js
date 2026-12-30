@@ -16,14 +16,41 @@
   const DB = window.GeasyDB
   const DEFAULT_BASE_URL = 'https://sub-proxy-us.65535.space'
   const DEFAULT_MODEL = 'gpt-image-2.5-flare'
+  const GATEWAY_BASE_URL = 'http://127.0.0.1:8787'
+  const SEEDREAM_GATEWAY_MODEL = 'seedream-5.5'
+  const GATEWAY_SECRET_KEY = 'seedreamGatewaySecret'
+  const SEEDREAM_GATEWAY_OPTION = {
+    value: SEEDREAM_GATEWAY_MODEL,
+    label: `${SEEDREAM_GATEWAY_MODEL} · 聚合网关 · $0.019/张起`,
+    price: '聚合网关',
+    gateway: true,
+  }
   const DEFAULT_GENERATION_QUALITY = '2K'
   const GENERATION_QUALITIES = ['1K', '2K', '4K']
   const FALLBACK_MODELS = [
-    { value: 'gpt-image-2.5-flare', label: 'gpt-image-2.5-flare' },
-    { value: 'gpt-image-2.5-sunburst', label: 'gpt-image-2.5-sunburst' },
-    { value: 'gpt-image-2', label: 'gpt-image-2' },
-    { value: 'gemini-3-pro-image', label: 'gemini-3-pro-image' },
+    { value: 'gpt-image-2.5-flare', label: 'gpt-image-2.5-flare · $0.038/次', price: '0.038' },
+    { value: 'gpt-image-2.5-sunburst', label: 'gpt-image-2.5-sunburst · $0.038/次', price: '0.038' },
+    { value: 'gpt-image-2', label: 'gpt-image-2 · $0.038/次', price: '0.038' },
+    { value: 'gemini-3-pro-image', label: 'gemini-3-pro-image · $0.09/次', price: '0.09' },
   ]
+  const KNOWN_IMAGE_PRICES = {
+    'gpt-image-2.5-flare': '0.038',
+    'gpt-image-2.5-sunburst': '0.038',
+    'gpt-image-2.6-flare': '0.038',
+    'gpt-image-2.6-sunburst': '0.038',
+    'gpt-image-2.5': '0.038',
+    'gpt-image-2': '0.038',
+    'gpt-image-2-n': '0.038',
+    'gpt-image-2-eco': '0.15',
+    'gpt-image-2.5-flare-eco': '0.15',
+    'gpt-image-2.5-sunburst-eco': '0.15',
+    'gpt-image-2.6-flare-eco': '0.15',
+    'gpt-image-2.6-sunburst-eco': '0.15',
+    'gemini-nano-banana-2.1': '0.08',
+    'gemini-nano-banana-3': '0.08',
+    'gemini-3-pro-image': '0.09',
+    'gemini-3.1-flash-image': '0.08',
+  }
   const CATALOG_BASE = 'https://my.65535.space/api/catalog'
   const CATALOG_DEFAULT_GROUP = '任务专用分组'
   const CATALOG_TIMEOUT_MS = 12_000
@@ -120,7 +147,7 @@
     if (!tags.includes('image')) return undefined
     if (entry.online === false) return undefined
     const price = priceOfEntry(entry)
-    return { value: id, label: price === '' ? id : `${id} · ${price}/次`, price }
+    return { value: id, label: price === '' ? `${id} · 价格以平台为准` : `${id} · ${price}/次`, price }
   }
 
   /** One entry of 65535's video pricing as the video-node model picker needs it. */
@@ -134,11 +161,25 @@
     if (entry.online === false) return undefined
     const prices = entry.size_prices !== null && typeof entry.size_prices === 'object' ? entry.size_prices : {}
     const levels = []
-    for (const key of Object.keys(prices)) {
-      const match = /(?:^|:)(\d{3,4}p|4k)(?::video)?$/iu.exec(key)
-      if (match === null) continue
-      const level = match[1].toLowerCase() === '4k' ? '4K' : match[1].toLowerCase()
+    const tokenPrices = {}
+    const secondPrices = {}
+    for (const [key, value] of Object.entries(prices)) {
+      if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) continue
+      const tokenMatch = /^tok:([^:]+)(:video)?$/iu.exec(key)
+      if (tokenMatch !== null) {
+        const level = tokenMatch[1].toLowerCase() === '4k' ? '4K' : tokenMatch[1].toLowerCase()
+        if (!levels.includes(level)) levels.push(level)
+        const bucket = tokenPrices[level] ?? {}
+        if (tokenMatch[2] === ':video') bucket.withVideo = value
+        else bucket.noVideo = value
+        tokenPrices[level] = bucket
+        continue
+      }
+      const sizeMatch = /(\d{3,4}p|4k)$/iu.exec(key)
+      if (sizeMatch === null) continue
+      const level = sizeMatch[1].toLowerCase() === '4k' ? '4K' : sizeMatch[1].toLowerCase()
       if (!levels.includes(level)) levels.push(level)
+      secondPrices[level] = value
     }
     levels.sort((a, b) => {
       const rank = (value) => (value === '4K' ? 2160 : Number.parseInt(value, 10))
@@ -150,16 +191,44 @@
     let durationMax = range === null ? 15 : Number(range[2])
     if (id.includes('grok')) { durationMin = 1; durationMax = 15 }
     const price = priceOfEntry(entry)
+    let pricing
+    if (Object.keys(tokenPrices).length > 0) {
+      pricing = { type: 'token', currency: 'CNY', tokenPrices }
+    } else if (Number(entry.per_second_micro) > 0 || entry.mode === 'per_second') {
+      pricing = {
+        type: 'per_second',
+        currency: 'USD',
+        perSecondMicro: Number(entry.per_second_micro) || 0,
+        sizePrices: secondPrices,
+      }
+    } else {
+      pricing = { type: 'per_request', currency: 'USD', perRequestMicro: Number(entry.per_request_micro) || 0 }
+    }
+    const tokenLevels = levels.filter((level) => tokenPrices[level] !== undefined)
+    let label = price === '' ? `${id} · 价格以平台为准` : `${id} · ${price}`
+    if (pricing.type === 'token' && tokenLevels.length > 0) {
+      const level = tokenLevels[0]
+      const rate = tokenPrices[level].noVideo ?? tokenPrices[level].withVideo
+      const dims = level === '480p' ? [854, 480] : level === '720p' ? [1280, 720] : level === '1080p' ? [1920, 1080] : [3840, 2160]
+      const perSecond = (dims[0] * dims[1] * 24 / 1024) * rate / 1e9
+      label = `${id} · ¥${perSecond.toFixed(2)}/秒起`
+    } else if (pricing.type === 'per_second') {
+      const micros = Object.values(secondPrices).filter((value) => value > 0)
+      const micro = micros.length > 0 ? Math.min(...micros) : pricing.perSecondMicro
+      if (micro > 0) label = `${id} · $${(micro / 1e6).toFixed(3)}/秒起`
+    }
     return {
       value: id,
-      label: price === '' ? id : `${id} · ${price}`,
+      label,
       price,
       resolutions: levels.length > 0 ? levels : ['480p', '720p'],
-      ratios: VIDEO_RATIOS.slice(),
+      ratios: /^seedance-/u.test(id) ? ['16:9', '9:16', '1:1', '4:3', '3:4', '21:9'] : VIDEO_RATIOS.slice(),
       durationMin,
       durationMax,
       defaultDuration: Math.min(durationMax, Math.max(durationMin, 5)),
       description,
+      pricing,
+      supportsVideoModes: /^seedance-/u.test(id),
     }
   }
 
@@ -232,7 +301,10 @@
       const likely = ids.filter((id) => IMAGE_MODEL_NAME.test(id))
       const picked = likely.length > 0 ? likely : ids
       if (picked.length === 0) throw new Error('模型接口没有返回可用模型。')
-      const models = picked.map((id) => ({ value: id, label: id }))
+      const models = picked.map((id) => {
+        const known = KNOWN_IMAGE_PRICES[id]
+        return { value: id, label: known === undefined ? `${id} · 价格由接口方计费` : `${id} · 参考价 $${known}/次`, price: known ?? '' }
+      })
       apiModelsCache.at = Date.now()
       apiModelsCache.key = key
       apiModelsCache.models = models
@@ -293,9 +365,15 @@
     return typeof stored === 'string' ? stored : ''
   }
 
+  async function readGatewayKey() {
+    const stored = await DB.kvGet(GATEWAY_SECRET_KEY)
+    return typeof stored === 'string' ? stored : ''
+  }
+
   async function readSettings() {
     const stored = await readStoredSettings()
     const key = await readKey()
+    const gatewayKey = await readGatewayKey()
     const baseUrl = typeof stored.baseUrl === 'string' && stored.baseUrl !== '' ? stored.baseUrl : DEFAULT_BASE_URL
     let modelsInfo
     let cached
@@ -329,16 +407,24 @@
     let videoModels = []
     try {
       const videoCache = await DB.kvGet('videoModelsCache')
-      if (navigator.onLine !== false && (!videoCache || Date.now() - videoCache.at >= CATALOG_TTL_MS)) {
+      const cachedVideoModels = Array.isArray(videoCache?.models) && videoCache.models.every((entry) => entry?.pricing !== undefined)
+        ? videoCache.models
+        : undefined
+      if (navigator.onLine !== false && (cachedVideoModels === undefined || Date.now() - videoCache.at >= CATALOG_TTL_MS)) {
         const fresh = await videoModelsForProvider()
         if (fresh.models.length > 0) {
           videoModels = fresh.models
           await DB.kvSet('videoModelsCache', { at: Date.now(), models: fresh.models })
-        } else if (videoCache && Array.isArray(videoCache.models)) videoModels = videoCache.models
-      } else if (videoCache && Array.isArray(videoCache.models)) videoModels = videoCache.models
+        } else if (cachedVideoModels !== undefined) videoModels = cachedVideoModels
+      } else if (cachedVideoModels !== undefined) videoModels = cachedVideoModels
     } catch {
       videoModels = []
     }
+    const baseModels = Array.isArray(modelsInfo.models) ? modelsInfo.models : []
+    const models = [
+      SEEDREAM_GATEWAY_OPTION,
+      ...baseModels.filter((entry) => entry?.value !== SEEDREAM_GATEWAY_MODEL),
+    ]
     return {
       baseUrl,
       model: byName,
@@ -349,9 +435,13 @@
       hasKey: key !== '',
       keyMask: key === '' ? '' : `${key.slice(0, 4)}…${key.slice(-4)}`,
       keySource: key === '' ? 'none' : 'browser',
+      hasGatewayKey: gatewayKey !== '',
+      gatewayKeyMask: gatewayKey === '' ? '' : `${gatewayKey.slice(0, 4)}…${gatewayKey.slice(-4)}`,
+      gatewayBaseUrl: GATEWAY_BASE_URL,
+      gatewayModel: SEEDREAM_GATEWAY_MODEL,
       modelsSource: modelsInfo.source,
       modelsError: modelsInfo.error ?? '',
-      models: modelsInfo.models,
+      models,
       videoModels,
     }
   }
@@ -384,6 +474,10 @@
       await DB.kvDelete('secret')
       keyChanged = true
     }
+    if (typeof body.gatewayApiKey === 'string' && body.gatewayApiKey.trim() !== '') {
+      await DB.kvSet(GATEWAY_SECRET_KEY, body.gatewayApiKey.trim())
+    }
+    if (body.clearGatewayKey === true) await DB.kvDelete(GATEWAY_SECRET_KEY)
     if (keyChanged || next.baseUrl !== (current.baseUrl ?? DEFAULT_BASE_URL)) {
       try {
         await DB.kvDelete('modelsCache')
@@ -601,8 +695,6 @@
 
   async function generate(request) {
     const settings = await readStoredSettings()
-    const key = await readKey()
-    if (key === '') throw new Error('尚未配置 API Key，请先在设置里填写。')
     const prompt = typeof request?.prompt === 'string' ? request.prompt.trim() : ''
     if (prompt === '') throw new Error('提示词不能为空。')
     const references = []
@@ -617,6 +709,13 @@
     const model = typeof request?.model === 'string' && request.model !== ''
       ? request.model
       : (typeof settings.model === 'string' && settings.model !== '' ? settings.model : DEFAULT_MODEL)
+    const usesGateway = model === SEEDREAM_GATEWAY_MODEL
+    const key = usesGateway ? await readGatewayKey() : await readKey()
+    if (key === '') {
+      throw new Error(usesGateway
+        ? '尚未配置 Seedream 5.5 聚合网关 Key，请先在设置里填写。'
+        : '尚未配置 API Key，请先在设置里填写。')
+    }
     const size = typeof request?.size === 'string' && request.size !== '' ? request.size : undefined
     const resolution = typeof request?.resolution === 'string' && request.resolution !== '' ? request.resolution.toLowerCase() : undefined
     const thinking = typeof request?.thinking === 'string' && request.thinking !== '' ? request.thinking : undefined
@@ -633,7 +732,9 @@
     if (quality !== undefined) fields.quality = quality
     if (complexity !== undefined) fields.complexity = complexity
 
-    const base = (typeof settings.baseUrl === 'string' && settings.baseUrl !== '' ? settings.baseUrl : DEFAULT_BASE_URL).replace(/\/+$/u, '')
+    const base = usesGateway
+      ? GATEWAY_BASE_URL
+      : (typeof settings.baseUrl === 'string' && settings.baseUrl !== '' ? settings.baseUrl : DEFAULT_BASE_URL).replace(/\/+$/u, '')
     const url = references.length === 0 ? `${base}/v1/images/generations` : `${base}/v1/images/edits`
     const headers = { authorization: `Bearer ${key}` }
     let body
@@ -708,24 +809,60 @@
     const prompt = typeof request?.prompt === 'string' ? request.prompt.trim() : ''
     if (prompt === '') throw new Error('提示词不能为空。')
     const refs = []
-    for (const refId of Array.isArray(request?.references) ? request.references : []) {
+    for (const refEntry of Array.isArray(request?.references) ? request.references : []) {
+      const refId = typeof refEntry === 'string' ? refEntry : refEntry?.assetId
       if (typeof refId !== 'string') continue
       const record = await DB.assetGet(refId)
-      if (record?.blob instanceof Blob) refs.push(await blobToDataUrl(record.blob.type === record.mime ? record.blob : new Blob([record.blob], { type: record.mime || record.blob.type || 'image/png' })))
+      if (record?.blob instanceof Blob) {
+        refs.push({
+          url: await blobToDataUrl(record.blob.type === record.mime ? record.blob : new Blob([record.blob], { type: record.mime || record.blob.type || 'image/png' })),
+          isVideo: refEntry?.media === 'video' || record.mime?.startsWith('video/') || record.media === 'video',
+          duration: Number(refEntry?.duration) || Number(record.duration) || 0,
+        })
+      }
     }
     const model = typeof request?.model === 'string' && request.model !== '' ? request.model : 'seedance-2.0-fast-native'
     const input = { prompt }
     const seconds = Number(request?.seconds)
     input.seconds = Number.isFinite(seconds) && seconds > 0 ? Math.round(seconds) : 5
     if (typeof request?.resolution === 'string' && request.resolution !== '') input.resolution = request.resolution.toLowerCase()
-    if (typeof request?.aspect_ratio === 'string' && request.aspect_ratio !== '' && request.aspect_ratio !== 'auto') input.aspect_ratio = request.aspect_ratio
-    if (refs.length === 1) {
+    const seedance = /^seedance-/iu.test(model)
+    const requestedMode = typeof request?.videoMode === 'string' ? request.videoMode : ''
+    let mode = ['text', 'first_frame', 'first_last', 'reference'].includes(requestedMode) ? requestedMode : ''
+    if (mode === '') {
+      if (refs.length === 0) mode = 'text'
+      else if (refs.length === 1 && !refs[0].isVideo) mode = 'first_frame'
+      else mode = 'reference'
+    }
+    if (seedance) {
+      const images = refs.filter((entry) => !entry.isVideo).map((entry) => entry.url)
+      const videos = refs.filter((entry) => entry.isVideo).map((entry) => entry.url)
+      if (mode === 'first_frame') {
+        if (images.length < 1 || videos.length > 0) throw new Error('首帧模式需要至少 1 张图片，且不能包含视频。')
+        input.image_url = images[0]
+      } else if (mode === 'first_last') {
+        if (images.length < 2 || videos.length > 0) throw new Error('首尾帧模式需要按顺序提供至少 2 张图片，且不能包含视频。')
+        input.image_url = images[0]
+        input.last_frame_url = images[1]
+      } else if (mode === 'reference') {
+        const imageLimit = /^seedance-2[.-]5-/iu.test(model) ? 30 : 9
+        if (refs.length === 0) throw new Error('多参生成需要至少 1 张参考图片或 1 个参考视频。')
+        if (images.length > imageLimit) throw new Error(`参考图片最多 ${String(imageLimit)} 张。`)
+        if (videos.length > 1) throw new Error('多参生成最多支持 1 个参考视频。')
+        if (images.length > 0) input.reference_image_urls = images
+        if (videos.length === 1) input.video = videos[0]
+      }
+    } else if (refs.length === 1) {
       input.input_mode = 'first_frame'
-      input.input_reference = { image_url: refs[0] }
-      input.image_url = refs[0]
+      input.input_reference = { image_url: refs[0].url }
+      input.image_url = refs[0].url
     } else if (refs.length > 1) {
       input.input_mode = 'reference'
-      input.reference_image_urls = refs
+      input.reference_image_urls = refs.map((entry) => entry.url)
+    }
+    const frameMode = seedance && (mode === 'first_frame' || mode === 'first_last')
+    if (!frameMode && typeof request?.aspect_ratio === 'string' && request.aspect_ratio !== '' && request.aspect_ratio !== 'auto') {
+      input.aspect_ratio = request.aspect_ratio
     }
     const payload = { kind: 'video', model, operation: 'generate', input }
     const controller = new AbortController()
