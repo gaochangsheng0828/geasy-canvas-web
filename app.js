@@ -257,9 +257,20 @@
         show(registration.waiting)
       }
 
-      const check = async () => {
+      const activate = (worker) => {
+        if (worker === null || worker === undefined) return false
+        waiting = worker
+        reloading = true
+        worker.postMessage({ type: 'SKIP_WAITING' })
+        window.setTimeout(() => {
+          if (reloading) window.location.reload()
+        }, 3000)
+        return true
+      }
+
+      const check = async (force = false) => {
         if (navigator.onLine === false) return
-        if (Date.now() - lastCheck < 60_000) return
+        if (!force && Date.now() - lastCheck < 60_000) return
         lastCheck = Date.now()
         try {
           await registration.update()
@@ -268,7 +279,38 @@
         }
       }
 
-      window.GeasyUpdater = { check, hasWaiting: () => waiting !== null }
+      const installingWorker = async () => {
+        if (registration.waiting !== null) return registration.waiting
+        const installing = registration.installing
+        if (installing === null) return null
+        return await new Promise((resolve) => {
+          let done = false
+          const finish = (value) => {
+            if (done) return
+            done = true
+            window.clearTimeout(timer)
+            installing.removeEventListener('statechange', onChange)
+            resolve(value)
+          }
+          const onChange = () => {
+            if (installing.state === 'installed') finish(installing)
+            else if (installing.state === 'redundant') finish(null)
+          }
+          const timer = window.setTimeout(() => finish(null), 8000)
+          installing.addEventListener('statechange', onChange)
+          onChange()
+        })
+      }
+
+      const applyUpdate = async () => {
+        if (waiting !== null) return activate(waiting)
+        await check(true)
+        if (waiting !== null) return activate(waiting)
+        const worker = await installingWorker()
+        return activate(worker)
+      }
+
+      window.GeasyUpdater = { check, applyUpdate, hasWaiting: () => waiting !== null }
       window.addEventListener('online', () => void check())
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') void check()

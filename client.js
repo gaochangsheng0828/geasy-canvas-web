@@ -71,6 +71,7 @@ window.__ModuleLoader__.load({
         'canvas.renameFailed': '重命名画布失败',
         'action.export': '导出',
         'action.import': '导入',
+        'action.importExport': '导入 / 导出',
         'action.settings': '设置',
         'action.preview': '预览',
         'action.zoomImage': '放大图片',
@@ -110,6 +111,8 @@ window.__ModuleLoader__.load({
         'update.latest': '最新版',
         'update.source': '数据源',
         'update.checkHint': '点击检查新版本',
+        'update.latestNow': '当前已是最新版本',
+        'update.failed': '更新失败',
         'action.copy': '复制图片',
         'action.copyLink': '复制图片地址',
         'action.paste': '粘贴',
@@ -129,6 +132,7 @@ window.__ModuleLoader__.load({
         'status.refreshing': '刷新中…',
         'status.failed': '失败',
         'status.noKey': '未配置 API Key',
+        'status.zoomHint': '双击显示全部',
         'prompt.placeholder': '描述你想要生成的画面，@ 引用素材',
         'prompt.empty': '提示词不能为空',
         'prompt.needText': '请先写提示词',
@@ -308,7 +312,10 @@ window.__ModuleLoader__.load({
         'settings.baseUrlHint': 'OpenAI 兼容接口的根地址，例如 https://sub-proxy-us.65535.space',
         'settings.modelHint': '可填列表里的模型名，也可直接输入自定义模型名；留空则使用默认模型',
         'settings.keyHint': '密钥只保存在本机，不会写进画布文件。',
-        'settings.keyShortHint': '只保存在此浏览器。',
+        'settings.showPrices': '显示模型价格',
+        'settings.hidePrices': '隐藏模型价格',
+        'settings.unlockBaseUrl': '解锁接口地址',
+        'settings.lockBaseUrl': '锁定接口地址',
         'settings.keyStripLabel': '生图密钥',
         'settings.saveKey': '保存',
         'settings.savingKey': '保存中',
@@ -403,6 +410,7 @@ window.__ModuleLoader__.load({
         'canvas.renameFailed': 'Could not rename the canvas',
         'action.export': 'Export',
         'action.import': 'Import',
+        'action.importExport': 'Import / Export',
         'action.settings': 'Settings',
         'action.preview': 'Preview',
         'action.zoomImage': 'Enlarge image',
@@ -442,6 +450,8 @@ window.__ModuleLoader__.load({
         'update.latest': 'Latest',
         'update.source': 'source',
         'update.checkHint': 'Check for a newer version',
+        'update.latestNow': 'You are on the latest version',
+        'update.failed': 'Update failed',
         'action.copy': 'Copy image',
         'action.copyLink': 'Copy image address',
         'action.paste': 'Paste',
@@ -465,6 +475,7 @@ window.__ModuleLoader__.load({
         'status.refreshing': 'Refreshing…',
         'status.failed': 'Failed',
         'status.noKey': 'No API key',
+        'status.zoomHint': 'Double-click to show all',
         'prompt.placeholder': 'Describe the image you want, @ to reference material',
         'prompt.empty': 'The prompt is empty',
         'prompt.needText': 'Write a prompt first',
@@ -644,7 +655,10 @@ window.__ModuleLoader__.load({
         'settings.baseUrlHint': 'Root URL of an OpenAI-compatible endpoint, e.g. https://sub-proxy-us.65535.space',
         'settings.modelHint': 'Use a name from the list, or type a custom model name; leave empty for the default model',
         'settings.keyHint': 'The key stays on this machine and is never written into the board file.',
-        'settings.keyShortHint': 'Stored only in this browser.',
+        'settings.showPrices': 'Show model prices',
+        'settings.hidePrices': 'Hide model prices',
+        'settings.unlockBaseUrl': 'Unlock API address',
+        'settings.lockBaseUrl': 'Lock API address',
         'settings.keyStripLabel': 'Image API key',
         'settings.saveKey': 'Save',
         'settings.savingKey': 'Saving',
@@ -891,6 +905,8 @@ window.__ModuleLoader__.load({
     const DEFAULT_MODEL = 'gpt-image-2.5-flare'
     const DEFAULT_VIDEO_MODEL = 'seedance-2.0-fast-native'
     const LAST_MODEL_STORAGE_KEY = 'geasy-canvas-last-models'
+    const SHOW_PRICES_STORAGE_KEY = 'geasy-canvas-show-prices'
+    const UPDATED_VERSION_STORAGE_KEY = 'geasy-canvas-updated-version'
     const VIP_MODEL = 'seedream-5.5'
     const VIDEO_MODES = ['text', 'first_frame', 'first_last', 'reference']
     const SEEDANCE_25_PIXELS = {
@@ -979,6 +995,23 @@ window.__ModuleLoader__.load({
       } catch {
         return { image: '', video: '' }
       }
+    }
+
+    function modelOptionLabel(entry, showPrices) {
+      if (entry === null || entry === undefined) return ''
+      const name = typeof entry.name === 'string' && entry.name !== '' ? entry.name : String(entry.value ?? '')
+      const priceLabel = typeof entry.priceLabel === 'string' ? entry.priceLabel : ''
+      if (priceLabel !== '') return showPrices ? `${name} · ${priceLabel}` : name
+      if (typeof entry.label === 'string' && entry.label !== '') {
+        if (showPrices) return entry.label
+        const prefix = `${name} · `
+        if (entry.label.startsWith(prefix)) {
+          const tail = entry.label.slice(prefix.length)
+          if (/^(?:\$|¥|价格|参考价)/u.test(tail) && !/自定义/u.test(tail)) return name
+        }
+        return entry.label
+      }
+      return name
     }
 
     const MIN_ZOOM = 0.08
@@ -1845,18 +1878,18 @@ window.__ModuleLoader__.load({
 .icv-bar{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);flex:none;flex-wrap:wrap}
 .icv-bar-title{font-weight:600;font-size:13px;margin-right:4px}
 .icv-vip-wrap{position:relative;display:inline-flex;align-items:center;flex:none}
-.icv-vip-btn{display:inline-flex;align-items:center;justify-content:center;height:17px;margin:-1px 0 -1px -2px;padding:0;border:0;border-radius:3px;background:transparent;line-height:17px;cursor:pointer}
-.icv-vip-btn:hover{filter:brightness(1.08) drop-shadow(0 0 4px rgba(235,181,47,.4))}
+.icv-vip-btn{display:inline-flex;align-items:center;justify-content:center;height:17px;margin:-1px 0 -1px -2px;padding:0 4px;border:1px solid #c9961f;border-radius:4px;background:transparent;line-height:17px;cursor:pointer;box-sizing:border-box}
+.icv-vip-btn:hover{filter:brightness(1.06)}
 .icv-vip-btn:focus-visible{outline:2px solid #e5ad2c;outline-offset:2px}
-.icv-vip-ink{display:inline-block;font-family:"PingFang SC","苹方-简","Microsoft YaHei",sans-serif;font-weight:700;color:#e1a81e;-webkit-text-stroke:.8px #8a5804;paint-order:stroke fill;text-shadow:0 1px 0 rgba(255,243,177,.85),0 -1px 0 rgba(93,57,0,.28);letter-spacing:.02em;line-height:1}
-.icv-vip-word{font-size:15px;line-height:17px;white-space:nowrap}
-.icv-vip-toast{position:fixed;left:50%;top:94px;z-index:160;pointer-events:none;filter:drop-shadow(0 4px 10px rgba(41,27,0,.22));transform:translateX(-50%);animation:icvVipToastIn .32s cubic-bezier(.2,.8,.2,1);white-space:nowrap}
+.icv-vip-ink{display:inline-block;font-family:"PingFang SC","苹方-简","Microsoft YaHei",sans-serif;font-weight:700;color:#c9961f;letter-spacing:.02em;line-height:1}
+.icv-vip-word{font-size:13px;line-height:15px;white-space:nowrap}
+.icv-vip-toast{position:fixed;left:50%;top:94px;z-index:160;pointer-events:none;transform:translateX(-50%);animation:icvVipToastIn .32s cubic-bezier(.2,.8,.2,1);white-space:nowrap}
 .icv-vip-toast-text{font-size:25px;line-height:1.35;letter-spacing:.035em}
 @keyframes icvVipToastIn{from{opacity:0;transform:translate(-50%,-10px) scale(.96)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
-.icv-vip-menu{position:absolute;top:calc(100% + 10px);left:-8px;z-index:120;padding:1.5px;border-radius:10px;background:linear-gradient(135deg,#7b4f05 0%,#e8ba3d 22%,#fff0ae 38%,#c28a12 55%,#f4d168 72%,#8d5d08 100%);box-shadow:0 12px 28px rgba(0,0,0,.22),0 3px 8px rgba(120,78,0,.16)}
+.icv-vip-menu{position:absolute;top:calc(100% + 10px);left:-8px;z-index:120;padding:1.5px;border-radius:10px;background:#c9961f;box-shadow:0 8px 20px rgba(0,0,0,.16)}
 .icv-vip-menu-inner{min-width:220px;padding:11px 14px;border-radius:8.5px;background:var(--dsw-alias-bg-overlay);display:flex;flex-direction:column;gap:10px}
 .icv-vip-menu-row{display:flex;align-items:center;gap:8px;white-space:nowrap}
-.icv-vip-menu-text{font-size:14px;line-height:1.15}
+.icv-vip-menu-text{font-size:13px;line-height:1.2}
 .icv-vip-lock{display:block;flex:none}
 .icv-vip-modal{width:min(380px,92vw)}
 .icv-vip-field{display:flex;flex-direction:column;gap:8px}
@@ -1904,6 +1937,24 @@ body[data-ds-dark-theme] .icv-btn-primary{color:var(--dsw-static-neutral-bluish-
 .icv-chip-ok{color:var(--dsw-alias-state-success-primary)}
 .icv-chip-warn{color:var(--dsw-alias-state-warn-primary)}
 .icv-chip-error{color:var(--dsw-alias-state-error-primary)}
+.icv-settings-status{display:inline-flex;align-items:center;gap:6px;margin-right:8px;flex:none}
+.icv-provider-status{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:999px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-2);font-size:12px;font-weight:600;white-space:nowrap;box-sizing:border-box}
+.icv-provider-status.is-ok{color:var(--dsw-alias-state-success-primary)}
+.icv-provider-status.is-error{color:var(--dsw-alias-state-error-primary)}
+.icv-status-dot{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.icv-price-eye{width:24px;height:24px}
+.icv-input-wrap{position:relative}
+.icv-input-wrap .icv-input{padding-right:36px}
+.icv-input:disabled{opacity:.65;cursor:not-allowed}
+.icv-input-lock{position:absolute;right:4px;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;padding:0;border:0;border-radius:5px;background:transparent;color:var(--dsw-alias-label-secondary);cursor:pointer}
+.icv-input-lock:hover{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary)}
+.icv-top-wrap{position:relative;display:inline-flex;align-items:center;flex:none}
+.icv-top-menu{position:absolute;top:calc(100% + 6px);right:0;z-index:130;min-width:124px;padding:4px;border-radius:8px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-overlay);box-shadow:0 12px 30px rgba(0,0,0,.25);display:flex;flex-direction:column;gap:2px}
+.icv-top-menu-item{display:flex;align-items:center;gap:8px;width:100%;padding:7px 10px;border:0;border-radius:6px;background:transparent;color:var(--dsw-alias-label-primary);font:inherit;font-size:12px;text-align:left;cursor:pointer;white-space:nowrap}
+.icv-top-menu-item:hover{background:var(--dsw-alias-bg-layer-2)}
+.icv-version-chip.icv-version-gold{color:#c9961f;border-color:rgba(201,150,31,.55)}
+.icv-zoom-chip{cursor:pointer;user-select:none}
+.icv-select.icv-select-model-vip{color:#c9961f}
 .icv-stage{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none;cursor:grab;background-color:var(--dsw-alias-bg-base);
   background-image:radial-gradient(var(--dsw-alias-border-l1) 1px, transparent 1px);background-size:24px 24px}
 .icv-stage[data-panning="true"]{cursor:grabbing}
@@ -2203,6 +2254,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
       link: 'M10 13a4 4 0 0 0 5.7 0l2.3-2.3a4 4 0 0 0-5.7-5.7L11 6.3M14 11a4 4 0 0 0-5.7 0L6 13.3a4 4 0 0 0 5.7 5.7l1.3-1.3',
       chevronLeft: 'M15 6l-6 6 6 6',
       chevronRight: 'M9 6l6 6-6 6',
+      arrowRight: 'M4 12h15m0 0-5-5m5 5-5 5',
       import: 'M12 15V4m0 0 4 4m-4-4-4 4M4 18v1a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-1',
       text: 'M5 6h14M5 6v2M19 6v2M12 6v13M9 19h6',
       file: 'M14 3H5v18h14V8l-5-5v5h5M9 12h6M9 16h6',
@@ -2226,6 +2278,10 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
       sun: 'M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM12 2v2.5M12 19.5V22M4.2 4.2 6 6M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8 6 18M18 6l1.8-1.8',
       moon: 'M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z',
       refresh: 'M20 12a8 8 0 1 1-2.4-5.7M20 3v4.8h-4.8',
+      lock: 'M6 10V7a6 6 0 0 1 12 0v3M5 10h14v10H5zM12 14v2',
+      unlock: 'M6 10V7a6 6 0 0 1 11.3-2.8M5 10h14v10H5zM12 14v2',
+      eye: 'M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6zM12 9.4a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0-5.2z',
+      eyeOff: 'M3 3l18 18M10.6 10.6a2.6 2.6 0 0 0 3.8 3.8M9.9 4.3A10.9 10.9 0 0 1 12 4c6 0 9.5 8 9.5 8a19.4 19.4 0 0 1-3 4.4M6.6 6.6C3.7 8.4 2.5 12 2.5 12s3.5 8 9.5 8c1.5 0 2.8-.4 4-1',
       collapseLeft: 'M15 5l-7 7 7 7M4 4v16',
       collapseRight: 'M9 5l7 7-7 7M20 4v16',
       pen: 'M4 20l4-1 9-9a2.1 2.1 0 0 0-3-3l-9 9-1 4zM14.5 6.5l3 3',
@@ -2357,10 +2413,9 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
     }
 
     function GoldLockIcon({ open, label }) {
-      const dark = '#895704'
-      const gold = '#dfa51c'
+      const gold = '#c9961f'
       const shackle = open
-        ? 'M13.4 9V6.3a3.3 3.3 0 0 1 6.2-1.7'
+        ? 'M13 9V6.2a3.2 3.2 0 0 1 6.1-1.5'
         : 'M6.5 9V6.1a4.4 4.4 0 0 1 8.8 0V9'
       return h(
         'svg',
@@ -2374,11 +2429,9 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
           'data-lock': open ? 'unlocked' : 'locked',
         },
         h('title', null, label),
-        h('path', { d: shackle, fill: 'none', stroke: dark, strokeWidth: 3.4, strokeLinecap: 'round', strokeLinejoin: 'round' }),
-        h('path', { d: shackle, fill: 'none', stroke: gold, strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' }),
-        h('rect', { x: 3.2, y: 8.6, width: 15.6, height: 10, rx: 2.4, fill: gold, stroke: dark, strokeWidth: 1 }),
-        h('circle', { cx: 11, cy: 13.1, r: 1.5, fill: dark }),
-        h('rect', { x: 10.2, y: 13.2, width: 1.6, height: 2.7, rx: 0.7, fill: dark }),
+        h('path', { d: shackle, fill: 'none', stroke: gold, strokeWidth: 1.9, strokeLinecap: 'round', strokeLinejoin: 'round' }),
+        h('rect', { x: 4, y: 8.8, width: 14, height: 9.4, rx: 2, fill: 'none', stroke: gold, strokeWidth: 1.9 }),
+        h('circle', { cx: 11, cy: 13.2, r: 1.3, fill: gold }),
       )
     }
 
@@ -4470,8 +4523,9 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
      * Settings
      * ------------------------------------------------------------------ */
 
-﻿    function SettingsDialog({ settings, t, onClose, onSaved }) {
+﻿    function SettingsDialog({ settings, t, onClose, onSaved, showPrices, onTogglePrices }) {
       const [baseUrl, setBaseUrl] = useState(settings.baseUrl ?? '')
+      const [baseUrlUnlocked, setBaseUrlUnlocked] = useState(false)
       const [apiKey, setApiKey] = useState('')
       const [generationQuality, setGenerationQuality] = useState(
         RESOLUTIONS.includes(settings.generationQuality) ? settings.generationQuality : DEFAULT_GENERATION_QUALITY,
@@ -4490,7 +4544,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
         return window.GeasyFiles.subscribe((next) => setFolderName(next.name || ''))
       }, [])
 
-      const put = async (body) => {
+      const put = async (body, closeAfter = false) => {
         setBusy(true)
         setError('')
         setMessage('')
@@ -4501,8 +4555,12 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
             body: JSON.stringify(body),
           })
           setApiKey('')
-          setMessage(t('settings.saved'))
           onSaved(next)
+          if (closeAfter) {
+            onClose()
+          } else {
+            setMessage(t('settings.saved'))
+          }
         } catch (caught) {
           setError(errText(caught))
         } finally {
@@ -4536,9 +4594,31 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
             h('span', null, t('settings.title')),
             h('div', { className: 'icv-spacer' }),
             h(
-              'span',
-              { className: `icv-chip ${settings.hasKey ? 'icv-chip-ok' : 'icv-chip-warn'}` },
-              settings.hasKey ? `${t('label.keyConfigured')} ${settings.keyMask ?? ''}` : t('label.keyMissing'),
+              'div',
+              { className: 'icv-settings-status' },
+              h(
+                'span',
+                {
+                  className: `icv-provider-status ${settings.hasKey ? 'is-ok' : 'is-error'}`,
+                  title: settings.hasKey ? t('label.keyConfigured') : t('label.keyMissing'),
+                  'data-provider-status': settings.hasKey ? 'ok' : 'error',
+                },
+                settings.hasKey ? h('span', { className: 'icv-provider-name' }, settings.providerName || 'API') : null,
+                h('span', { className: 'icv-status-dot', 'aria-hidden': true }),
+              ),
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'icv-icon-btn icv-price-eye',
+                  title: showPrices ? t('settings.hidePrices') : t('settings.showPrices'),
+                  'aria-label': showPrices ? t('settings.hidePrices') : t('settings.showPrices'),
+                  'aria-pressed': showPrices,
+                  'data-prices-visible': showPrices ? 'true' : 'false',
+                  onClick: () => onTogglePrices?.(),
+                },
+                h(Icon, { name: showPrices ? 'eye' : 'eyeOff' }),
+              ),
             ),
             h(IconButton, { name: 'close', title: t('action.close'), onClick: onClose }),
           ),
@@ -4549,13 +4629,31 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
               'div',
               { className: 'icv-field' },
               h('label', { htmlFor: 'icv-base-url' }, t('label.baseUrl')),
-              h('input', {
-                id: 'icv-base-url',
-                className: 'icv-input',
-                value: baseUrl,
-                spellCheck: false,
-                onChange: (event) => setBaseUrl(event.target.value),
-              }),
+              h(
+                'div',
+                { className: 'icv-input-wrap' },
+                h('input', {
+                  id: 'icv-base-url',
+                  className: 'icv-input',
+                  value: baseUrl,
+                  spellCheck: false,
+                  disabled: !baseUrlUnlocked,
+                  'data-base-url-locked': baseUrlUnlocked ? 'false' : 'true',
+                  onChange: (event) => setBaseUrl(event.target.value),
+                }),
+                h(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'icv-input-lock',
+                    title: baseUrlUnlocked ? t('settings.lockBaseUrl') : t('settings.unlockBaseUrl'),
+                    'aria-label': baseUrlUnlocked ? t('settings.lockBaseUrl') : t('settings.unlockBaseUrl'),
+                    'aria-pressed': baseUrlUnlocked,
+                    onClick: () => setBaseUrlUnlocked((unlocked) => !unlocked),
+                  },
+                  h(Icon, { name: baseUrlUnlocked ? 'unlock' : 'lock' }),
+                ),
+              ),
             ),
             h(
               'div',
@@ -4570,7 +4668,6 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
                 autoComplete: 'off',
                 onChange: (event) => setApiKey(event.target.value),
               }),
-              h('span', { className: 'icv-mono' }, t('settings.keyShortHint')),
             ),
             h(
               'div',
@@ -4627,7 +4724,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
                 onClick: () => {
                   const body = { baseUrl, generationQuality }
                   if (apiKey.trim() !== '') body.apiKey = apiKey.trim()
-                  void put(body)
+                  void put(body, true)
                 },
               },
               busy ? t('status.saving') : t('settings.save'),
@@ -5304,7 +5401,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
 
 ﻿    /** Controls for a video node: prompt, model, ratio, resolution and duration. */
     /** Controls for a video node: prompt, model, mode, ratio, resolution, duration and price. */
-    function VideoEditor({ node, t, graph, options, references = [], onPatch, onGenerate, busy }) {
+    function VideoEditor({ node, t, graph, options, references = [], onPatch, onGenerate, busy, showPrices }) {
       const models = Array.isArray(options) ? options : []
       const current = models.find((entry) => entry.value === node.model) ?? models[0] ?? null
       const currentValue = current?.value ?? (node.model ?? '')
@@ -5452,9 +5549,10 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
                   className: 'icv-select icv-select-model',
                   value: currentValue,
                   'aria-label': t('label.model'),
+                  title: current ? modelOptionLabel(current, showPrices) : currentValue,
                   onChange: changeModel,
                 },
-                ...choices.map((entry) => h('option', { key: entry.value, value: entry.value }, entry.label)),
+                ...choices.map((entry) => h('option', { key: entry.value, value: entry.value }, modelOptionLabel(entry, showPrices))),
               ),
           seedance
             ? h(
@@ -5534,7 +5632,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
       return typeof node?.assetId === 'string' && node.assetId !== ''
     }
 
-    function PromptEditor({ node, t, graph, expanded, candidates, onPatch, onReference, onExpand, onGenerate, onPickFragment, busy, hasImage, count, onCount, modelOptions, onOpenSettings, vipUnlocked, onVipRequired }) {
+    function PromptEditor({ node, t, graph, expanded, candidates, onPatch, onReference, onExpand, onGenerate, onPickFragment, busy, hasImage, count, onCount, modelOptions, onOpenSettings, vipUnlocked, onVipRequired, showPrices }) {
       const inputCount = graph.inputs(node.id).length
       const linked = graph.linked(node.id)
       const areaRef = useRef(null)
@@ -5664,15 +5762,17 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
             const choices = current !== '' && !options.some((entry) => entry.value === current)
               ? [...options, { value: current, label: `${current} · ${t('option.custom')}` }]
               : options
+            const selected = choices.find((entry) => entry.value === current)
+            const gold = current === VIP_MODEL
             return h(
               'select',
               {
                 // The label now carries the price (`gpt-image-2.5-flare · $0.038/次`),
                 // which the shared 120px cap would cut off mid-name.
-                className: 'icv-select icv-select-model',
+                className: `icv-select icv-select-model${gold ? ' icv-select-model-vip' : ''}`,
                 value: current,
                 'aria-label': t('label.model'),
-                title: choices.find((entry) => entry.value === current)?.label ?? current,
+                title: selected ? modelOptionLabel(selected, showPrices) : current,
                 onChange: (event) => {
                   const model = event.target.value
                   if (model === VIP_MODEL && !vipUnlocked) onVipRequired?.()
@@ -5681,7 +5781,11 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
                     : { model })
                 },
               },
-              ...choices.map((entry) => h('option', { key: entry.value, value: entry.value }, entry.label)),
+              ...choices.map((entry) => h('option', {
+                key: entry.value,
+                value: entry.value,
+                style: entry.value === VIP_MODEL ? { color: '#c9961f' } : undefined,
+              }, modelOptionLabel(entry, showPrices))),
             )
           })(),
           h(
@@ -5820,7 +5924,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
      * Expanded prompt modal
      * ------------------------------------------------------------------ */
 
-    function PromptModal({ node, t, graph, candidates, onPatch, onReference, onClose, onGenerate, busy, modelOptions, onOpenSettings, vipUnlocked, onVipRequired }) {
+    function PromptModal({ node, t, graph, candidates, onPatch, onReference, onClose, onGenerate, busy, modelOptions, onOpenSettings, vipUnlocked, onVipRequired, showPrices }) {
       // The inner editor swallows Escape to close its own @ picker, so the modal
       // listens in the capture phase and closes unless a picker is open.
       useEffect(() => {
@@ -5872,6 +5976,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
               onOpenSettings,
               vipUnlocked,
               onVipRequired,
+              showPrices,
             }),
           ),
         ),
@@ -6845,6 +6950,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
               onPatch: props.onPatch,
               onGenerate: props.onGenerate,
               busy,
+              showPrices: props.showPrices,
             }),
             node.error ? h('div', { className: 'icv-node-error' }, node.error) : null,
           ),
@@ -7089,6 +7195,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
             onOpenSettings: props.onOpenSettings,
             vipUnlocked: props.vipUnlocked,
             onVipRequired: props.onVipRequired,
+            showPrices: props.showPrices,
           }) : null,
           node.error ? h('div', { className: 'icv-node-error' }, node.error) : null,
           hasImage && detailsOpen
@@ -7574,6 +7681,65 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
         const timer = window.setTimeout(() => setVipToast(false), 3200)
         return () => window.clearTimeout(timer)
       }, [vipToast])
+      const [showPrices, setShowPrices] = useState(() => {
+        try {
+          return window.localStorage.getItem(SHOW_PRICES_STORAGE_KEY) !== '0'
+        } catch {
+          return true
+        }
+      })
+      const togglePrices = useCallback(() => {
+        setShowPrices((current) => {
+          const next = !current
+          try {
+            window.localStorage.setItem(SHOW_PRICES_STORAGE_KEY, next ? '1' : '0')
+          } catch {
+            // The switch still works for this session if storage is blocked.
+          }
+          return next
+        })
+      }, [])
+      const [versionMenuOpen, setVersionMenuOpen] = useState(false)
+      const [versionGold, setVersionGold] = useState(() => {
+        try {
+          return window.localStorage.getItem(UPDATED_VERSION_STORAGE_KEY) === window.GEASY_VERSION
+        } catch {
+          return false
+        }
+      })
+      const [transferMenuOpen, setTransferMenuOpen] = useState(false)
+      const versionWrapRef = useRef(null)
+      const transferWrapRef = useRef(null)
+      useEffect(() => {
+        if (!versionMenuOpen) return undefined
+        const onPointer = (event) => {
+          if (versionWrapRef.current !== null && !versionWrapRef.current.contains(event.target)) setVersionMenuOpen(false)
+        }
+        const onKey = (event) => {
+          if (event.key === 'Escape') setVersionMenuOpen(false)
+        }
+        window.addEventListener('pointerdown', onPointer, true)
+        window.addEventListener('keydown', onKey, true)
+        return () => {
+          window.removeEventListener('pointerdown', onPointer, true)
+          window.removeEventListener('keydown', onKey, true)
+        }
+      }, [versionMenuOpen])
+      useEffect(() => {
+        if (!transferMenuOpen) return undefined
+        const onPointer = (event) => {
+          if (transferWrapRef.current !== null && !transferWrapRef.current.contains(event.target)) setTransferMenuOpen(false)
+        }
+        const onKey = (event) => {
+          if (event.key === 'Escape') setTransferMenuOpen(false)
+        }
+        window.addEventListener('pointerdown', onPointer, true)
+        window.addEventListener('keydown', onKey, true)
+        return () => {
+          window.removeEventListener('pointerdown', onPointer, true)
+          window.removeEventListener('keydown', onKey, true)
+        }
+      }, [transferMenuOpen])
       /** The left history rail is open until the user folds it away. */
       /** The asset library: pictures that outlive the card that made them. */
       const [libraryOpen, setLibraryOpen] = useState(false)
@@ -7598,7 +7764,6 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
           ? { ok: true, current: window.GEASY_VERSION, latest: window.GEASY_VERSION, newer: false, notes: '', page: '', source: 'local' }
           : null,
       )
-      const [updateDismissed, setUpdateDismissed] = useState(false)
       const [updateBusy, setUpdateBusy] = useState(false)
 
       const docRef = useRef(doc)
@@ -7886,21 +8051,44 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
         }
       }, [])
 
-      const refreshUpdate = useCallback(async () => {
+      const applyUpdate = useCallback(async () => {
+        if (updateBusy) return
+        setVersionMenuOpen(false)
         setUpdateBusy(true)
         try {
           const answer = await requestJson('/update-check?force=1', { method: 'GET' })
-          if (answer?.ok === true) {
-            setUpdate(answer)
-            setUpdateDismissed(false)
+          if (answer?.ok === true) setUpdate(answer)
+          if (answer?.ok !== true || answer.newer !== true) {
+            setNotice(t('update.latestNow'))
+            return
           }
-        } catch {
-          // Leave the previous answer in place; the banner keeps its state.
+          const targetVersion = String(answer.latest ?? '')
+          try {
+            if (targetVersion !== '') window.localStorage.setItem(UPDATED_VERSION_STORAGE_KEY, targetVersion)
+          } catch {
+            // The update can still proceed without the success marker.
+          }
+          if (answer.source === 'share' && typeof answer.page === 'string' && answer.page !== '') {
+            window.location.assign(answer.page)
+            return
+          }
+          if (window.GeasyUpdater?.applyUpdate !== undefined) {
+            const applied = await window.GeasyUpdater.applyUpdate()
+            if (applied !== true) throw new Error(t('update.failed'))
+            return
+          }
+          window.location.reload()
+        } catch (caught) {
+          try {
+            window.localStorage.removeItem(UPDATED_VERSION_STORAGE_KEY)
+          } catch {
+            // Ignore a storage failure while reporting the update error.
+          }
+          setNotice(`${t('update.failed')}：${errText(caught)}`)
         } finally {
-          void window.GeasyUpdater?.check?.()
           setUpdateBusy(false)
         }
-      }, [])
+      }, [t, updateBusy])
 
       useEffect(() => {
         const stage = stageRef.current
@@ -9838,7 +10026,6 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
               : null,
           ),
           h(IconButton, { name: 'gear', title: t('action.settings'), onClick: () => setSettingsOpen(true) }),
-          h(Button, { icon: 'fit', onClick: fitView }, t('action.fit')),
           /**
            * Pull the board and any finished work back from the Host.
            *
@@ -9847,13 +10034,21 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
            */
           h(
             Button,
-            { icon: 'refresh', onClick: () => void refreshBoard(), disabled: refreshing || !loaded },
-            refreshing ? t('status.refreshing') : t('action.refresh'),
+            {
+              icon: 'refresh',
+              title: refreshing ? t('status.refreshing') : t('action.refresh'),
+              onClick: () => void refreshBoard(),
+              disabled: refreshing || !loaded,
+            },
           ),
           h(
             Button,
-            { icon: 'save', title: t('canvas.saveNow'), onClick: () => void saveNow(), disabled: saveStatus === 'saving' },
-            t('action.save'),
+            {
+              icon: 'save',
+              title: t('canvas.saveNow'),
+              onClick: () => void saveNow(),
+              disabled: saveStatus === 'saving',
+            },
           ),
           h('div', { className: 'icv-spacer' }),
           saveStatus === 'saved' ? h('span', { className: 'icv-chip icv-chip-ok' }, t('status.saved')) : null,
@@ -9872,7 +10067,11 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
                 t('status.noKey'),
               )
             : null,
-          h('span', { className: 'icv-chip' }, zoomLabel),
+          h('span', {
+            className: 'icv-chip icv-zoom-chip',
+            title: t('status.zoomHint'),
+            onDoubleClick: fitView,
+          }, zoomLabel),
           /**
            * Always-present version entry.
            *
@@ -9882,26 +10081,59 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
            * feature is verifiable at any time.
            */
           h(
-            'button',
-            {
-              type: 'button',
-              className: 'icv-chip',
-              style: { cursor: 'pointer', height: '22px' },
-              title: update?.source === 'share' ? (update.newer === true ? t('update.prompt') : t('update.checkHint')) : update === null ? t('update.checkHint') : `${t('update.latest')} ${String(update.latest ?? '')} · ${t('update.source')} ${String(update.source ?? '')}`,
-              onClick: () => void refreshUpdate(),
-              disabled: updateBusy,
-            },
-            updateBusy
-              ? t('update.checking')
-              : update === null
-                ? t('update.checkHint')
-                : `v${String(update?.current ?? '')}`,
-            update?.newer === true && update.source !== 'share'
-              ? h('span', {
-                  className: 'icv-update-dot',
-                  'aria-label': `${t('update.available')} ${String(update.latest ?? '')}`,
-                  title: `${t('update.available')} ${String(update.latest ?? '')}`,
-                })
+            'div',
+            { className: 'icv-top-wrap', ref: versionWrapRef },
+            h(
+              'button',
+              {
+                type: 'button',
+                className: `icv-chip icv-version-chip${versionGold ? ' icv-version-gold' : ''}`,
+                style: { cursor: 'pointer', height: '22px' },
+                title: t('update.update'),
+                'aria-label': t('update.update'),
+                'aria-haspopup': 'menu',
+                'aria-expanded': versionMenuOpen,
+                'data-version-gold': versionGold ? 'true' : 'false',
+                'data-version-menu-open': versionMenuOpen ? 'true' : 'false',
+                onClick: () => setVersionMenuOpen((open) => !open),
+                disabled: updateBusy,
+              },
+              updateBusy
+                ? t('update.checking')
+                : update === null
+                  ? t('update.checkHint')
+                  : `v${String(update?.current ?? window.GEASY_VERSION ?? '')}`,
+              update?.newer === true
+                ? h('span', { className: 'icv-update-dot', 'aria-hidden': true })
+                : null,
+            ),
+            versionMenuOpen
+              ? h(
+                  'div',
+                  { className: 'icv-top-menu', role: 'menu', 'data-version-menu': 'true' },
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'icv-top-menu-item',
+                      role: 'menuitem',
+                      'data-update-action': 'update',
+                      onClick: () => void applyUpdate(),
+                    },
+                    t('update.update'),
+                  ),
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'icv-top-menu-item',
+                      role: 'menuitem',
+                      'data-update-action': 'cancel',
+                      onClick: () => setVersionMenuOpen(false),
+                    },
+                    t('action.cancel'),
+                  ),
+                )
               : null,
           ),
           h(
@@ -9915,8 +10147,49 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
                   ? t('status.saving')
                   : saveStatus === 'saved' ? t('status.saved') : '',
           ),
-          h(Button, { icon: 'export', onClick: exportBoard }, t('action.export')),
-          h(Button, { icon: 'import', onClick: () => importRef.current?.click() }, t('action.import')),
+          h(
+            'div',
+            { className: 'icv-top-wrap', ref: transferWrapRef },
+            h(Button, {
+              icon: 'arrowRight',
+              title: t('action.importExport'),
+              onClick: () => setTransferMenuOpen((open) => !open),
+            }),
+            transferMenuOpen
+              ? h(
+                  'div',
+                  { className: 'icv-top-menu', role: 'menu', 'data-transfer-menu': 'true' },
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'icv-top-menu-item',
+                      role: 'menuitem',
+                      onClick: () => {
+                        setTransferMenuOpen(false)
+                        importRef.current?.click()
+                      },
+                    },
+                    h(Icon, { name: 'import' }),
+                    h('span', null, t('action.import')),
+                  ),
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      className: 'icv-top-menu-item',
+                      role: 'menuitem',
+                      onClick: () => {
+                        setTransferMenuOpen(false)
+                        void exportBoard()
+                      },
+                    },
+                    h(Icon, { name: 'export' }),
+                    h('span', null, t('action.export')),
+                  ),
+                )
+              : null,
+          ),
             h(Button, { icon: 'history', onClick: () => setLibraryOpen(true) }, t('library.title')),
             themeReady
               ? h(IconButton, {
@@ -10072,50 +10345,6 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
               h('span', { style: { flex: 1 } }, notice),
               h(Button, { ghost: true, onClick: () => setNotice('') }, t('action.dismiss')),
             ),
-        update?.newer === true && !updateDismissed
-          ? update.source === 'share'
-            ? h(
-                'div',
-                { className: 'icv-notice icv-update', role: 'status' },
-                h('span', { style: { flex: 1 } }, t('update.prompt')),
-                h(
-                  Button,
-                  {
-                    onClick: () => {
-                      const target = update.page
-                      if (typeof target === 'string' && target !== '') window.location.assign(target)
-                    },
-                  },
-                  t('update.update'),
-                ),
-                h(Button, { ghost: true, onClick: () => setUpdateDismissed(true) }, t('update.notNow')),
-              )
-            : h(
-              'div',
-              { className: 'icv-notice icv-update', role: 'status' },
-              h('span', { style: { flex: 1 } }, `${t('update.available')} ${String(update.latest ?? '')}`),
-              h(
-                Button,
-                {
-                  onClick: () => {
-                    // The release page carries the download and its notes; opening
-                    // it in a new tab keeps the board (and unsaved camera) intact.
-                    const target = update.page
-                    if (typeof target === 'string' && target !== '') {
-                      window.open(target, '_blank', 'noopener,noreferrer')
-                    }
-                  },
-                },
-                t('update.open'),
-              ),
-              h(
-                Button,
-                { ghost: true, disabled: updateBusy, onClick: () => void refreshUpdate() },
-                updateBusy ? t('update.checking') : t('update.recheck'),
-              ),
-              h(Button, { ghost: true, onClick: () => setUpdateDismissed(true) }, t('update.later')),
-              )
-          : null,
         h(
           'div',
           {
@@ -10234,6 +10463,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
                 onOpenSettings: () => setSettingsOpen(true),
                 vipUnlocked,
                 onVipRequired: () => setNotice(t('vip.required')),
+                showPrices,
                 onImageMenu: openImageMenu,
                 onReference: attachReference,
                 onArrows: (event, entry) => {
@@ -10469,6 +10699,8 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
               t,
               onClose: () => setSettingsOpen(false),
               onSaved: (next) => setSettings(next),
+              showPrices,
+              onTogglePrices: togglePrices,
             })
           : null,
         expandedNode !== null && nodesById.has(expandedNode)
@@ -10489,6 +10721,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
               onOpenSettings: () => setSettingsOpen(true),
               vipUnlocked,
               onVipRequired: () => setNotice(t('vip.required')),
+              showPrices,
             }),
             )
           : null,

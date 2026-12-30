@@ -21,8 +21,10 @@
   const SEEDREAM_GATEWAY_KEY = atob('c2stc2QtNUJRUGpQWUlVU2R3ZE43eks2V0FPMjlVcmRlLVU4TnU=')
   const SEEDREAM_GATEWAY_OPTION = {
     value: SEEDREAM_GATEWAY_MODEL,
-    label: `${SEEDREAM_GATEWAY_MODEL} · 聚合网关 · $50/张`,
-    price: '聚合网关',
+    name: SEEDREAM_GATEWAY_MODEL,
+    priceLabel: '$50/张',
+    label: `${SEEDREAM_GATEWAY_MODEL} · $50/张`,
+    price: '50',
     gateway: true,
   }
   const VIP_PASSWORD_SHA256 = '5c9424f5764c02f319c9aa8a70461d35ab543caa41f12e595dc4ebe6eb86becb'
@@ -30,10 +32,36 @@
   const DEFAULT_GENERATION_QUALITY = '2K'
   const GENERATION_QUALITIES = ['1K', '2K', '4K']
   const FALLBACK_MODELS = [
-    { value: 'gpt-image-2.5-flare', label: 'gpt-image-2.5-flare · $0.038/次', price: '0.038' },
-    { value: 'gpt-image-2.5-sunburst', label: 'gpt-image-2.5-sunburst · $0.038/次', price: '0.038' },
-    { value: 'gpt-image-2', label: 'gpt-image-2 · $0.038/次', price: '0.038' },
-    { value: 'gemini-3-pro-image', label: 'gemini-3-pro-image · $0.09/次', price: '0.09' },
+    {"value":"gemini-nano-banana-2.1","name":"gemini-nano-banana-2.1","priceLabel":"$0.08/次","label":"gemini-nano-banana-2.1 · $0.08/次","price":"0.08"},
+    {"value":"gemini-nano-banana-3","name":"gemini-nano-banana-3","priceLabel":"$0.08+/次","label":"gemini-nano-banana-3 · $0.08+/次","price":"0.08"},
+    {"value":"gpt-image-2","name":"gpt-image-2","priceLabel":"$0.038/次","label":"gpt-image-2 · $0.038/次","price":"0.038"},
+    {"value":"gpt-image-2.5-flare-native","name":"gpt-image-2.5-flare-native","priceLabel":"价格以平台为准","label":"gpt-image-2.5-flare-native · 价格以平台为准","price":""},
+    {"value":"gpt-image-2.5-sunburst-native","name":"gpt-image-2.5-sunburst-native","priceLabel":"价格以平台为准","label":"gpt-image-2.5-sunburst-native · 价格以平台为准","price":""},
+    {"value":"gpt-image-2.6-flare-native","name":"gpt-image-2.6-flare-native","priceLabel":"价格以平台为准","label":"gpt-image-2.6-flare-native · 价格以平台为准","price":""},
+    {"value":"gpt-image-2.6-sunburst-native","name":"gpt-image-2.6-sunburst-native","priceLabel":"价格以平台为准","label":"gpt-image-2.6-sunburst-native · 价格以平台为准","price":""},
+    {"value":"gpt-image-2-eco","name":"gpt-image-2-eco","priceLabel":"$0.15/次","label":"gpt-image-2-eco · $0.15/次","price":"0.15"},
+    {"value":"gpt-image-2-native","name":"gpt-image-2-native","priceLabel":"价格以平台为准","label":"gpt-image-2-native · 价格以平台为准","price":""},
+    {"value":"gemini-3-pro-image","name":"gemini-3-pro-image","priceLabel":"$0.09/次","label":"gemini-3-pro-image · $0.09/次","price":"0.09"},
+    {"value":"gemini-3.1-flash-image","name":"gemini-3.1-flash-image","priceLabel":"$0.08/次","label":"gemini-3.1-flash-image · $0.08/次","price":"0.08"},
+    {"value":"gpt-image-2.5","name":"gpt-image-2.5","priceLabel":"$0.038/次","label":"gpt-image-2.5 · $0.038/次","price":"0.038"},
+    {"value":"gpt-image-2.5-flare","name":"gpt-image-2.5-flare","priceLabel":"$0.038/次","label":"gpt-image-2.5-flare · $0.038/次","price":"0.038"},
+    {"value":"gpt-image-2.5-sunburst","name":"gpt-image-2.5-sunburst","priceLabel":"$0.038/次","label":"gpt-image-2.5-sunburst · $0.038/次","price":"0.038"},
+    {"value":"gpt-image-2.6-flare","name":"gpt-image-2.6-flare","priceLabel":"$0.038/次","label":"gpt-image-2.6-flare · $0.038/次","price":"0.038"},
+    {"value":"gpt-image-2.6-sunburst","name":"gpt-image-2.6-sunburst","priceLabel":"$0.038/次","label":"gpt-image-2.6-sunburst · $0.038/次","price":"0.038"},
+    {"value":"gpt-image-2-auto","name":"gpt-image-2-auto","priceLabel":"$0.045+/次","label":"gpt-image-2-auto · $0.045+/次","price":"0.045"},
+    {"value":"gpt-image-2.5-auto","name":"gpt-image-2.5-auto","priceLabel":"$0.045+/次","label":"gpt-image-2.5-auto · $0.045+/次","price":"0.045"},
+    {"value":"gpt-image-2.5-flare-auto","name":"gpt-image-2.5-flare-auto","priceLabel":"$0.045+/次","label":"gpt-image-2.5-flare-auto · $0.045+/次","price":"0.045"},
+    {"value":"gpt-image-2.5-sunburst-auto","name":"gpt-image-2.5-sunburst-auto","priceLabel":"$0.045+/次","label":"gpt-image-2.5-sunburst-auto · $0.045+/次","price":"0.045"},
+    {"value":"gpt-image-2-n","name":"gpt-image-2-n","priceLabel":"$0.038/次","label":"gpt-image-2-n · $0.038/次","price":"0.038"},
+    {"value":"seedvr2-7b","name":"seedvr2-7b","priceLabel":"$0.006/次","label":"seedvr2-7b · $0.006/次","price":"0.006"},
+    {"value":"gpt-image-2.5-flare-eco","name":"gpt-image-2.5-flare-eco","priceLabel":"$0.15/次","label":"gpt-image-2.5-flare-eco · $0.15/次","price":"0.15"},
+    {"value":"gpt-image-2.5-sunburst-eco","name":"gpt-image-2.5-sunburst-eco","priceLabel":"$0.15/次","label":"gpt-image-2.5-sunburst-eco · $0.15/次","price":"0.15"},
+    {"value":"gpt-image-2.6-flare-eco","name":"gpt-image-2.6-flare-eco","priceLabel":"$0.15/次","label":"gpt-image-2.6-flare-eco · $0.15/次","price":"0.15"},
+    {"value":"gpt-image-2.6-sunburst-eco","name":"gpt-image-2.6-sunburst-eco","priceLabel":"$0.15/次","label":"gpt-image-2.6-sunburst-eco · $0.15/次","price":"0.15"},
+    {"value":"seedream-5-5","name":"seedream-5-5","priceLabel":"$0.15+/次","label":"seedream-5-5 · $0.15+/次","price":"0.15"},
+    {"value":"grok-imagine-image","name":"grok-imagine-image","priceLabel":"$0.042/次","label":"grok-imagine-image · $0.042/次","price":"0.042"},
+    {"value":"grok-imagine-image-2.0","name":"grok-imagine-image-2.0","priceLabel":"$0.1+/次","label":"grok-imagine-image-2.0 · $0.1+/次","price":"0.1"},
+    {"value":"grok-imagine-image-quality","name":"grok-imagine-image-quality","priceLabel":"$0.1+/次","label":"grok-imagine-image-quality · $0.1+/次","price":"0.1"},
   ]
   const KNOWN_IMAGE_PRICES = {
     'gpt-image-2.5-flare': '0.038',
@@ -43,6 +71,10 @@
     'gpt-image-2.5': '0.038',
     'gpt-image-2': '0.038',
     'gpt-image-2-n': '0.038',
+    'gpt-image-2-auto': '0.045',
+    'gpt-image-2.5-auto': '0.045',
+    'gpt-image-2.5-flare-auto': '0.045',
+    'gpt-image-2.5-sunburst-auto': '0.045',
     'gpt-image-2-eco': '0.15',
     'gpt-image-2.5-flare-eco': '0.15',
     'gpt-image-2.5-sunburst-eco': '0.15',
@@ -52,6 +84,11 @@
     'gemini-nano-banana-3': '0.08',
     'gemini-3-pro-image': '0.09',
     'gemini-3.1-flash-image': '0.08',
+    'seedream-5-5': '0.15',
+    'seedvr2-7b': '0.006',
+    'grok-imagine-image': '0.042',
+    'grok-imagine-image-2.0': '0.1',
+    'grok-imagine-image-quality': '0.1',
   }
   const CATALOG_BASE = 'https://my.65535.space/api/catalog'
   const CATALOG_DEFAULT_GROUP = '任务专用分组'
@@ -149,7 +186,8 @@
     if (!tags.includes('image')) return undefined
     if (entry.online === false) return undefined
     const price = priceOfEntry(entry)
-    return { value: id, label: price === '' ? `${id} · 价格以平台为准` : `${id} · ${price}/次`, price }
+    const priceLabel = price === '' ? '价格以平台为准' : `${price}/次`
+    return { value: id, name: id, priceLabel, label: `${id} · ${priceLabel}`, price }
   }
 
   /** One entry of 65535's video pricing as the video-node model picker needs it. */
@@ -207,21 +245,23 @@
       pricing = { type: 'per_request', currency: 'USD', perRequestMicro: Number(entry.per_request_micro) || 0 }
     }
     const tokenLevels = levels.filter((level) => tokenPrices[level] !== undefined)
-    let label = price === '' ? `${id} · 价格以平台为准` : `${id} · ${price}`
+    let priceLabel = price === '' ? '价格以平台为准' : `${price}/次`
     if (pricing.type === 'token' && tokenLevels.length > 0) {
       const level = tokenLevels[0]
       const rate = tokenPrices[level].noVideo ?? tokenPrices[level].withVideo
       const dims = level === '480p' ? [854, 480] : level === '720p' ? [1280, 720] : level === '1080p' ? [1920, 1080] : [3840, 2160]
       const perSecond = (dims[0] * dims[1] * 24 / 1024) * rate / 1e9
-      label = `${id} · ¥${perSecond.toFixed(2)}/秒起`
+      priceLabel = `¥${perSecond.toFixed(2)}/秒起`
     } else if (pricing.type === 'per_second') {
       const micros = Object.values(secondPrices).filter((value) => value > 0)
       const micro = micros.length > 0 ? Math.min(...micros) : pricing.perSecondMicro
-      if (micro > 0) label = `${id} · $${(micro / 1e6).toFixed(3)}/秒起`
+      if (micro > 0) priceLabel = `$${(micro / 1e6).toFixed(3)}/秒起`
     }
     return {
       value: id,
-      label,
+      name: id,
+      priceLabel,
+      label: `${id} · ${priceLabel}`,
       price,
       resolutions: levels.length > 0 ? levels : ['480p', '720p'],
       ratios: /^seedance-/u.test(id) ? ['16:9', '9:16', '1:1', '4:3', '3:4', '21:9'] : VIDEO_RATIOS.slice(),
@@ -305,7 +345,8 @@
       if (picked.length === 0) throw new Error('模型接口没有返回可用模型。')
       const models = picked.map((id) => {
         const known = KNOWN_IMAGE_PRICES[id]
-        return { value: id, label: known === undefined ? `${id} · 价格由接口方计费` : `${id} · 参考价 $${known}/次`, price: known ?? '' }
+        const priceLabel = known === undefined ? '价格由接口方计费' : `参考价 $${known}/次`
+        return { value: id, name: id, priceLabel, label: `${id} · ${priceLabel}`, price: known ?? '' }
       })
       apiModelsCache.at = Date.now()
       apiModelsCache.key = key
@@ -339,6 +380,24 @@
       return { models: await fetchApiModels(baseUrl, apiKey), source: 'api', error: '' }
     } catch (error) {
       return { models: FALLBACK_MODELS, source: 'fallback', error: describeError(error) }
+    }
+  }
+
+  function providerNameFor(baseUrl) {
+    try {
+      const host = new URL(baseUrl).hostname.toLowerCase()
+      if (host === '') return ''
+      if (host === 'localhost') return host
+      if (host === '65535.space' || host.endsWith('.65535.space')) return '65535'
+      if (/^[\d.]+$/u.test(host) || host.includes(':')) return host
+      const parts = host.split('.').filter(Boolean)
+      const suffixes = new Set(['com', 'cn', 'net', 'org', 'space', 'io', 'ai', 'top', 'xyz', 'site', 'cc', 'co', 'me', 'tech', 'dev', 'app'])
+      const prefixes = new Set(['api', 'www', 'proxy', 'relay', 'gateway'])
+      while (parts.length > 1 && suffixes.has(parts[parts.length - 1])) parts.pop()
+      while (parts.length > 1 && (prefixes.has(parts[0]) || /^sub-?proxy/iu.test(parts[0]))) parts.shift()
+      return parts.length > 0 ? parts[parts.length - 1] : host
+    } catch {
+      return ''
     }
   }
 
@@ -394,6 +453,7 @@
       cached = undefined
     }
     const cacheUsable = cached && cached.baseUrl === baseUrl && Array.isArray(cached.models) && cached.models.length > 0
+      && cached.models.every((entry) => typeof entry?.name === 'string' && typeof entry?.priceLabel === 'string')
     if (cacheUsable && Date.now() - cached.at < CATALOG_TTL_MS) {
       modelsInfo = { models: cached.models, source: cached.source, error: cached.error ?? '' }
     } else if (navigator.onLine === false) {
@@ -418,7 +478,8 @@
     let videoModels = []
     try {
       const videoCache = await DB.kvGet('videoModelsCache')
-      const cachedVideoModels = Array.isArray(videoCache?.models) && videoCache.models.every((entry) => entry?.pricing !== undefined)
+      const cachedVideoModels = Array.isArray(videoCache?.models) && videoCache.models.every((entry) =>
+        entry?.pricing !== undefined && typeof entry.name === 'string' && typeof entry.priceLabel === 'string')
         ? videoCache.models
         : undefined
       if (navigator.onLine !== false && (cachedVideoModels === undefined || Date.now() - videoCache.at >= CATALOG_TTL_MS)) {
@@ -438,6 +499,7 @@
     ]
     return {
       baseUrl,
+      providerName: providerNameFor(baseUrl),
       model: byName,
       generationQuality: GENERATION_QUALITIES.includes(stored.generationQuality)
         ? stored.generationQuality

@@ -1,7 +1,7 @@
 {
-    "version": "1.12.0-web.19",
-    "releasedAt": "2026-12-29",
-    "notes": "1.12.0-web.19：VIP 改为实心金字与金属描边；密码框边线减半；金色镂空实体确定按钮；解锁提示；再次点击 VIP 显示 Seedream 5.5模型已解锁、Minimax H3未解锁状态。",
+    "version": "1.12.0-web.20",
+    "releasedAt": "2026-12-30",
+    "notes": "1.12.0-web.20：设置显示中转站状态与价格眼睛、接口地址锁；VIP 改扁平金字与边框；更新 65535 资费并可显隐价格；导入导出合并、版本更新菜单、顶栏精简；黑底白字说明图。",
     "page": "https://github.com/gaochangsheng0828/geasy-canvas-web",
-    "share": "https://mcp.edgeone.site/share/m6lfcY2a7MxHhavQAD6Rd"
+    "share": "https://mcp.edgeone.site/share/mLIYTuOEowhMkMFKUmV08"
 }
