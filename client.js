@@ -300,12 +300,6 @@ window.__ModuleLoader__.load({
         'settings.modelHint': '可填列表里的模型名，也可直接输入自定义模型名；留空则使用默认模型',
         'settings.keyHint': '密钥只保存在本机，不会写进画布文件。',
         'settings.keyShortHint': '只保存在此浏览器。',
-        'settings.gatewayTitle': 'Seedream 5.5 聚合网关（仅 seedream-5.5 使用）',
-        'label.gatewayApiKey': '聚合网关 Key',
-        'settings.gatewayHint': '接口地址固定为 http://127.0.0.1:8787。这里仅影响 seedream-5.5 图片节点；上方原 API 地址和 Key 不变，其他模型继续使用上方配置。',
-        'settings.gatewayKeyShortHint': '粘贴 gateway.key 内容；只保存在此浏览器。',
-        'settings.gatewayConfigured': '聚合网关 Key 已配置',
-        'settings.gatewayMissing': '未配置聚合网关 Key',
         'settings.keyStripLabel': '生图密钥',
         'settings.saveKey': '保存',
         'settings.savingKey': '保存中',
@@ -633,12 +627,6 @@ window.__ModuleLoader__.load({
         'settings.modelHint': 'Use a name from the list, or type a custom model name; leave empty for the default model',
         'settings.keyHint': 'The key stays on this machine and is never written into the board file.',
         'settings.keyShortHint': 'Stored only in this browser.',
-        'settings.gatewayTitle': 'Seedream 5.5 aggregation gateway (seedream-5.5 only)',
-        'label.gatewayApiKey': 'Gateway key',
-        'settings.gatewayHint': 'Uses the fixed URL http://127.0.0.1:8787 only for seedream-5.5 image nodes. The original API address and key above stay unchanged for every other model.',
-        'settings.gatewayKeyShortHint': 'Paste the contents of gateway.key; stored only in this browser.',
-        'settings.gatewayConfigured': 'Gateway key configured',
-        'settings.gatewayMissing': 'Gateway key not configured',
         'settings.keyStripLabel': 'Image API key',
         'settings.saveKey': 'Save',
         'settings.savingKey': 'Saving',
@@ -2079,8 +2067,6 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
 .icv-modal-body{display:flex;flex-direction:column;min-height:0;overflow:auto;padding:14px;gap:12px}
 .icv-modal-foot{display:flex;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid var(--dsw-alias-border-l1);flex-wrap:wrap;flex:none}
 .icv-field{display:flex;flex-direction:column;gap:4px;font-size:12px;min-width:220px}
-.icv-gateway-box{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-layer-2)}
-.icv-gateway-box .icv-mono{line-height:1.55}
 .icv-field label{color:var(--dsw-alias-label-secondary);font-size:11px}
 .icv-input{height:28px;padding:0 8px;border-radius:6px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-2);color:inherit;font:inherit;font-size:12px;box-sizing:border-box;width:100%}
 .icv-input:focus{outline:none;border-color:var(--dsw-alias-brand-primary)}
@@ -4267,7 +4253,6 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
 ﻿    function SettingsDialog({ settings, t, onClose, onSaved }) {
       const [baseUrl, setBaseUrl] = useState(settings.baseUrl ?? '')
       const [apiKey, setApiKey] = useState('')
-      const [gatewayApiKey, setGatewayApiKey] = useState('')
       const [generationQuality, setGenerationQuality] = useState(
         RESOLUTIONS.includes(settings.generationQuality) ? settings.generationQuality : DEFAULT_GENERATION_QUALITY,
       )
@@ -4296,7 +4281,6 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
             body: JSON.stringify(body),
           })
           setApiKey('')
-          setGatewayApiKey('')
           setMessage(t('settings.saved'))
           onSaved(next)
         } catch (caught) {
@@ -4370,38 +4354,6 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
             ),
             h(
               'div',
-              { className: 'icv-gateway-box' },
-              h(
-                'div',
-                { style: { display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' } },
-                h('span', { style: { fontWeight: 600 } }, t('settings.gatewayTitle')),
-                h(
-                  'span',
-                  { className: `icv-chip ${settings.hasGatewayKey ? 'icv-chip-ok' : 'icv-chip-warn'}` },
-                  settings.hasGatewayKey
-                    ? `${t('settings.gatewayConfigured')} ${settings.gatewayKeyMask ?? ''}`
-                    : t('settings.gatewayMissing'),
-                ),
-              ),
-              h(
-                'div',
-                { className: 'icv-field' },
-                h('label', { htmlFor: 'icv-gateway-api-key' }, t('label.gatewayApiKey')),
-                h('input', {
-                  id: 'icv-gateway-api-key',
-                  className: 'icv-input',
-                  type: 'password',
-                  value: gatewayApiKey,
-                  placeholder: settings.hasGatewayKey ? (settings.gatewayKeyMask ?? '') : '',
-                  autoComplete: 'off',
-                  onChange: (event) => setGatewayApiKey(event.target.value),
-                }),
-                h('span', { className: 'icv-mono' }, t('settings.gatewayKeyShortHint')),
-              ),
-              h('span', { className: 'icv-mono' }, t('settings.gatewayHint')),
-            ),
-            h(
-              'div',
               { className: 'icv-field' },
               h('label', { htmlFor: 'icv-generation-quality' }, t('label.generationQuality')),
               h(
@@ -4455,7 +4407,6 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
                 onClick: () => {
                   const body = { baseUrl, generationQuality }
                   if (apiKey.trim() !== '') body.apiKey = apiKey.trim()
-                  if (gatewayApiKey.trim() !== '') body.gatewayApiKey = gatewayApiKey.trim()
                   void put(body)
                 },
               },

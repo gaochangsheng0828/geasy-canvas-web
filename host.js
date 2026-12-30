@@ -18,10 +18,10 @@
   const DEFAULT_MODEL = 'gpt-image-2.5-flare'
   const GATEWAY_BASE_URL = 'http://127.0.0.1:8787'
   const SEEDREAM_GATEWAY_MODEL = 'seedream-5.5'
-  const GATEWAY_SECRET_KEY = 'seedreamGatewaySecret'
+  const SEEDREAM_GATEWAY_KEY = atob('c2stc2QtNUJRUGpQWUlVU2R3ZE43eks2V0FPMjlVcmRlLVU4TnU=')
   const SEEDREAM_GATEWAY_OPTION = {
     value: SEEDREAM_GATEWAY_MODEL,
-    label: `${SEEDREAM_GATEWAY_MODEL} · 聚合网关 · $0.019/张起`,
+    label: `${SEEDREAM_GATEWAY_MODEL} · 聚合网关 · $50/张`,
     price: '聚合网关',
     gateway: true,
   }
@@ -365,15 +365,9 @@
     return typeof stored === 'string' ? stored : ''
   }
 
-  async function readGatewayKey() {
-    const stored = await DB.kvGet(GATEWAY_SECRET_KEY)
-    return typeof stored === 'string' ? stored : ''
-  }
-
   async function readSettings() {
     const stored = await readStoredSettings()
     const key = await readKey()
-    const gatewayKey = await readGatewayKey()
     const baseUrl = typeof stored.baseUrl === 'string' && stored.baseUrl !== '' ? stored.baseUrl : DEFAULT_BASE_URL
     let modelsInfo
     let cached
@@ -435,10 +429,6 @@
       hasKey: key !== '',
       keyMask: key === '' ? '' : `${key.slice(0, 4)}…${key.slice(-4)}`,
       keySource: key === '' ? 'none' : 'browser',
-      hasGatewayKey: gatewayKey !== '',
-      gatewayKeyMask: gatewayKey === '' ? '' : `${gatewayKey.slice(0, 4)}…${gatewayKey.slice(-4)}`,
-      gatewayBaseUrl: GATEWAY_BASE_URL,
-      gatewayModel: SEEDREAM_GATEWAY_MODEL,
       modelsSource: modelsInfo.source,
       modelsError: modelsInfo.error ?? '',
       models,
@@ -474,10 +464,6 @@
       await DB.kvDelete('secret')
       keyChanged = true
     }
-    if (typeof body.gatewayApiKey === 'string' && body.gatewayApiKey.trim() !== '') {
-      await DB.kvSet(GATEWAY_SECRET_KEY, body.gatewayApiKey.trim())
-    }
-    if (body.clearGatewayKey === true) await DB.kvDelete(GATEWAY_SECRET_KEY)
     if (keyChanged || next.baseUrl !== (current.baseUrl ?? DEFAULT_BASE_URL)) {
       try {
         await DB.kvDelete('modelsCache')
@@ -710,10 +696,10 @@
       ? request.model
       : (typeof settings.model === 'string' && settings.model !== '' ? settings.model : DEFAULT_MODEL)
     const usesGateway = model === SEEDREAM_GATEWAY_MODEL
-    const key = usesGateway ? await readGatewayKey() : await readKey()
+    const key = usesGateway ? SEEDREAM_GATEWAY_KEY : await readKey()
     if (key === '') {
       throw new Error(usesGateway
-        ? '尚未配置 Seedream 5.5 聚合网关 Key，请先在设置里填写。'
+        ? 'Seedream 5.5 聚合网关缺少内置鉴权。'
         : '尚未配置 API Key，请先在设置里填写。')
     }
     const size = typeof request?.size === 'string' && request.size !== '' ? request.size : undefined

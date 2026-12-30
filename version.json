@@ -1,7 +1,7 @@
 {
-    "version": "1.12.0-web.16",
+    "version": "1.12.0-web.17",
     "releasedAt": "2026-12-29",
-    "notes": "1.12.0-web.16：新增 Seedream 5.5 独立聚合网关接入；真实 LNK 快捷方式；Seedance 多模式与动态价格；文字区滚轮；模型价格补全；Nano Banana 3 默认4K/高/不透明；新版说明图。",
+    "notes": "1.12.0-web.17：内置聚合网关鉴权，设置里不再需要填写聚合网关 Key；seedream-5.5 显示价改为 $50/张。",
     "page": "https://github.com/gaochangsheng0828/geasy-canvas-web",
-    "share": "https://mcp.edgeone.site/share/1jSvmLThj-jwJuetJUShK"
+    "share": "https://mcp.edgeone.site/share/lZyQx-1uZWzBvt5ZRNiR-"
 }
