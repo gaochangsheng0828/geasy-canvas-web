@@ -18,10 +18,10 @@ window.__ModuleLoader__.load({
      * ------------------------------------------------------------------ */
 
     const NS = 'image-canvas'
-    // LOGO_LONG_LIGHT_BEGIN (extracted from updated PSD horizontal artboards; lossless WebP 405x72 @3x for 135x24 CSS)
-    const LOGO_LONG_LIGHT = 'data:image/webp;base64,UklGRrwEAABXRUJQVlA4TLAEAAAvlMEREDeloG0bxvxptzsQIhy2bRvIuaOS9D99bA4kcMJ64mswFoMEwoABOSyn/BHGDw8BGCSmQJYYBOAwiI8wDFC0bdu0Hc29170vtm3btu28MmLbKNuOk3fPWmv+6EOdc26wbzGi/xOAtmMEBqw79PF9Y4q3+x8fWjcAiBEdF2Dq4ftM+/cPTwWkQ4IBR0mamic6NzWSRwdAOiBY/AddnaZZVkvxWaZGV+cfiyHtCLaRSpoy5auRSm6DtCHYSjW6kj+daV6/JsWvbz7zE6lOU26FAIhYxMxp5IcreiHd91rxIen0jIsQEcOAe240tmxrAqJU0rxEoGl7C43m9waEGHGcSvcHcwAJSPdBgDkP3ak8johJbnRrmY1qQNoPVcxuMaf5JOAolcZtqCL9V7GNRuVR9H9EN34kEhoAQSof05yP+q+j0bgMgkagYDmNxnWHXZ2/dEdoCITQ4xe6+uFP6MpTiGgMRpymOj+5R8/YHKRBIKGZmfOekRnXo9IgqGADM9JI1rimgbCGNbb5d5EQpfLSXn0Z71JdV4qI5L60DAIMXLixo5vy3lzCLXlvLeO2vLfnvKOMO3PfVfzu3PeUcG/e+/M8uP80rbCIcTczpvr8BBufkpYlydrzWwsTzCaV7pbUvagQen7lShoTfV4VLKOS5G8//Fj4D3X8fR1/V7ffPie/qeOvi/3m6z/oRb3mmXttda9ueXctvEvunUvYqZRNZawWXimnlDAWH0pcDWtYKybgDFV5DUldUIJLrd4TCSnyuVUpw8VW7yMiof+/oRAaD0ECECU0FiKAbk0AQiNB0GfXrS8/O7MECHV2qdWhUJUEHCuY8TXbvNgboZ4ijjEzfopEPPwxa2qmNd7oGkMdVbDXMzqPzJs5a2bBM3Kdnuu0fKcWPSXfyXlOynli0RPyHZ/nuHzHFj2m42PH3GHGNlu4DVJHgjlUJmRn22afd0aonxDlPGukWhp2tut8NgixfhAx4B4z9eKZXsdA6ggRY+/yxewvx1b29pxPBiLWEyK6Hrj9y4vo1dTaUftAAgpYx6wwRAB9B+c7pMRDyzusxMNLO6LwkWUdVeLRuY4ZM2bMuNEnWWvDa1wOKWJLq6cFIUhAIu77BVVVM+e7iMhfwhvMnD8UBSC+GsvzPlYw4DJb116vhFBAwBWq8aaRGdcXkoojMPetC6f3DQcC8g/o9Ttd/Z179IzNQZIXItqOAQVKWEijc8UndOUpxPQFiMQoEYVGnKc6H/Y77Or8pQdCAiuhYJIaMz+JdTQal0MaAKEiN6k0zkf/R3TjxxUJ6a+KfVSaf1INOEqlcRuqqS9UsZTqVC6AYJIb3VpmoxqSngQsy9ypPIWIiONUuj+cA0hIdUEi4j7Sqfy1X4iIYcA9NxpbtjcBUSoJXiKAGdfpTjObjQggYhEzp5MfruyFRN970TlSSXOuhKC1YCvV6Er+fLZ5w9o1iX3dljev/kLSyIzZKlTQtmAbqaQpk70qacYf5kDQvmDxH3R1mmZZLbVnWaZGVyVPDICgo4IBR0mamjPBu6mT/HARIOi4AFMP32fCf3ByQRUx4s/GCAxYd+jj+5benn5/4+0V/QEIOgg='
-    const LOGO_LONG_DARK = 'data:image/webp;base64,UklGRtIEAABXRUJQVlA4TMYEAAAvlMEREDeloG0jx/xJ3/wBYf7nX2Hbtm2odFaJpm2YmkvfwIvBZRgABAHAIIDGIvA7FKDQgFo+BFAwD8EA+s1D8IeFAyxMwIJeTEMu6MFZvQfghV9hBwFA0bZt03Y09173vti2bdu288qIbaNsO07ePWut+aMPdc65wb7FiP5PANqOERiw7tDH940p3u5/fGjdACBGdFyAqYfvM+3fPzwVkA4JBhwlaWqe6NzUSB4dAOmAYPEfdHWaZlktxWeZGl2dfyyGtCPYRippypSvRiq5DdKGYCvV6Er+dKZ5/ZoUv775zE+kOk25FQIgYhEzp5EfruiFdN9rxYek0zMuQkQMA+650diyrQmIUknzEoGm7S00mt8bEGLEcSrdH8wBJCDdBwHmPHSn8jgiJrnRrWU2qgFpP1Qxu8Wc5pOAo1Qat6GK9F/FNhqVR9H/Ed34kUhoAASpfExzPuq/jkbjMggagYLlNBrXHXZ1/tIdoSEQQo9f6OqHP6ErTyGiMRhxmur85B49Y3OQBoGEZmbOe0ZmXI9Kg6CCDcxII1njmgbCGtbY5t9FQpTKS3v1ZbxLdV0pIpL70jIIMHDhxo5uyntzCbfkvbWM2/LenvOOMu7MfVfxu3PfU8K9ee/P8+D+07TCIsbdzJjq8xNsfEpaliRrz28tTDCbVLpbUveiQuj5lStpTPR5VbCMSpK//fBj4T/U8fd1/F3dfvuc/KaOvy72m6//oBf1mmfutdW9uuXdtfAuuXcuYadSNpWxWnilnFLCWHwocTWsYa2YgDNU5TUkdUEJLrV6TySkyOdWpQwXW72PiIT+/4ZCaDwECUCU0FiIALo1AQiNBEGfXbe+/OzMEiDU2aVWh0JVEnCsYMbXbPNib4R6ijjGzPgpEvHwx6ypmdZ4o2sMdVTBXs/oPDJv5qyZBc/IdXqu0/KdWvSUfCfnOSnniUVPyHd8nuPyHVv0mI6PHXOHGdts4TZIHQnmUJmQnW2bfd4ZoX5ClPOskWpp2Nmu89kgxPpBxIB7zNSLZ3odA6kjRIy9yxezvxxb2dtzPhmIWE+I6Hrg9i8voldTa0ftAwkoYB2zwhAB9B2c75ASDy3vsBIPL+2IwkeWdVSJR+c6ZsyYMeNGn2StDa9xOaSILa2eFoQgAYm47xdUVc2c7yIifwlvMHP+UBSA+Gosz/tYwYDLbF17vRJCAQFXqMabRmZcX0gqjsDcty6c3jccCMg/oNfvdPV37tEzNgdJXohoOwYUKGEhjc4Vn9CVpxDTFyASo0QUGnGe6nzY77Cr85ceCAmshIJJasz8JNbRaFwOaQCEityk0jgf/R/RjR9XJKS/KvZRaf5JNeAolcZtqKa+UMVSqlO5AIJJbnRrmY1qSHoSsCxzp/IUIiKOU+n+cA4gIdUFiYj7SKfy134hIoYB99xobNneBESpJHiJAGZcpzvNbDYigIhFzJxOfriyFxJ970XnSCXNuRKC1oKtVKMr+fPZ5g1r1yT2dVvevPoLSSMzZqtQQduCbaSSpkz2qqQZf5gDQfuCxX/Q1WmaZbXUnmWZGl2VPDEAgo4KBhwlaWrOBO+mTvLDRYCg4wJMPXyfCf/ByQVVxIg/GyMwYN2hj+9benv6/Y23V/QHIOgg'
-    // LOGO_LONG_LIGHT_END
+    // LOGO_SQUARE_BEGIN (extracted from updated PSD artboards: DSH插件logo 2 / DSH插件logo; lossless WebP 120x120 @5x for 24x24 CSS)
+    const LOGO_SQUARE_LIGHT = 'data:image/webp;base64,UklGRogEAABXRUJQVlA4THsEAAAvd8AdEHWGgrZtmJQ/7P0DICImgH8lZFERN7GdpGG53EiSZVspFu2bhYaOD3iBhDM4ud2333NAIqKnZ+acCDm3bRvbcy4+27bV2nal2K31H+zKSW3b6JxUTiqnM/a9d0+ApGnbC13qTnJsnzO27ZU9szvzE2zbWtu2rbXxC2yubb2r6fq6kuwGXc87qUT0fwL0F4pCD7BfrjHY0CBjR79Obh1JooSa01Mi5LjzNTIlImhkHUd5zjf+w9NXiqN7NSJ0Pg8VEg1s5IWHmmwMCdNPColWTgJoAsDhq85XtQQKGiStiOIZHSKfI9AGeDjUBaAdLQzqYd1iHl9cOA9YZb4E0v0gtJI9NoCDBtCVyoekiOMiBAQ47AKQi0LyAd3EcRvy30MvL3Xf1ZjgKiwPvszViL4HK/bC8vDLW9g7QixyeYLlEOambIr4jifMoFZvVN4S4pRxnqIcCOaGEN0Q50nKdCNxLcXtmSwkr4RoMt7TXC7FNQ4YzAPAuNIigS8mzKMsEpA+hBj28kSXQ5gDVmwhgJmAYov2IcUdiJuJnAhaUotYPnjNZFmJtIQWJQASZlIGlCilEE2Q4KmWaVIc6POay3Jeonc+/X+oUEhdP/j91n+iUDH0XabtNOwBlLTp0btXkmh/4q39og6IOijqEL/3Z7+/L0O+mHMIoGrqjR+k7c/QP//+TNNPpYNE+rz39PXCylnTMHVKxElRJ0QcPy7i2DG//Orzx4af+ptGNJCod50ejyyHvnjTjMQJBBo/oRW5gFDafvR66z+DcAU3aSygQui7TO8ZJHbRXKRxoPM5PLrRhUAxLHSaOgYS1hGo/H4tcLCPQjVNCJWVllE3SCvtproQVjpMVb9JOkA1LbWGWlpq9M+hobKQQBvaCWkhsL/3plA4CymMpuVIsxCLrLtfOyEtLuHYOJDoTo/rBWkcBzMANg4kxtHjroDyIsXsgGZtADYOFMaRW1yGGHNO/KCrdVgYBxJ979C7rdUtqipSWiNZR98Tdz4wEDyyJ9ymOL+5n99fFQSheeAB7jhu/dHjKT35/yV9/fLzSUZoIrBCnD2+kXPDIGEiIPQq8SlOC7ps3DkYAoaKVQAAw0IQKpGwUuz/cPTNJy/RPh/aD2hRueBkl5CUUCKJbybMpJxCWlKLB8bNRF5ISxJW7DWYCYBb2EvMNm4m8r6EFln8cM2jnFvog0KcKdw8VI2ErjDhmXhdE4oIXhR+FrjKRiFXsWKhcdNwIvua0MFj4+Yg8zgSuTFEq0HNoABcilsUYpP5P4NyCKObO4K7BuMDMDDRtymbLN4bjA7A3qjUvSGq+WAwNgBVSOj+EDW8h/wfWbmpUeiRIfK4D/FrVGu5t0KPDRHJTmiwRrQANDtToUejJYZ5Bo0TYSwl2TwLRKnHozAiipW8hTbArRpDLQFoByuJQjCtp4ZEPIu5BaDtwoHTq6BtwK29EIWe3SGJGpZzgjf8hUNUNsupQaRA6QU7WhIRFNPGJAtP72oiJKGi9apobGiYsVOv3RmxTx+Rrb9OAA=='
+    const LOGO_SQUARE_DARK = 'data:image/webp;base64,UklGRpQEAABXRUJQVlA4TIgEAAAvd8AdEHWGgrZtmIQ/7P0hiIgJ4LOTdcWIQ9LGd5qB4WiRbiRJluxolIQwUATQATTI0wrc/YLY/840jjqzqO3Jrgg5t20b23Pu2S8+27a/1vYXVTZb6z/YlZPattE5qZxUTufkee69ewIkW9tmSNLfGHNt8wqMtW3bWtu2dQkzO3tmZdu2jcyIyNXkqTyRsRv+f3+REf2fAH9DMegB1tsVIBIPMjP1Pj29JJ1KGne/Ti9nv0e3EqWN9RzjBd8J4O7tybEPbbWJaL8OA5RWNvESHmovWhXUi6J0cYoQBr+wuO79dddcnSxOfRS8AhMp4ShMFi6HWivJ6SYA87Qqmc9XiMfmgGeHr8y36kmozV6YlYNeSaP2U1qSuRRCfA67V7h0ij6h6uROCHLopk5MPVQgXIMEOXizQOoRIrIPEuTwzdyEyANAFkOCDNCcm4C7uijnBw4/gi4/GPQeIKchNkMUcFpwR2QAzgxSwoDgVsudkZR9A0g7xGWYFTcBtzgICcexct7ASCpfIX4cnekmdQFkAuIy0MopuCAiW3uNZLWbzAtU7gY7kpkWVTGSxMfgRlI5lxhtqSQMfiSdRaWoAmmH+Ay14ybggmGIG0ulrzE0Hob+H8poZetfzl8jOzKhwN4K3bsRBeD1hSMHD3m//IP37ou7J+6uuDuy7p+uvy7f5Af2wcDTZY3zydrNf7Z/W/Ymm7FB4cfcMlys9aSFS4uWLY+5Mu7qmGvWxly3/qff3Hd+2bgpuokFCveaUI1NL2AvLnRsAnagcbM6Tf4E6NDaP936NbIH5veNaB3gDeytMLQHhYE8D4FENu9D4Ri3jrzAQR34NBSco/GsoGnEcI/HdlptQidNpWNQThrA96Gd1IOe/iKpNz121Hi67KgNeduMd5DGBRoE5SAYVbf8O80O8shoCgIHif5ar9gpBElpltSBwlGqcS8KJAkRAJI6UFhL2XEg/KdzLAxcuwBI6sBjLfGMl0jwc+d8avbA6NSBwv76VHZY0ZWnz3P6JBtLBRm3iVIICl9WN6AkCzkvq/g+MukDBcjptWO6dclpJ6lExYrnVf9u0ggSIskjhcS8FQppBIjy/l+Og+jEqEE7oZFSiTIAGDgI7L2CkxL/D8fwePoaPeOh5wKVuoKDrdNWjKTzPfiRdPh+WmrJw2BHMvOxVInIvhCOZGVK5Bpzgh3JDHOuoZLPz+DH0VlT9EIgZ/HYccx2E+ANpsGR5HPLIspLPG4U0rwkivEmEVkU7DCyJHJLFPAEYscgOEF7Z6QLEuJH0CsfwT1GNkOCEZhzE+DdlXAPruNb4R5I3Sda5PMBrqNbcVZv8iiQBj7CdWwrZwt8PNLIB0hwZIYPNG4CfGakmAcQV0dVFR5Mgc+NxNgFQ4g7oloJu1rgs1Flgucw2Ik/lp4z4fmpqM/HAImzincwIZw4/DF0zZXkZBVxAcaXRklhCbcXTNLYtfvZSbK4/SFFga+uqDSygpO85R88xHMVK2hUAcY3rJRKlAq6mc6i3UcqahPFgPJdUSLxMDPb965O5u6TLn87AQ=='
+    // LOGO_SQUARE_END
     const API = '/image-canvas'
     /** This plugin's tab type in the right sidebar (one per implementation). */
     const RIGHT_TAB_ID = 'dsh-image-canvas'
@@ -1880,13 +1880,14 @@ window.__ModuleLoader__.load({
     const CSS = `
 .icv-root{display:flex;flex-direction:column;height:100%;min-height:0;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font-size:13px;position:relative}
 .icv-bar{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);flex:none;flex-wrap:wrap}
-.icv-bar-logo-wrap{display:inline-flex;align-items:center;flex:none;margin:-2px 0;line-height:0}
-.icv-bar-logo{display:block;height:24px;width:auto;max-width:none;flex:none;user-select:none}
+.icv-brand{display:inline-flex;align-items:flex-start;gap:5px;flex:none}
+.icv-bar-logo-wrap{display:inline-flex;align-items:flex-start;flex:none;line-height:0}
+.icv-bar-logo{display:block;width:24px;height:24px;max-width:none;flex:none;user-select:none}
 .icv-bar-logo-dark{display:none}
 body[data-ds-dark-theme] .icv-bar-logo-light{display:none}
 body[data-ds-dark-theme] .icv-bar-logo-dark{display:block}
-.icv-vip-wrap{position:relative;display:inline-flex;align-items:center;flex:none}
-.icv-vip-btn{display:inline-flex;align-items:center;justify-content:center;height:17px;margin:-1px 0 -1px -2px;padding:0 4px;border:1px solid #c9961f;border-radius:4px;background:transparent;line-height:17px;cursor:pointer;box-sizing:border-box}
+.icv-vip-wrap{position:relative;display:inline-flex;align-items:flex-start;flex:none}
+.icv-vip-btn{display:inline-flex;align-items:center;justify-content:center;height:17px;margin:0;padding:0 4px;border:1px solid #c9961f;border-radius:4px;background:transparent;line-height:17px;cursor:pointer;box-sizing:border-box}
 .icv-vip-btn:hover{filter:brightness(1.06)}
 .icv-vip-btn:focus-visible{outline:2px solid #e5ad2c;outline-offset:2px}
 .icv-vip-ink{display:inline-block;font-family:"PingFang SC","苹方-简","Microsoft YaHei",sans-serif;font-weight:700;color:#c9961f;letter-spacing:.02em;line-height:1}
@@ -1941,6 +1942,10 @@ body[data-ds-dark-theme] .icv-btn-primary{color:var(--dsw-static-neutral-bluish-
 .icv-update-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--dsw-alias-state-error-primary,#e5484d);box-shadow:0 0 0 2px var(--dsw-alias-bg-layer-1);flex:none}
 .icv-icon-btn{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;padding:0;border:0;border-radius:5px;background:transparent;color:var(--dsw-alias-label-secondary);cursor:pointer}
 .icv-icon-btn:hover{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary)}
+.icv-bar-icon{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:0;border-radius:7px;background:transparent;color:var(--dsw-alias-label-secondary);cursor:pointer;flex:none}
+.icv-bar-icon:hover{background:transparent;color:var(--dsw-alias-label-primary)}
+.icv-bar-icon:disabled{opacity:.5;cursor:default}
+.icv-bar-icon:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}
 .icv-chip{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 7px;border-radius:999px;font-size:11px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);border:1px solid var(--dsw-alias-border-l1);white-space:nowrap}
 .icv-chip-ok{color:var(--dsw-alias-state-success-primary)}
 .icv-chip-warn{color:var(--dsw-alias-state-warn-primary)}
@@ -2311,14 +2316,16 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
         { className: 'icv-bar-logo-wrap' },
         h('img', {
           className: 'icv-bar-logo icv-bar-logo-light',
-          src: LOGO_LONG_LIGHT,
+          src: LOGO_SQUARE_LIGHT,
           alt: t('panel.title'),
+          title: t('panel.title'),
           draggable: false,
         }),
         h('img', {
           className: 'icv-bar-logo icv-bar-logo-dark',
-          src: LOGO_LONG_DARK,
+          src: LOGO_SQUARE_DARK,
           alt: t('panel.title'),
+          title: t('panel.title'),
           draggable: false,
         }),
       )
@@ -2435,6 +2442,14 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
       return h(
         'button',
         { type: 'button', className: 'icv-icon-btn', title, 'aria-label': title, onClick, disabled },
+        h(Icon, { name }),
+      )
+    }
+
+    function BarIconButton({ name, title, onClick, disabled }) {
+      return h(
+        'button',
+        { type: 'button', className: 'icv-bar-icon', title, 'aria-label': title, onClick, disabled },
         h(Icon, { name }),
       )
     }
@@ -10002,81 +10017,79 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
         h(
           'div',
           { className: 'icv-bar' },
-          h(HeaderLogo, { t }),
           h(
             'div',
-            { className: 'icv-vip-wrap', ref: vipWrapRef },
+            { className: 'icv-brand' },
+            h(HeaderLogo, { t }),
             h(
-              'button',
-              {
-                type: 'button',
-                className: 'icv-vip-btn',
-                title: vipUnlocked ? t('vip.unlocked') : 'VIP',
-                'aria-label': 'VIP',
-                'aria-haspopup': vipUnlocked ? 'dialog' : undefined,
-                'aria-expanded': vipUnlocked ? vipMenuOpen : undefined,
-                'data-vip-unlocked': vipUnlocked ? 'true' : 'false',
-                'data-vip-menu-open': vipMenuOpen ? 'true' : 'false',
-                onClick: () => {
-                  if (vipUnlocked) setVipMenuOpen((open) => !open)
-                  else setVipOpen(true)
-                },
-              },
-              h('span', { className: 'icv-vip-ink icv-vip-word' }, 'VIP'),
-            ),
-            vipUnlocked && vipMenuOpen
-              ? h(
-                  'div',
-                  {
-                    className: 'icv-vip-menu',
-                    role: 'dialog',
-                    'aria-label': t('vip.menuLabel'),
-                    'data-vip-menu': 'true',
+              'div',
+              { className: 'icv-vip-wrap', ref: vipWrapRef },
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'icv-vip-btn',
+                  title: vipUnlocked ? t('vip.unlocked') : 'VIP',
+                  'aria-label': 'VIP',
+                  'aria-haspopup': vipUnlocked ? 'dialog' : undefined,
+                  'aria-expanded': vipUnlocked ? vipMenuOpen : undefined,
+                  'data-vip-unlocked': vipUnlocked ? 'true' : 'false',
+                  'data-vip-menu-open': vipMenuOpen ? 'true' : 'false',
+                  onClick: () => {
+                    if (vipUnlocked) setVipMenuOpen((open) => !open)
+                    else setVipOpen(true)
                   },
-                  h(
+                },
+                h('span', { className: 'icv-vip-ink icv-vip-word' }, 'VIP'),
+              ),
+              vipUnlocked && vipMenuOpen
+                ? h(
                     'div',
-                    { className: 'icv-vip-menu-inner' },
+                    {
+                      className: 'icv-vip-menu',
+                      role: 'dialog',
+                      'aria-label': t('vip.menuLabel'),
+                      'data-vip-menu': 'true',
+                    },
                     h(
                       'div',
-                      { className: 'icv-vip-menu-row', 'data-vip-row': 'seedream' },
-                      h('span', { className: 'icv-vip-ink icv-vip-menu-text' }, 'Seedream 5.5模型'),
-                      h(GoldLockIcon, { open: true, label: t('vip.lockOpen') }),
+                      { className: 'icv-vip-menu-inner' },
+                      h(
+                        'div',
+                        { className: 'icv-vip-menu-row', 'data-vip-row': 'seedream' },
+                        h('span', { className: 'icv-vip-ink icv-vip-menu-text' }, 'Seedream 5.5模型'),
+                        h(GoldLockIcon, { open: true, label: t('vip.lockOpen') }),
+                      ),
+                      h(
+                        'div',
+                        { className: 'icv-vip-menu-row', 'data-vip-row': 'minimax' },
+                        h('span', { className: 'icv-vip-ink icv-vip-menu-text' }, 'Minimax H3'),
+                        h(GoldLockIcon, { open: false, label: t('vip.lockClosed') }),
+                      ),
                     ),
-                    h(
-                      'div',
-                      { className: 'icv-vip-menu-row', 'data-vip-row': 'minimax' },
-                      h('span', { className: 'icv-vip-ink icv-vip-menu-text' }, 'Minimax H3'),
-                      h(GoldLockIcon, { open: false, label: t('vip.lockClosed') }),
-                    ),
-                  ),
-                )
-              : null,
+                  )
+                : null,
+            ),
           ),
-          h(IconButton, { name: 'gear', title: t('action.settings'), onClick: () => setSettingsOpen(true) }),
+          h(BarIconButton, { name: 'gear', title: t('action.settings'), onClick: () => setSettingsOpen(true) }),
           /**
            * Pull the board and any finished work back from the Host.
            *
            * Work runs on the Host, so a picture can finish while this page is
            * open and nothing here would know. This is the way to look again.
            */
-          h(
-            Button,
-            {
-              icon: 'refresh',
-              title: refreshing ? t('status.refreshing') : t('action.refresh'),
-              onClick: () => void refreshBoard(),
-              disabled: refreshing || !loaded,
-            },
-          ),
-          h(
-            Button,
-            {
-              icon: 'save',
-              title: t('canvas.saveNow'),
-              onClick: () => void saveNow(),
-              disabled: saveStatus === 'saving',
-            },
-          ),
+          h(BarIconButton, {
+            name: 'refresh',
+            title: refreshing ? t('status.refreshing') : t('action.refresh'),
+            onClick: () => void refreshBoard(),
+            disabled: refreshing || !loaded,
+          }),
+          h(BarIconButton, {
+            name: 'save',
+            title: t('canvas.saveNow'),
+            onClick: () => void saveNow(),
+            disabled: saveStatus === 'saving',
+          }),
           h('div', { className: 'icv-spacer' }),
           saveStatus === 'saved' ? h('span', { className: 'icv-chip icv-chip-ok' }, t('status.saved')) : null,
           saveStatus === 'saving' ? h('span', { className: 'icv-chip' }, t('status.saving')) : null,
@@ -10088,7 +10101,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
                 {
                   type: 'button',
                   className: 'icv-chip icv-chip-warn',
-                  style: { cursor: 'pointer', height: '22px' },
+                  style: { cursor: 'pointer' },
                   onClick: () => setSettingsOpen(true),
                 },
                 t('status.noKey'),
@@ -10115,7 +10128,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
               {
                 type: 'button',
                 className: `icv-chip icv-version-chip${versionGold ? ' icv-version-gold' : ''}`,
-                style: { cursor: 'pointer', height: '22px' },
+                style: { cursor: 'pointer' },
                 title: t('update.update'),
                 'aria-label': t('update.update'),
                 'aria-haspopup': 'menu',
@@ -10177,8 +10190,8 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
           h(
             'div',
             { className: 'icv-top-wrap', ref: transferWrapRef },
-            h(Button, {
-              icon: 'arrowRight',
+            h(BarIconButton, {
+              name: 'arrowRight',
               title: t('action.importExport'),
               onClick: () => setTransferMenuOpen((open) => !open),
             }),
@@ -10217,14 +10230,14 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
                 )
               : null,
           ),
-            h(Button, { icon: 'history', onClick: () => setLibraryOpen(true) }, t('library.title')),
-            themeReady
-              ? h(IconButton, {
-                  name: themeMode === 'dark' ? 'moon' : 'sun',
-                  title: themeMode === 'dark' ? t('theme.toLight') : t('theme.toDark'),
-                  onClick: toggleTheme,
-                })
-              : null,
+          h(BarIconButton, { name: 'history', title: t('library.title'), onClick: () => setLibraryOpen(true) }),
+          themeReady
+            ? h(BarIconButton, {
+                name: themeMode === 'dark' ? 'moon' : 'sun',
+                title: themeMode === 'dark' ? t('theme.toLight') : t('theme.toDark'),
+                onClick: toggleTheme,
+              })
+            : null,
           h('input', {
             ref: importRef,
             type: 'file',

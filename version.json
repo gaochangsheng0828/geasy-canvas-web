@@ -1,7 +1,7 @@
 {
-    "version": "1.12.0-web.21",
+    "version": "1.12.0-web.22",
     "releasedAt": "2026-12-31",
-    "notes": "1.12.0-web.21：网页左上角文字改为更新版 PSD 的横幅 LOGO，自动跟随浅色/深色主题；说明图同步。",
+    "notes": "1.12.0-web.22：左上角改为方形 LOGO 并与 VIP 顶部对齐；设置/刷新/保存/导入导出/素材库/主题统一为无边框纯图标按钮并加中文悬停提示；版本号、缩放百分比、已保存高度统一为 20px；说明图同步。",
     "page": "https://github.com/gaochangsheng0828/geasy-canvas-web",
-    "share": "https://mcp.edgeone.site/share/-Z8doboRceOF-7bu13z78"
+    "share": "https://mcp.edgeone.site/share/niccjvr0PosRYOiKIy4hT"
 }
