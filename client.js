@@ -3041,7 +3041,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
         : { x: half, y: 0, w: window.innerWidth - half, h: window.innerHeight }
     }
 
-    function Lightbox({ item, offsetIndex = 0, t, onClose, onCrop, onGrid, onUseAsReference, onAnnotate, onNotice, onDual, previewCount = 1, splitToken = 0, dualSlot = null }) {
+    function Lightbox({ item, offsetIndex = 0, t, onClose, onCrop, onGrid, onAnnotate, onNotice, onDual, previewCount = 1, splitToken = 0, dualSlot = null }) {
       const first = item
       const viewportRef = useRef(null)
       const [zoom, setZoom] = useState(1)
@@ -3326,7 +3326,6 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
           h(Button, { icon: 'crop', onClick: () => onCrop(first) }, t('action.crop')),
           h(Button, { icon: 'grid', onClick: () => onGrid(first) }, t('grid.title')),
           h(Button, { icon: 'pen', onClick: () => onAnnotate(first) }, t('annotate.title')),
-          h(Button, { icon: 'link', onClick: () => onUseAsReference(first) }, t('action.asReference')),
           h(Button, {
             icon: 'dual',
             disabled: previewCount !== 2,
@@ -7728,6 +7727,22 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
       const [loaded, setLoaded] = useState(false)
       const [loadError, setLoadError] = useState('')
       const [notice, setNotice] = useState('')
+      const noticeTimer = useRef(null)
+      const clearNoticeTimer = useCallback(() => {
+        if (noticeTimer.current !== null) {
+          clearTimeout(noticeTimer.current)
+          noticeTimer.current = null
+        }
+      }, [])
+      const showTimedNotice = useCallback((message, duration) => {
+        clearNoticeTimer()
+        setNotice(message)
+        noticeTimer.current = setTimeout(() => {
+          noticeTimer.current = null
+          setNotice((current) => (current === message ? '' : current))
+        }, duration)
+      }, [clearNoticeTimer])
+      useEffect(() => () => clearNoticeTimer(), [clearNoticeTimer])
       const [saveState, setSaveState] = useState('idle')
       const [saveError, setSaveError] = useState('')
       const [folderReady, setFolderReady] = useState(false)
@@ -8226,7 +8241,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
           const answer = await requestJson('/update-check?force=1', { method: 'GET' })
           if (answer?.ok === true) setUpdate(answer)
           if (answer?.ok !== true || answer.newer !== true) {
-            setNotice(t('update.latestNow'))
+            showTimedNotice(t('update.latestNow'), 5000)
             return
           }
           const targetVersion = String(answer.latest ?? '')
@@ -8255,7 +8270,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
         } finally {
           setUpdateBusy(false)
         }
-      }, [t, updateBusy])
+      }, [t, updateBusy, showTimedNotice])
 
       useEffect(() => {
         const stage = stageRef.current
@@ -10527,7 +10542,9 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
               'div',
               { className: 'icv-notice', role: 'alert' },
               h('span', { style: { flex: 1 } }, notice),
-              h(Button, { ghost: true, onClick: () => setNotice('') }, t('action.dismiss')),
+              notice === t('update.latestNow')
+                ? null
+                : h(Button, { ghost: true, onClick: () => { clearNoticeTimer(); setNotice('') } }, t('action.dismiss')),
             ),
         h(
           'div',
@@ -10585,13 +10602,14 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
               { className: 'icv-edges' },
               doc.edges.map((edge) => {
                 const d = edgePath(edge.from, edge.to)
+                const generating = nodesById.get(edge.to)?.status === 'busy'
                 return h(
                   'g',
                   { key: edge.id },
                   h('title', null, t('text.detach')),
                   h('path', { className: 'icv-edge', d }),
-                  h('path', { className: 'icv-edge-flow-glow', d, pathLength: 100 }),
-                  h('path', { className: 'icv-edge-flow', d, pathLength: 100 }),
+                  generating ? h('path', { className: 'icv-edge-flow-glow', d, pathLength: 100 }) : null,
+                  generating ? h('path', { className: 'icv-edge-flow', d, pathLength: 100 }) : null,
                   h('path', {
                     className: 'icv-edge-hit',
                     d,
@@ -10791,10 +10809,6 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
                 closePreview(panel._previewId)
                 setGridTarget(node)
               },
-              onUseAsReference: (node) => {
-                useAsReference(node)
-                closePreview(panel._previewId)
-              },
               onAnnotate: (node) => {
                 closePreview(panel._previewId)
                 setAnnotateTarget(node)
@@ -10979,25 +10993,19 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
      * Sidebar icon
      * ------------------------------------------------------------------ */
 
+    /* Plugin icon: the square PSD mark, theme-matched to the DSH surface. */
     function PanelIcon({ size, active }) {
       const edge = typeof size === 'number' ? size : 20
       return h(
-        'svg',
-        {
-          width: edge,
-          height: edge,
-          viewBox: '0 0 24 24',
-          fill: 'none',
-          stroke: 'currentColor',
-          strokeWidth: 1.6,
-          strokeLinecap: 'round',
-          strokeLinejoin: 'round',
-          'aria-hidden': true,
-          style: { opacity: active ? 1 : 0.72 },
-        },
-        h('rect', { x: 3, y: 5, width: 7, height: 6, rx: 1.6 }),
-        h('rect', { x: 14, y: 13, width: 7, height: 6, rx: 1.6 }),
-        h('path', { d: 'M10 8h3.5A1.5 1.5 0 0 1 15 9.5V13' }),
+        React.Fragment,
+        null,
+        h('style', null, '.icv-plugin-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;line-height:0}.icv-plugin-icon img{display:block;width:100%;height:100%;object-fit:contain}.icv-plugin-icon .icv-plugin-icon-dark{display:none}body[data-ds-dark-theme] .icv-plugin-icon .icv-plugin-icon-light{display:none}body[data-ds-dark-theme] .icv-plugin-icon .icv-plugin-icon-dark{display:block}'),
+        h(
+          'span',
+          { className: 'icv-plugin-icon', 'aria-hidden': true, style: { width: edge, height: edge, opacity: active ? 1 : 0.72 } },
+          h('img', { className: 'icv-plugin-icon-light', src: LOGO_SQUARE_LIGHT, alt: '', draggable: false }),
+          h('img', { className: 'icv-plugin-icon-dark', src: LOGO_SQUARE_DARK, alt: '', draggable: false }),
+        ),
       )
     }
 

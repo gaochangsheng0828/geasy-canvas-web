@@ -1,5 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none">
-  <path d="M18.75 5.25H4v13.5h15.5v-6.5H13.25" stroke="#7aa4f0" stroke-width="1.8" stroke-linecap="butt" stroke-linejoin="miter"/>
-  <circle cx="18.75" cy="5.25" r="1.5" fill="#3f6fd8"/>
-  <circle cx="13.25" cy="12.25" r="1.5" fill="#3f6fd8"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24">
+  <style>
+    .tile{fill:#0b0d12}.mark{stroke:#fff}.dot{fill:#fff}
+    @media (prefers-color-scheme: dark){.tile{fill:#fff}.mark{stroke:#0b0d12}.dot{fill:#0b0d12}}
+  </style>
+  <defs><clipPath id="tile"><rect x="0.75" y="0.75" width="22.5" height="22.5" rx="4.7"/></clipPath></defs>
+  <g clip-path="url(#tile)">
+    <rect class="tile" x="0.75" y="0.75" width="22.5" height="22.5" rx="4.7"/>
+    <path class="mark" d="M23.23 9.70H11.29A1.64 1.64 0 0 0 9.65 11.34V14.89A1.64 1.64 0 0 0 11.29 16.535H17.03" fill="none" stroke-width="0.9" stroke-linecap="butt" stroke-linejoin="round"/>
+    <circle class="dot" cx="17.03" cy="16.54" r="0.85"/>
+  </g>
 </svg>

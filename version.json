@@ -1,7 +1,7 @@
 {
-    "version": "1.12.0-web.23",
+    "version": "1.12.0-web.24",
     "releasedAt": "2026-12-31",
-    "notes": "1.12.0-web.23：顶栏与画布标签合并为一条，加号与标签垂直居中；VIP 改为与 LOGO 同大的方形；移除保存图标，点击「已保存/未保存」即可保存；图标悬停约 40ms 显示中文提示；连线新增金色流光动效。",
+    "notes": "1.12.0-web.24：图片预览窗去掉「作为参考生图」；检查更新已是最新时提示停留 5 秒自动消失、不再显示「知道了」；金色连线流光只在生成中目标节点的入线上出现；全部图标换成更新版 PSD 方形标志。",
     "page": "https://github.com/gaochangsheng0828/geasy-canvas-web",
-    "share": "https://mcp.edgeone.site/share/_LI8LnelMMYDwFLBs879s"
+    "share": "https://mcp.edgeone.site/share/QuY1TY8ke420LtwafboDv"
 }
