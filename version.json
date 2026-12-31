@@ -1,7 +1,7 @@
 {
-    "version": "1.12.0-web.22",
+    "version": "1.12.0-web.23",
     "releasedAt": "2026-12-31",
-    "notes": "1.12.0-web.22：左上角改为方形 LOGO 并与 VIP 顶部对齐；设置/刷新/保存/导入导出/素材库/主题统一为无边框纯图标按钮并加中文悬停提示；版本号、缩放百分比、已保存高度统一为 20px；说明图同步。",
+    "notes": "1.12.0-web.23：顶栏与画布标签合并为一条，加号与标签垂直居中；VIP 改为与 LOGO 同大的方形；移除保存图标，点击「已保存/未保存」即可保存；图标悬停约 40ms 显示中文提示；连线新增金色流光动效。",
     "page": "https://github.com/gaochangsheng0828/geasy-canvas-web",
-    "share": "https://mcp.edgeone.site/share/niccjvr0PosRYOiKIy4hT"
+    "share": "https://mcp.edgeone.site/share/_LI8LnelMMYDwFLBs879s"
 }

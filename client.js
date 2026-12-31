@@ -92,6 +92,7 @@ window.__ModuleLoader__.load({
         'vip.wrong': '密码错误',
         'vip.empty': '请输入密码',
         'vip.unlocked': 'VIP 已解锁',
+        'vip.unlockHint': '点击解锁 VIP',
         'vip.unlockedToast': '恭喜解锁尊贵的VIP。',
         'vip.lockOpen': '已解锁',
         'vip.lockClosed': '未解锁',
@@ -131,12 +132,15 @@ window.__ModuleLoader__.load({
         'status.saving': '保存中…',
         'status.saveFailed': '保存失败',
         'status.unsaved': '未保存',
-        'status.unsavedHint': '尚未选择保存位置，点击保存后才会自动保存',
+        'status.unsavedHint': '尚未选择保存位置，点击此处选择保存位置并保存',
         'status.generating': '生成中…',
         'status.refreshing': '刷新中…',
         'status.failed': '失败',
         'status.noKey': '未配置 API Key',
         'status.zoomHint': '双击显示全部',
+        'status.savedHint': '点击立即保存',
+        'status.saveRetry': '保存失败，点击重试',
+        'status.noKeyHint': '点击打开设置填写 API Key',
         'prompt.placeholder': '描述你想要生成的画面，@ 引用素材',
         'prompt.empty': '提示词不能为空',
         'prompt.needText': '请先写提示词',
@@ -431,6 +435,7 @@ window.__ModuleLoader__.load({
         'vip.wrong': 'Incorrect password',
         'vip.empty': 'Enter the password',
         'vip.unlocked': 'VIP unlocked',
+        'vip.unlockHint': 'Click to unlock VIP',
         'vip.unlockedToast': 'Congratulations, you have unlocked VIP.',
         'vip.lockOpen': 'Unlocked',
         'vip.lockClosed': 'Locked',
@@ -474,12 +479,15 @@ window.__ModuleLoader__.load({
         'status.saving': 'Saving…',
         'status.saveFailed': 'Save failed',
         'status.unsaved': 'Not saved',
-        'status.unsavedHint': 'No save location selected. Click Save to enable autosave.',
+        'status.unsavedHint': 'No save location selected. Click here to choose one and save.',
         'status.generating': 'Generating…',
         'status.refreshing': 'Refreshing…',
         'status.failed': 'Failed',
         'status.noKey': 'No API key',
         'status.zoomHint': 'Double-click to show all',
+        'status.savedHint': 'Click to save now',
+        'status.saveRetry': 'Save failed. Click to retry.',
+        'status.noKeyHint': 'Open settings to add an API key',
         'prompt.placeholder': 'Describe the image you want, @ to reference material',
         'prompt.empty': 'The prompt is empty',
         'prompt.needText': 'Write a prompt first',
@@ -1879,7 +1887,7 @@ window.__ModuleLoader__.load({
 
     const CSS = `
 .icv-root{display:flex;flex-direction:column;height:100%;min-height:0;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font-size:13px;position:relative}
-.icv-bar{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);flex:none;flex-wrap:wrap}
+.icv-bar{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);flex:none;flex-wrap:nowrap;min-width:0}
 .icv-brand{display:inline-flex;align-items:flex-start;gap:5px;flex:none}
 .icv-bar-logo-wrap{display:inline-flex;align-items:flex-start;flex:none;line-height:0}
 .icv-bar-logo{display:block;width:24px;height:24px;max-width:none;flex:none;user-select:none}
@@ -1887,11 +1895,11 @@ window.__ModuleLoader__.load({
 body[data-ds-dark-theme] .icv-bar-logo-light{display:none}
 body[data-ds-dark-theme] .icv-bar-logo-dark{display:block}
 .icv-vip-wrap{position:relative;display:inline-flex;align-items:flex-start;flex:none}
-.icv-vip-btn{display:inline-flex;align-items:center;justify-content:center;height:17px;margin:0;padding:0 4px;border:1px solid #c9961f;border-radius:4px;background:transparent;line-height:17px;cursor:pointer;box-sizing:border-box}
+.icv-vip-btn{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin:0;padding:0;border:1px solid #c9961f;border-radius:5px;background:transparent;line-height:1;cursor:pointer;box-sizing:border-box;flex:none}
 .icv-vip-btn:hover{filter:brightness(1.06)}
 .icv-vip-btn:focus-visible{outline:2px solid #e5ad2c;outline-offset:2px}
 .icv-vip-ink{display:inline-block;font-family:"PingFang SC","苹方-简","Microsoft YaHei",sans-serif;font-weight:700;color:#c9961f;letter-spacing:.02em;line-height:1}
-.icv-vip-word{font-size:13px;line-height:15px;white-space:nowrap}
+.icv-vip-word{font-size:8px;line-height:1;letter-spacing:0;white-space:nowrap}
 .icv-vip-toast{position:fixed;left:50%;top:94px;z-index:160;pointer-events:none;transform:translateX(-50%);animation:icvVipToastIn .32s cubic-bezier(.2,.8,.2,1);white-space:nowrap}
 .icv-vip-toast-text{font-size:25px;line-height:1.35;letter-spacing:.035em}
 @keyframes icvVipToastIn{from{opacity:0;transform:translate(-50%,-10px) scale(.96)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
@@ -1912,8 +1920,10 @@ body[data-ds-dark-theme] .icv-bar-logo-dark{display:block}
 .icv-vip-confirm:active{transform:translateY(1px);box-shadow:0 2px 4px rgba(103,65,0,.2)}
 .icv-vip-confirm:disabled{opacity:.55;cursor:default;transform:none}
 .icv-vip-confirm:focus-visible{outline:2px solid #c38a13;outline-offset:2px}
-.icv-tabs{display:flex;align-items:flex-end;gap:2px;padding:5px 10px 0;background:var(--dsw-alias-bg-layer-1);border-bottom:1px solid var(--dsw-alias-border-l1);overflow-x:auto;flex:none}
-.icv-tab{display:inline-flex;align-items:center;gap:6px;border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:12px;padding:6px 7px 6px 12px;max-width:220px;cursor:grab;position:relative;top:1px;user-select:none;flex:none}
+.icv-tabs-wrap{display:flex;align-items:center;gap:2px;flex:1 1 auto;min-width:0;margin-left:2px}
+.icv-tabs{display:flex;align-items:center;gap:2px;flex:0 1 auto;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.icv-tabs::-webkit-scrollbar{display:none}
+.icv-tab{display:inline-flex;align-items:center;gap:5px;height:28px;box-sizing:border-box;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:12px;padding:0 5px 0 10px;max-width:200px;cursor:grab;user-select:none;flex:none;white-space:nowrap}
 .icv-tab:hover{color:var(--dsw-alias-label-primary);background:var(--dsw-alias-bg-layer-2)}
 .icv-tab[aria-selected="true"]{background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);border-color:var(--dsw-alias-border-l1);font-weight:600}
 .icv-tab[data-dragging="true"]{opacity:.5}
@@ -1921,7 +1931,7 @@ body[data-ds-dark-theme] .icv-bar-logo-dark{display:block}
 .icv-tab-input{height:22px;width:110px;max-width:150px;padding:0 5px;border:1px solid var(--dsw-alias-brand-primary);border-radius:4px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font:inherit;font-size:12px;outline:none;box-sizing:border-box}
 .icv-tab-close{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;padding:0;border:0;border-radius:4px;background:transparent;color:inherit;opacity:.62;cursor:pointer;flex:none}
 .icv-tab-close:hover{opacity:1;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary)}
-.icv-tab-add{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;margin:0 0 5px 2px;padding:0;border:0;border-radius:7px;background:transparent;color:var(--dsw-alias-label-secondary);cursor:pointer;flex:none}
+.icv-tab-add{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;margin:0;padding:0;border:0;border-radius:7px;background:transparent;color:var(--dsw-alias-label-secondary);cursor:pointer;flex:none}
 .icv-tab-add:hover{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary)}
 .icv-spacer{flex:1}
 .icv-btn{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px;border-radius:7px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
@@ -1950,6 +1960,9 @@ body[data-ds-dark-theme] .icv-btn-primary{color:var(--dsw-static-neutral-bluish-
 .icv-chip-ok{color:var(--dsw-alias-state-success-primary)}
 .icv-chip-warn{color:var(--dsw-alias-state-warn-primary)}
 .icv-chip-error{color:var(--dsw-alias-state-error-primary)}
+.icv-chip-btn{font:inherit;font-size:11px;cursor:pointer}
+.icv-chip-btn:hover{border-color:var(--dsw-alias-border-l2);filter:brightness(1.04)}
+.icv-chip-btn:disabled{opacity:.6;cursor:default}
 .icv-settings-status{display:inline-flex;align-items:center;gap:6px;margin-right:8px;flex:none}
 .icv-provider-status{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:999px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-2);font-size:12px;font-weight:600;white-space:nowrap;box-sizing:border-box}
 .icv-provider-status.is-ok{color:var(--dsw-alias-state-success-primary)}
@@ -1967,6 +1980,8 @@ body[data-ds-dark-theme] .icv-btn-primary{color:var(--dsw-static-neutral-bluish-
 .icv-top-menu-item:hover{background:var(--dsw-alias-bg-layer-2)}
 .icv-version-chip.icv-version-gold{color:#c9961f;border-color:rgba(201,150,31,.55)}
 .icv-zoom-chip{cursor:pointer;user-select:none}
+.icv-tip{position:fixed;z-index:9999;left:0;top:0;pointer-events:none;padding:4px 8px;border-radius:6px;background:#1f2430;color:#fff;font-size:12px;line-height:1.4;white-space:nowrap;border:1px solid rgba(255,255,255,.08);box-shadow:0 6px 18px rgba(0,0,0,.28)}
+body[data-ds-dark-theme] .icv-tip{background:#2b3445;border-color:rgba(255,255,255,.14)}
 .icv-select.icv-select-model-vip{color:#c9961f}
 .icv-stage{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none;cursor:grab;background-color:var(--dsw-alias-bg-base);
   background-image:radial-gradient(var(--dsw-alias-border-l1) 1px, transparent 1px);background-size:24px 24px}
@@ -1986,6 +2001,10 @@ body[data-ds-dark-theme] .icv-btn-primary{color:var(--dsw-static-neutral-bluish-
 .icv-group-color[aria-pressed="true"]{outline:2px solid var(--dsw-alias-label-primary);outline-offset:1px}
 .icv-edges{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
 .icv-edge{fill:none;stroke:var(--dsw-alias-border-l2);stroke-width:1.6}
+.icv-edge-flow,.icv-edge-flow-glow{fill:none;stroke-linecap:round;pointer-events:none;stroke-dasharray:38 160;animation:icvEdgeFlow .9s linear infinite}
+.icv-edge-flow{stroke:#ffcf5a;stroke-width:2.2}
+.icv-edge-flow-glow{stroke:#f0b429;stroke-width:6;opacity:.42;filter:blur(2.2px)}
+@keyframes icvEdgeFlow{0%{stroke-dashoffset:38}62%{stroke-dashoffset:-100}100%{stroke-dashoffset:-100}}
 .icv-edge-active{stroke:var(--dsw-alias-brand-primary);stroke-width:2;stroke-dasharray:6 4}
 .icv-edge-hit{fill:none;stroke:transparent;stroke-width:16;pointer-events:stroke;cursor:pointer}
 .icv-edges g:hover .icv-edge{stroke:var(--dsw-alias-brand-primary);stroke-width:2.5}
@@ -2318,14 +2337,14 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
           className: 'icv-bar-logo icv-bar-logo-light',
           src: LOGO_SQUARE_LIGHT,
           alt: t('panel.title'),
-          title: t('panel.title'),
+          'data-tip': t('panel.title'),
           draggable: false,
         }),
         h('img', {
           className: 'icv-bar-logo icv-bar-logo-dark',
           src: LOGO_SQUARE_DARK,
           alt: t('panel.title'),
-          title: t('panel.title'),
+          'data-tip': t('panel.title'),
           draggable: false,
         }),
       )
@@ -2441,7 +2460,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
     function IconButton({ name, title, onClick, disabled }) {
       return h(
         'button',
-        { type: 'button', className: 'icv-icon-btn', title, 'aria-label': title, onClick, disabled },
+        { type: 'button', className: 'icv-icon-btn', 'data-tip': title, 'aria-label': title, onClick, disabled },
         h(Icon, { name }),
       )
     }
@@ -2449,9 +2468,115 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
     function BarIconButton({ name, title, onClick, disabled }) {
       return h(
         'button',
-        { type: 'button', className: 'icv-bar-icon', title, 'aria-label': title, onClick, disabled },
+        { type: 'button', className: 'icv-bar-icon', 'data-tip': title, 'aria-label': title, onClick, disabled },
         h(Icon, { name }),
       )
+    }
+
+    /**
+     * Fast Chinese tooltips.
+     *
+     * Native `title` tooltips wait ~1s before showing, which makes the
+     * icon-only toolbar feel unlabeled. Any element with `data-tip` (or a
+     * plain `title`) gets the same text in a small floating bubble after 40ms.
+     * A temporary removal of `title` suppresses the browser's own tooltip.
+     */
+    function FastTooltip() {
+      const [tip, setTip] = useState(null)
+      const nodeRef = useRef(null)
+      useEffect(() => {
+        let timer = null
+        let hovered = null
+        let active = null
+        const cancel = () => {
+          if (timer !== null) {
+            clearTimeout(timer)
+            timer = null
+          }
+        }
+        const restore = () => {
+          if (active !== null) {
+            const saved = active.getAttribute('data-tip-title')
+            if (saved !== null) {
+              active.removeAttribute('data-tip-title')
+              if (!active.hasAttribute('title')) active.setAttribute('title', saved)
+            }
+            active = null
+          }
+        }
+        const hide = () => {
+          cancel()
+          restore()
+          setTip(null)
+        }
+        const show = (target) => {
+          const text = target.getAttribute('data-tip') || target.getAttribute('title') || ''
+          if (text.trim() === '') return
+          if (target.hasAttribute('title')) {
+            target.setAttribute('data-tip-title', target.getAttribute('title'))
+            target.removeAttribute('title')
+          }
+          active = target
+          const rect = target.getBoundingClientRect()
+          setTip({ text, left: rect.left + rect.width / 2, below: rect.bottom + 7, above: rect.top - 7 })
+        }
+        const find = (event) => {
+          const target = event.target
+          if (target === null || typeof target.closest !== 'function') return null
+          return target.closest('[data-tip], [title]')
+        }
+        const onOver = (event) => {
+          const target = find(event)
+          if (target === null || target === hovered) return
+          if (event.type === 'focusin' && typeof target.matches === 'function' && target.matches('input, textarea, select, [contenteditable="true"]')) return
+          hide()
+          hovered = target
+          timer = setTimeout(() => {
+            timer = null
+            if (hovered === target) show(target)
+          }, 40)
+        }
+        const onOut = (event) => {
+          if (hovered === null) return
+          const next = event.relatedTarget
+          if (next !== null && typeof hovered.contains === 'function' && hovered.contains(next)) return
+          hovered = null
+          hide()
+        }
+        document.addEventListener('pointerover', onOver, true)
+        document.addEventListener('pointerout', onOut, true)
+        document.addEventListener('focusin', onOver, true)
+        document.addEventListener('focusout', onOut, true)
+        document.addEventListener('pointerdown', hide, true)
+        window.addEventListener('scroll', hide, true)
+        window.addEventListener('blur', hide)
+        return () => {
+          if (timer !== null) clearTimeout(timer)
+          restore()
+          document.removeEventListener('pointerover', onOver, true)
+          document.removeEventListener('pointerout', onOut, true)
+          document.removeEventListener('focusin', onOver, true)
+          document.removeEventListener('focusout', onOut, true)
+          document.removeEventListener('pointerdown', hide, true)
+          window.removeEventListener('scroll', hide, true)
+          window.removeEventListener('blur', hide)
+        }
+      }, [])
+      React.useLayoutEffect(() => {
+        if (tip === null) return
+        const node = nodeRef.current
+        if (node === null) return
+        const box = node.getBoundingClientRect()
+        const half = box.width / 2
+        const left = Math.max(6 + half, Math.min(window.innerWidth - 6 - half, tip.left))
+        let top = tip.below
+        if (top + box.height > window.innerHeight - 6) top = Math.max(6, tip.above - box.height)
+        node.style.left = `${String(Math.round(left - half))}px`
+        node.style.top = `${String(Math.round(top))}px`
+      }, [tip])
+      if (tip === null) return null
+      const node = h('div', { ref: nodeRef, className: 'icv-tip', role: 'tooltip' }, tip.text)
+      return typeof ReactDOM?.createPortal === 'function' ? ReactDOM.createPortal(node, document.body) : node
     }
 
     function GoldLockIcon({ open, label }) {
@@ -10029,7 +10154,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
                 {
                   type: 'button',
                   className: 'icv-vip-btn',
-                  title: vipUnlocked ? t('vip.unlocked') : 'VIP',
+                  'data-tip': vipUnlocked ? t('vip.unlocked') : t('vip.unlockHint'),
                   'aria-label': 'VIP',
                   'aria-haspopup': vipUnlocked ? 'dialog' : undefined,
                   'aria-expanded': vipUnlocked ? vipMenuOpen : undefined,
@@ -10084,23 +10209,147 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
             onClick: () => void refreshBoard(),
             disabled: refreshing || !loaded,
           }),
-          h(BarIconButton, {
-            name: 'save',
-            title: t('canvas.saveNow'),
-            onClick: () => void saveNow(),
-            disabled: saveStatus === 'saving',
-          }),
-          h('div', { className: 'icv-spacer' }),
-          saveStatus === 'saved' ? h('span', { className: 'icv-chip icv-chip-ok' }, t('status.saved')) : null,
+          h(
+            'div',
+            { className: 'icv-tabs-wrap' },
+            h(
+              'div',
+              { className: 'icv-tabs', role: 'tablist', 'aria-label': t('canvas.tabs') },
+            ...canvases.map((canvas) =>
+              h(
+                'div',
+                {
+                  key: canvas.id,
+                  role: 'tab',
+                  tabIndex: 0,
+                  className: 'icv-tab',
+                  'aria-selected': canvas.id === canvasId,
+                  'aria-label': canvas.name,
+                  'data-dragging': draggedCanvasId === canvas.id ? 'true' : undefined,
+                  'data-tip': canvas.name,
+                  draggable: editingCanvasId !== canvas.id,
+                  onClick: (event) => selectCanvasFromTab(event, canvas),
+                  onKeyDown: (event) => {
+                    if (event.target !== event.currentTarget) return
+                    if (event.key !== 'Enter' && event.key !== ' ') return
+                    event.preventDefault()
+                    onSelectCanvas?.(canvas.id)
+                  },
+                  onDragStart: (event) => startTabDrag(event, canvas),
+                  onDragOver: (event) => dragOverTab(event, canvas.id),
+                  onDrop: (event) => dropTab(event, canvas.id),
+                  onDragEnd: () => setDraggedCanvasId(null),
+                },
+                editingCanvasId === canvas.id
+                  ? h('input', {
+                      className: 'icv-tab-input',
+                      value: canvasNameDraft,
+                      maxLength: 60,
+                      autoFocus: true,
+                      spellCheck: false,
+                      'aria-label': t('canvas.rename'),
+                      'data-tip': t('canvas.rename'),
+                      onFocus: (event) => event.currentTarget.select(),
+                      onPointerDown: (event) => event.stopPropagation(),
+                      onClick: (event) => event.stopPropagation(),
+                      onDoubleClick: (event) => event.stopPropagation(),
+                      onChange: (event) => setCanvasNameDraft(event.target.value),
+                      onBlur: () => {
+                        if (cancelCanvasRenameRef.current) {
+                          cancelCanvasRenameRef.current = false
+                          setEditingCanvasId(null)
+                          setCanvasNameDraft('')
+                          return
+                        }
+                        finishRenameCanvas(canvas.id, true)
+                      },
+                      onKeyDown: (event) => {
+                        event.stopPropagation()
+                        if (event.nativeEvent.isComposing) return
+                        if (event.key === 'Enter') {
+                          event.preventDefault()
+                          event.currentTarget.blur()
+                        } else if (event.key === 'Escape') {
+                          event.preventDefault()
+                          cancelCanvasRenameRef.current = true
+                          event.currentTarget.blur()
+                        }
+                      },
+                    })
+                  : h('span', {
+                      className: 'icv-tab-title',
+                      'data-tip': t('canvas.rename'),
+                      onDoubleClick: (event) => {
+                        event.preventDefault()
+                        event.stopPropagation()
+                        beginRenameCanvas(canvas)
+                      },
+                    }, canvas.name),
+                h(
+                  'button',
+                  {
+                    type: 'button',
+                    className: 'icv-tab-close',
+                    disabled: typeof onCloseCanvas !== 'function',
+                    draggable: false,
+                    'data-tip': t('canvas.close'),
+                    'aria-label': `${t('canvas.close')} ${canvas.name}`,
+                    onDragStart: (event) => event.stopPropagation(),
+                    onClick: (event) => {
+                      event.stopPropagation()
+                      closeCanvasFromTab(canvas.id)
+                    },
+                  },
+                  h(Icon, { name: 'close', size: 11 }),
+                ),
+              ),
+            ),
+            ),
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'icv-tab-add',
+                'data-tip': t('canvas.new'),
+                'aria-label': t('canvas.new'),
+                disabled: typeof onCreateCanvas !== 'function',
+                onClick: createCanvasFromTab,
+              },
+              h(Icon, { name: 'plus', size: 15 }),
+            ),
+          ),
+          saveStatus === 'saved'
+            ? h('button', {
+                type: 'button',
+                className: 'icv-chip icv-chip-ok icv-chip-btn',
+                'data-tip': t('status.savedHint'),
+                onClick: () => void saveNow(),
+              }, t('status.saved'))
+            : null,
           saveStatus === 'saving' ? h('span', { className: 'icv-chip' }, t('status.saving')) : null,
-          saveStatus === 'unsaved' ? h('span', { className: 'icv-chip icv-chip-error', title: t('status.unsavedHint') }, t('status.unsaved')) : null,
-          saveStatus === 'error' ? h('span', { className: 'icv-chip icv-chip-error', title: saveError }, t('status.saveFailed')) : null,
+          saveStatus === 'unsaved'
+            ? h('button', {
+                type: 'button',
+                className: 'icv-chip icv-chip-error icv-chip-btn',
+                'data-tip': t('status.unsavedHint'),
+                onClick: () => void saveNow(),
+              }, t('status.unsaved'))
+            : null,
+          saveStatus === 'error'
+            ? h('button', {
+                type: 'button',
+                className: 'icv-chip icv-chip-error icv-chip-btn',
+                'data-tip': saveError || t('status.saveRetry'),
+                onClick: () => void saveNow(),
+              }, t('status.saveFailed'))
+            : null,
           settings !== null && !settings.hasKey
             ? h(
                 'button',
                 {
                   type: 'button',
                   className: 'icv-chip icv-chip-warn',
+                  'data-tip': t('status.noKeyHint'),
                   style: { cursor: 'pointer' },
                   onClick: () => setSettingsOpen(true),
                 },
@@ -10109,7 +10358,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
             : null,
           h('span', {
             className: 'icv-chip icv-zoom-chip',
-            title: t('status.zoomHint'),
+            'data-tip': t('status.zoomHint'),
             onDoubleClick: fitView,
           }, zoomLabel),
           /**
@@ -10129,7 +10378,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
                 type: 'button',
                 className: `icv-chip icv-version-chip${versionGold ? ' icv-version-gold' : ''}`,
                 style: { cursor: 'pointer' },
-                title: t('update.update'),
+                'data-tip': t('update.update'),
                 'aria-label': t('update.update'),
                 'aria-haspopup': 'menu',
                 'aria-expanded': versionMenuOpen,
@@ -10264,111 +10513,6 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
             },
           }),
         ),
-        h(
-          'div',
-          { className: 'icv-tabs', role: 'tablist', 'aria-label': t('canvas.tabs') },
-          ...canvases.map((canvas) =>
-            h(
-              'div',
-              {
-                key: canvas.id,
-                role: 'tab',
-                tabIndex: 0,
-                className: 'icv-tab',
-                'aria-selected': canvas.id === canvasId,
-                'aria-label': canvas.name,
-                'data-dragging': draggedCanvasId === canvas.id ? 'true' : undefined,
-                title: canvas.name,
-                draggable: editingCanvasId !== canvas.id,
-                onClick: (event) => selectCanvasFromTab(event, canvas),
-                onKeyDown: (event) => {
-                  if (event.target !== event.currentTarget) return
-                  if (event.key !== 'Enter' && event.key !== ' ') return
-                  event.preventDefault()
-                  onSelectCanvas?.(canvas.id)
-                },
-                onDragStart: (event) => startTabDrag(event, canvas),
-                onDragOver: (event) => dragOverTab(event, canvas.id),
-                onDrop: (event) => dropTab(event, canvas.id),
-                onDragEnd: () => setDraggedCanvasId(null),
-              },
-              editingCanvasId === canvas.id
-                ? h('input', {
-                    className: 'icv-tab-input',
-                    value: canvasNameDraft,
-                    maxLength: 60,
-                    autoFocus: true,
-                    spellCheck: false,
-                    'aria-label': t('canvas.rename'),
-                    title: t('canvas.rename'),
-                    onFocus: (event) => event.currentTarget.select(),
-                    onPointerDown: (event) => event.stopPropagation(),
-                    onClick: (event) => event.stopPropagation(),
-                    onDoubleClick: (event) => event.stopPropagation(),
-                    onChange: (event) => setCanvasNameDraft(event.target.value),
-                    onBlur: () => {
-                      if (cancelCanvasRenameRef.current) {
-                        cancelCanvasRenameRef.current = false
-                        setEditingCanvasId(null)
-                        setCanvasNameDraft('')
-                        return
-                      }
-                      finishRenameCanvas(canvas.id, true)
-                    },
-                    onKeyDown: (event) => {
-                      event.stopPropagation()
-                      if (event.nativeEvent.isComposing) return
-                      if (event.key === 'Enter') {
-                        event.preventDefault()
-                        event.currentTarget.blur()
-                      } else if (event.key === 'Escape') {
-                        event.preventDefault()
-                        cancelCanvasRenameRef.current = true
-                        event.currentTarget.blur()
-                      }
-                    },
-                  })
-                : h('span', {
-                    className: 'icv-tab-title',
-                    title: t('canvas.rename'),
-                    onDoubleClick: (event) => {
-                      event.preventDefault()
-                      event.stopPropagation()
-                      beginRenameCanvas(canvas)
-                    },
-                  }, canvas.name),
-              h(
-                'button',
-                {
-                  type: 'button',
-                  className: 'icv-tab-close',
-                  disabled: typeof onCloseCanvas !== 'function',
-                  draggable: false,
-                  title: t('canvas.close'),
-                  'aria-label': `${t('canvas.close')} ${canvas.name}`,
-                  onDragStart: (event) => event.stopPropagation(),
-                  onClick: (event) => {
-                    event.stopPropagation()
-                    closeCanvasFromTab(canvas.id)
-                  },
-                },
-                h(Icon, { name: 'close', size: 11 }),
-              ),
-            ),
-          ),
-          h(
-            'button',
-            {
-              type: 'button',
-              className: 'icv-tab-add',
-              title: t('canvas.new'),
-              'aria-label': t('canvas.new'),
-              disabled: typeof onCreateCanvas !== 'function',
-              onClick: createCanvasFromTab,
-            },
-            h(Icon, { name: 'plus', size: 15 }),
-          ),
-        ),
         loadError === ''
           ? null
           : h(
@@ -10439,22 +10583,25 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
             h(
               'svg',
               { className: 'icv-edges' },
-              doc.edges.map((edge) =>
-                h(
+              doc.edges.map((edge) => {
+                const d = edgePath(edge.from, edge.to)
+                return h(
                   'g',
                   { key: edge.id },
                   h('title', null, t('text.detach')),
-                  h('path', { className: 'icv-edge', d: edgePath(edge.from, edge.to) }),
+                  h('path', { className: 'icv-edge', d }),
+                  h('path', { className: 'icv-edge-flow-glow', d, pathLength: 100 }),
+                  h('path', { className: 'icv-edge-flow', d, pathLength: 100 }),
                   h('path', {
                     className: 'icv-edge-hit',
-                    d: edgePath(edge.from, edge.to),
+                    d,
                     onPointerDown: (event) => event.stopPropagation(),
                     onClick: (event) => {
                       if (event.button === 0) removeEdge(edge.from, edge.to)
                     },
                   }),
-                ),
-              ),
+                )
+              }),
               link === null ? null : h('path', { className: 'icv-edge icv-edge-active', d: linkPath }),
             ),
             doc.nodes.map((node, index) =>
@@ -10824,6 +10971,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
                 setPendingDelete(null)
               },
             }),
+        h(FastTooltip),
       )
     }
 
