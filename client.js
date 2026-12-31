@@ -18,6 +18,10 @@ window.__ModuleLoader__.load({
      * ------------------------------------------------------------------ */
 
     const NS = 'image-canvas'
+    // LOGO_LONG_LIGHT_BEGIN (extracted from updated PSD horizontal artboards; lossless WebP 405x72 @3x for 135x24 CSS)
+    const LOGO_LONG_LIGHT = 'data:image/webp;base64,UklGRrwEAABXRUJQVlA4TLAEAAAvlMEREDeloG0bxvxptzsQIhy2bRvIuaOS9D99bA4kcMJ64mswFoMEwoABOSyn/BHGDw8BGCSmQJYYBOAwiI8wDFC0bdu0Hc29170vtm3btu28MmLbKNuOk3fPWmv+6EOdc26wbzGi/xOAtmMEBqw79PF9Y4q3+x8fWjcAiBEdF2Dq4ftM+/cPTwWkQ4IBR0mamic6NzWSRwdAOiBY/AddnaZZVkvxWaZGV+cfiyHtCLaRSpoy5auRSm6DtCHYSjW6kj+daV6/JsWvbz7zE6lOU26FAIhYxMxp5IcreiHd91rxIen0jIsQEcOAe240tmxrAqJU0rxEoGl7C43m9waEGHGcSvcHcwAJSPdBgDkP3ak8johJbnRrmY1qQNoPVcxuMaf5JOAolcZtqCL9V7GNRuVR9H9EN34kEhoAQSof05yP+q+j0bgMgkagYDmNxnWHXZ2/dEdoCITQ4xe6+uFP6MpTiGgMRpymOj+5R8/YHKRBIKGZmfOekRnXo9IgqGADM9JI1rimgbCGNbb5d5EQpfLSXn0Z71JdV4qI5L60DAIMXLixo5vy3lzCLXlvLeO2vLfnvKOMO3PfVfzu3PeUcG/e+/M8uP80rbCIcTczpvr8BBufkpYlydrzWwsTzCaV7pbUvagQen7lShoTfV4VLKOS5G8//Fj4D3X8fR1/V7ffPie/qeOvi/3m6z/oRb3mmXttda9ueXctvEvunUvYqZRNZawWXimnlDAWH0pcDWtYKybgDFV5DUldUIJLrd4TCSnyuVUpw8VW7yMiof+/oRAaD0ECECU0FiKAbk0AQiNB0GfXrS8/O7MECHV2qdWhUJUEHCuY8TXbvNgboZ4ijjEzfopEPPwxa2qmNd7oGkMdVbDXMzqPzJs5a2bBM3Kdnuu0fKcWPSXfyXlOynli0RPyHZ/nuHzHFj2m42PH3GHGNlu4DVJHgjlUJmRn22afd0aonxDlPGukWhp2tut8NgixfhAx4B4z9eKZXsdA6ggRY+/yxewvx1b29pxPBiLWEyK6Hrj9y4vo1dTaUftAAgpYx6wwRAB9B+c7pMRDyzusxMNLO6LwkWUdVeLRuY4ZM2bMuNEnWWvDa1wOKWJLq6cFIUhAIu77BVVVM+e7iMhfwhvMnD8UBSC+GsvzPlYw4DJb116vhFBAwBWq8aaRGdcXkoojMPetC6f3DQcC8g/o9Ttd/Z179IzNQZIXItqOAQVKWEijc8UndOUpxPQFiMQoEYVGnKc6H/Y77Or8pQdCAiuhYJIaMz+JdTQal0MaAKEiN6k0zkf/R3TjxxUJ6a+KfVSaf1INOEqlcRuqqS9UsZTqVC6AYJIb3VpmoxqSngQsy9ypPIWIiONUuj+cA0hIdUEi4j7Sqfy1X4iIYcA9NxpbtjcBUSoJXiKAGdfpTjObjQggYhEzp5MfruyFRN970TlSSXOuhKC1YCvV6Er+fLZ5w9o1iX3dljev/kLSyIzZKlTQtmAbqaQpk70qacYf5kDQvmDxH3R1mmZZLbVnWaZGVyVPDICgo4IBR0mamjPBu6mT/HARIOi4AFMP32fCf3ByQRUx4s/GCAxYd+jj+5benn5/4+0V/QEIOgg='
+    const LOGO_LONG_DARK = 'data:image/webp;base64,UklGRtIEAABXRUJQVlA4TMYEAAAvlMEREDeloG0jx/xJ3/wBYf7nX2Hbtm2odFaJpm2YmkvfwIvBZRgABAHAIIDGIvA7FKDQgFo+BFAwD8EA+s1D8IeFAyxMwIJeTEMu6MFZvQfghV9hBwFA0bZt03Y09173vti2bdu288qIbaNsO07ePWut+aMPdc65wb7FiP5PANqOERiw7tDH940p3u5/fGjdACBGdFyAqYfvM+3fPzwVkA4JBhwlaWqe6NzUSB4dAOmAYPEfdHWaZlktxWeZGl2dfyyGtCPYRippypSvRiq5DdKGYCvV6Er+dKZ5/ZoUv775zE+kOk25FQIgYhEzp5EfruiFdN9rxYek0zMuQkQMA+650diyrQmIUknzEoGm7S00mt8bEGLEcSrdH8wBJCDdBwHmPHSn8jgiJrnRrWU2qgFpP1Qxu8Wc5pOAo1Qat6GK9F/FNhqVR9H/Ed34kUhoAASpfExzPuq/jkbjMggagYLlNBrXHXZ1/tIdoSEQQo9f6OqHP6ErTyGiMRhxmur85B49Y3OQBoGEZmbOe0ZmXI9Kg6CCDcxII1njmgbCGtbY5t9FQpTKS3v1ZbxLdV0pIpL70jIIMHDhxo5uyntzCbfkvbWM2/LenvOOMu7MfVfxu3PfU8K9ee/P8+D+07TCIsbdzJjq8xNsfEpaliRrz28tTDCbVLpbUveiQuj5lStpTPR5VbCMSpK//fBj4T/U8fd1/F3dfvuc/KaOvy72m6//oBf1mmfutdW9uuXdtfAuuXcuYadSNpWxWnilnFLCWHwocTWsYa2YgDNU5TUkdUEJLrV6TySkyOdWpQwXW72PiIT+/4ZCaDwECUCU0FiIALo1AQiNBEGfXbe+/OzMEiDU2aVWh0JVEnCsYMbXbPNib4R6ijjGzPgpEvHwx6ypmdZ4o2sMdVTBXs/oPDJv5qyZBc/IdXqu0/KdWvSUfCfnOSnniUVPyHd8nuPyHVv0mI6PHXOHGdts4TZIHQnmUJmQnW2bfd4ZoX5ClPOskWpp2Nmu89kgxPpBxIB7zNSLZ3odA6kjRIy9yxezvxxb2dtzPhmIWE+I6Hrg9i8voldTa0ftAwkoYB2zwhAB9B2c75ASDy3vsBIPL+2IwkeWdVSJR+c6ZsyYMeNGn2StDa9xOaSILa2eFoQgAYm47xdUVc2c7yIifwlvMHP+UBSA+Gosz/tYwYDLbF17vRJCAQFXqMabRmZcX0gqjsDcty6c3jccCMg/oNfvdPV37tEzNgdJXohoOwYUKGEhjc4Vn9CVpxDTFyASo0QUGnGe6nzY77Cr85ceCAmshIJJasz8JNbRaFwOaQCEityk0jgf/R/RjR9XJKS/KvZRaf5JNeAolcZtqKa+UMVSqlO5AIJJbnRrmY1qSHoSsCxzp/IUIiKOU+n+cA4gIdUFiYj7SKfy134hIoYB99xobNneBESpJHiJAGZcpzvNbDYigIhFzJxOfriyFxJ970XnSCXNuRKC1oKtVKMr+fPZ5g1r1yT2dVvevPoLSSMzZqtQQduCbaSSpkz2qqQZf5gDQfuCxX/Q1WmaZbXUnmWZGl2VPDEAgo4KBhwlaWrOBO+mTvLDRYCg4wJMPXyfCf/ByQVVxIg/GyMwYN2hj+9benv6/Y23V/QHIOgg'
+    // LOGO_LONG_LIGHT_END
     const API = '/image-canvas'
     /** This plugin's tab type in the right sidebar (one per implementation). */
     const RIGHT_TAB_ID = 'dsh-image-canvas'
@@ -1876,7 +1880,11 @@ window.__ModuleLoader__.load({
     const CSS = `
 .icv-root{display:flex;flex-direction:column;height:100%;min-height:0;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font-size:13px;position:relative}
 .icv-bar{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);flex:none;flex-wrap:wrap}
-.icv-bar-title{font-weight:600;font-size:13px;margin-right:4px}
+.icv-bar-logo-wrap{display:inline-flex;align-items:center;flex:none;margin:-2px 0;line-height:0}
+.icv-bar-logo{display:block;height:24px;width:auto;max-width:none;flex:none;user-select:none}
+.icv-bar-logo-dark{display:none}
+body[data-ds-dark-theme] .icv-bar-logo-light{display:none}
+body[data-ds-dark-theme] .icv-bar-logo-dark{display:block}
 .icv-vip-wrap{position:relative;display:inline-flex;align-items:center;flex:none}
 .icv-vip-btn{display:inline-flex;align-items:center;justify-content:center;height:17px;margin:-1px 0 -1px -2px;padding:0 4px;border:1px solid #c9961f;border-radius:4px;background:transparent;line-height:17px;cursor:pointer;box-sizing:border-box}
 .icv-vip-btn:hover{filter:brightness(1.06)}
@@ -2295,6 +2303,25 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
       pngExport: 'M12 4v12M7 9l5-5 5 5M4 20h16',
       grid: 'M4 4h16v16H4zM9.3 4v16M14.6 4v16M4 9.3h16M4 14.6h16',
       pointer: 'M5 3l14 8-6 1.5L10 20z',
+    }
+
+    function HeaderLogo({ t }) {
+      return h(
+        'span',
+        { className: 'icv-bar-logo-wrap' },
+        h('img', {
+          className: 'icv-bar-logo icv-bar-logo-light',
+          src: LOGO_LONG_LIGHT,
+          alt: t('panel.title'),
+          draggable: false,
+        }),
+        h('img', {
+          className: 'icv-bar-logo icv-bar-logo-dark',
+          src: LOGO_LONG_DARK,
+          alt: t('panel.title'),
+          draggable: false,
+        }),
+      )
     }
 
     function Icon({ name, size }) {
@@ -7485,7 +7512,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
           'div',
           { className: 'icv-root' },
           h('style', null, CSS),
-          h('div', { className: 'icv-bar' }, h('span', { className: 'icv-bar-title' }, t('panel.title'))),
+          h('div', { className: 'icv-bar' }, h(HeaderLogo, { t })),
           h(
             'div',
             { style: { flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' } },
@@ -9940,7 +9967,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
           'div',
           { className: 'icv-root' },
           h('style', null, CSS),
-          h('div', { className: 'icv-bar' }, h('span', { className: 'icv-bar-title' }, t('panel.title'))),
+          h('div', { className: 'icv-bar' }, h(HeaderLogo, { t })),
           h(
             'div',
             { style: { flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' } },
@@ -9975,7 +10002,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
         h(
           'div',
           { className: 'icv-bar' },
-          h('span', { className: 'icv-bar-title' }, t('panel.title')),
+          h(HeaderLogo, { t }),
           h(
             'div',
             { className: 'icv-vip-wrap', ref: vipWrapRef },

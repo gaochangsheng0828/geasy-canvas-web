@@ -1,7 +1,7 @@
 {
-    "version": "1.12.0-web.20",
-    "releasedAt": "2026-12-30",
-    "notes": "1.12.0-web.20：设置显示中转站状态与价格眼睛、接口地址锁；VIP 改扁平金字与边框；更新 65535 资费并可显隐价格；导入导出合并、版本更新菜单、顶栏精简；黑底白字说明图。",
+    "version": "1.12.0-web.21",
+    "releasedAt": "2026-12-31",
+    "notes": "1.12.0-web.21：网页左上角文字改为更新版 PSD 的横幅 LOGO，自动跟随浅色/深色主题；说明图同步。",
     "page": "https://github.com/gaochangsheng0828/geasy-canvas-web",
-    "share": "https://mcp.edgeone.site/share/mLIYTuOEowhMkMFKUmV08"
+    "share": "https://mcp.edgeone.site/share/-Z8doboRceOF-7bu13z78"
 }
