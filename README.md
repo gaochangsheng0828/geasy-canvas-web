@@ -6,7 +6,7 @@
 画布界面、节点、连线、裁图、标注、宫格切分、白板、素材库、导出/导入这些功能都在浏览器内完成。
 没有网络时仍可打开、编辑、裁切、导出、保存；生图和读取模型列表需要联网。
 
-> 当前版本：`1.12.0-web.26`。它写在 `version.js`、`version.json`、`sw.js` 三处，发版时要一起改。
+> 当前版本：`1.12.0-web.27`。它写在 `version.js`、`version.json`、`sw.js` 三处，发版时要一起改。
 > 本目录是独立实现，没有改动上级目录的 `Geasy-canvas` 插件。
 
 首次打开会自动弹出带标注的「使用说明」图（`guide.webp`，源文件 `guide.png`）；关掉后可在左上角齿轮 →「使用说明」里再看。画布支持 Mac 触控板双指上下左右滑动平移、双指捏合缩放（或 ⌘/Ctrl + 鼠标滚轮缩放）；更新后不再自动往画布插入更新文本。
@@ -22,7 +22,7 @@
    ```powershell
    git init
    git add .
-   git commit -m "Geasy简单画布 网页端 1.12.0-web.26"
+   git commit -m "Geasy简单画布 网页端 1.12.0-web.27"
    git branch -M main
    git remote add origin https://github.com/<你的账号>/geasy-canvas-web.git
    git push -u origin main
@@ -36,7 +36,7 @@
 
 ## 国内免费固定入口（EdgeOne Pages 匿名分享）
 
-固定入口：<https://mcp.edgeone.site/share/ItpYlCMKpaQk986wGjdbT>
+固定入口：<https://mcp.edgeone.site/share/rAT7T-5uVUvnHrFi_-qB8>
 
 这是 EdgeOne Pages 的匿名单文件 HTML 分享页，免登录、免备案。它的 CSS、JS、图标都内联在同一个 HTML 里，没有 Service Worker（不提供离线缓存、安装和自动刷新），画布数据和 API Key 仍只保存在各自浏览器的 IndexedDB。
 
@@ -159,7 +159,7 @@ Cache Storage；之后：
 - 连线金色流光动效（按 2026-12-31 参考视频制作）：仅在点击「生成」后、目标节点处于生成中（`status === 'busy'`）时，对该节点的每条入线显示；在原有连线之上叠加金色高亮光带与柔光晕层，光带约占连线长度的 38%，用 SVG `pathLength=100` 归一化后从起点沿贝塞尔曲线滑向终点，约 0.56 秒走完并停顿约 0.34 秒，循环周期 0.9 秒。未生成时以及生成结束（成功或失败）后流光自动隐藏，只保留基础灰色连线；其他不相关连线始终不播放流光；悬停/点击断开行为不变。
 - 检查更新：点顶栏版本号 →「更新」执行 `/update-check?force=1`，若已是最新版本，提示「当前已是最新版本」停留 5 秒后自动消失，不显示也不需要点击「知道了」；其他提示仍保留手动关闭按钮。
 - 全部图标换成更新版 PSD 的方形标志：网页端 favicon、PWA 192/512/maskable 图标、桌面快捷方式 `plugin-icon.ico` 和根目录 `Geasy简单画布-LOGO-图标-1024.png`/`-512.png` 都改为白底黑线方形（由 PSD 方形画板矢量形状生成，16–256px 保持清晰可读）；网页端 `PanelIcon` 改用与 PSD 相同的方形 LOGO 并按浅色/深色主题自动切换黑底白线/白底黑线；DSH 插件 `icon.svg`、侧栏/顶栏/标签页 `PanelIcon` 同步换成方形（DSH 端改动由并行会话写入本地 `Geasy-canvas` 插件，未改其版本号）。
-- Mac 触控板手势重新分工：双指上下左右滑动全部用于平移画布（`view.x -= deltaX`、`view.y -= deltaY`，不再把纵向滑动当缩放）；缩放只用双指捏合（触控板 pinch 会产生 `ctrlKey` 的 wheel 事件）或 ⌘/Ctrl + 鼠标滚轮；底部操作提示在 Mac 上改为「双指滑动=移动画布 · 双指捏合或 ⌘/Ctrl+滚轮=缩放」。非 Mac 平台保持原有鼠标滚轮缩放、横向双指滑动平移不变；白板同步 Mac 规则。
+- Mac 触控板手势重新分工：双指上下左右滑动全部用于平移画布（`view.x -= deltaX`、`view.y -= deltaY`，不再把纵向滑动当缩放）；缩放只用双指捏合（触控板 pinch 会产生 `ctrlKey` 的 wheel 事件）或 ⌘/Ctrl + 鼠标滚轮；底部操作提示在 Mac 上改为「双指滑动=移动画布 · 双指捏合或 ⌘/Ctrl+滚轮=缩放」。非 Mac 平台保持原有鼠标滚轮缩放、横向双指滑动平移不变；白板同步 Mac 规则。v27 加固：Mac 判断同时检查 `navigator.platform`、`navigator.userAgentData.platform` 与 `navigator.userAgent`；Mac 上任何非捏合滚轮不管 `deltaMode` 是像素/行/页都换算为平移（行×16、页×100），彻底避免纵向手指滑动仍触发缩放；DSH 插件端已同步同样修复。
 - 生图节点多结果切换移到标题栏页码两侧：多次生成/重新生成后，节点标题栏直接显示紧凑胶囊 `‹ 2/3 ›`，上一张/下一张按钮与页码在一起（中文悬停提示「上一张」「下一张」，在第一张/最后一张时对应按钮禁用），折叠提示词与参数时也能看到并切换；下方详情区不再重复放左右切换按钮（预览/裁切/放大按钮保留）。
 - 顶栏版本号按钮点击后展开「更新 / 取消」菜单；点更新会重新检查版本，分享页跳转新入口，GitHub Pages 通过 Service Worker 更新；更新成功后版本号恢复显示并变成金色。原自动更新横幅已移除。
 - 首次打开的使用说明面板改为黑底白字，去掉「一张图看懂常用操作」和「以后随时可在左上角齿轮→使用说明里打开」文字，只保留标题、说明图和「开始使用」；说明图也改为黑底白字，副标题改为「一张图看懂多画布生成、分组引用、预览」，内容更新到当前功能。
@@ -177,7 +177,7 @@ Cache Storage；之后：
   「更新并刷新」按钮。点击后新 Service Worker 接管并刷新页面；**不会**在用户编辑时自动刷新。
 - 要发新版：同时改 `version.js`（页面显示的当前版本）、`version.json`（最新版本和 `notes`；`page` 可指向
   实际 release 地址）、`sw.js` 顶部的 `VERSION`（缓存名，确保旧缓存被清）。三处版本号当前都是
-  `1.12.0-web.26`。改了静态文件而不升 `VERSION` 的话，已安装的旧 Service Worker 会继续拿旧缓存。
+  `1.12.0-web.27`。改了静态文件而不升 `VERSION` 的话，已安装的旧 Service Worker 会继续拿旧缓存。
 
 ## 目录
 

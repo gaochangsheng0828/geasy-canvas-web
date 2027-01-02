@@ -27,7 +27,13 @@ window.__ModuleLoader__.load({
     const RIGHT_TAB_ID = 'dsh-image-canvas'
     const RIGHT_TAB_KIND = 'image-canvas'
     /** Mac trackpads send two-finger swipes as plain wheel events and pinch as ctrlKey wheel. */
-    const IS_MAC_PLATFORM = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || '')
+    const IS_MAC_PLATFORM = (() => {
+      if (typeof navigator === 'undefined') return false
+      const uaPlatform = navigator.userAgentData?.platform || ''
+      const platform = navigator.platform || ''
+      const ua = navigator.userAgent || ''
+      return /mac|iphone|ipad|ipod/i.test(`${uaPlatform} ${platform} ${ua}`)
+    })()
     /** The last panel to receive a pointer gesture owns page-level clipboard events. */
     let lastCanvasPanel = ''
     /** How many CanvasPanel instances are mounted right now. */
@@ -6292,13 +6298,14 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
           const rect = canvas.getBoundingClientRect()
           if (rect.width <= 0 || rect.height <= 0) return
           const trackpadPan = IS_MAC_PLATFORM
-            ? event.deltaMode === 0
+            ? true
             : (event.deltaX !== 0 || (event.deltaMode === 0 && Math.abs(event.deltaY) < 40))
           if (trackpadPan) {
             if (event.deltaX === 0 && event.deltaY === 0) return
+            const wheelUnit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 100 : 1
             const unitX = WHITEBOARD_WIDTH / rect.width
             const unitY = WHITEBOARD_HEIGHT / rect.height
-            setView((current) => ({ ...current, x: current.x - event.deltaX * unitX, y: current.y - event.deltaY * unitY }))
+            setView((current) => ({ ...current, x: current.x - event.deltaX * wheelUnit * unitX, y: current.y - event.deltaY * wheelUnit * unitY }))
             return
           }
           zoomAtView(event.clientX, event.clientY, Math.exp(-event.deltaY * 0.0015))
@@ -8497,11 +8504,14 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
           // moving the board, not zooming. Zoom is reserved for pinch (ctrlKey
           // wheel) or Cmd/Ctrl + mouse wheel. Non-Mac wheel zoom and the old
           // horizontal-swipe pan remain unchanged.
-          if (IS_MAC_PLATFORM && !pinch && event.deltaMode === 0) {
-            if (event.deltaX === 0 && event.deltaY === 0) return
+          if (IS_MAC_PLATFORM && !pinch) {
+            const wheelUnit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 100 : 1
+            const dx = event.deltaX * wheelUnit
+            const dy = event.deltaY * wheelUnit
+            if (dx === 0 && dy === 0) return
             setDoc((current) => ({
               ...current,
-              view: { ...current.view, x: current.view.x - event.deltaX, y: current.view.y - event.deltaY },
+              view: { ...current.view, x: current.view.x - dx, y: current.view.y - dy },
             }))
             if (settle !== null) clearTimeout(settle)
             settle = setTimeout(() => {

@@ -1,7 +1,7 @@
 {
-    "version": "1.12.0-web.26",
+    "version": "1.12.0-web.27",
     "releasedAt": "2027-01-02",
-    "notes": "1.12.0-web.26：图片预览缩放条简化为一条细线加一个实心圆点；Mac 双指上下左右滑动平移画布、双指捏合或 ⌘/Ctrl+滚轮缩放；生图节点多结果切换按钮移到标题栏「几/几」页码两侧，折叠详情时也能直接切换。",
+    "notes": "1.12.0-web.27：加固 Mac 识别（platform + UA-CH + User-Agent）并取消 deltaMode 限制，Mac 上任何非捏合双指/滚轮滑动都只平移画布，缩放只用双指捏合或 ⌘/Ctrl+滚轮；DSH 插件端同步同一修复。",
     "page": "https://github.com/gaochangsheng0828/geasy-canvas-web",
-    "share": "https://mcp.edgeone.site/share/ItpYlCMKpaQk986wGjdbT"
+    "share": "https://mcp.edgeone.site/share/rAT7T-5uVUvnHrFi_-qB8"
 }
