@@ -276,6 +276,7 @@ window.__ModuleLoader__.load({
         'empty.shortcut': '图片文件可以直接拖进画布，或用 {mod}+V 粘贴。',
         'crop.title': '裁切',
         'preview.zoomHint': '滚轮缩放 · 拖动平移 · 双击复位',
+        'preview.zoomHintMac': '双指滑动平移 · 双指捏合或 ⌘/Ctrl+滚轮缩放 · 拖动平移 · 双击复位',
         'preview.zoomIn': '放大',
         'preview.zoomOut': '缩小',
         'preview.reset': '复位',
@@ -624,6 +625,7 @@ window.__ModuleLoader__.load({
         'empty.shortcut': 'You can also drop image files onto the canvas, or paste with {mod}+V.',
         'crop.title': 'Crop',
         'preview.zoomHint': 'Scroll to zoom · drag to pan · double-click to reset',
+        'preview.zoomHintMac': 'Two-finger swipe to pan · pinch or ⌘/Ctrl+wheel to zoom · drag to pan · double-click to reset',
         'preview.zoomIn': 'Zoom in',
         'preview.zoomOut': 'Zoom out',
         'preview.reset': 'Reset',
@@ -3218,11 +3220,24 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
         if (viewport === null) return
         const onWheel = (event) => {
           event.preventDefault()
+          const pinch = event.ctrlKey || event.metaKey
+          const wheelUnit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 100 : 1
+          const dx = event.deltaX * wheelUnit
+          const dy = event.deltaY * wheelUnit
+          // Two-finger trackpad swipes pan the picture on Macs, and on any
+          // platform when the wheel event clearly comes from a touch surface
+          // (pixel mode with horizontal movement or small vertical steps).
+          // Pinch (ctrl/meta wheel) and a classic mouse wheel keep zooming.
+          if (!pinch && (IS_MAC_PLATFORM || (event.deltaMode === 0 && (event.deltaX !== 0 || Math.abs(event.deltaY) < 40)))) {
+            if (dx === 0 && dy === 0) return
+            setOffset((current) => ({ x: current.x - dx, y: current.y - dy }))
+            return
+          }
           const box = viewport.getBoundingClientRect()
           const px = event.clientX - box.left
           const py = event.clientY - box.top
           const current = viewRef.current
-          const factor = Math.exp(-event.deltaY * 0.0018)
+          const factor = Math.exp(-event.deltaY * (pinch ? 0.01 : 0.0018))
           const next = clamp(current.zoom * factor, LIGHTBOX_MIN_ZOOM, LIGHTBOX_MAX_ZOOM)
           if (Math.abs(next - current.zoom) < 1e-4) return
           const ratio = next / current.zoom
@@ -3302,6 +3317,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
 
       const zoomPercent = Math.round(zoom * 100)
       const zoomRatio = clamp((zoom - LIGHTBOX_MIN_ZOOM) / (LIGHTBOX_MAX_ZOOM - LIGHTBOX_MIN_ZOOM), 0, 1)
+      const previewZoomHint = t(IS_MAC_PLATFORM ? 'preview.zoomHintMac' : 'preview.zoomHint')
 
       return h(
         'div',
@@ -3353,7 +3369,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
               event.stopPropagation()
               setMenu({ x: Math.min(event.clientX, window.innerWidth - 214), y: Math.min(event.clientY, window.innerHeight - 60) })
             },
-            title: t('preview.zoomHint'),
+            title: previewZoomHint,
           },
           h('img', {
             className: 'icv-lightbox-img',
@@ -3404,7 +3420,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
             onClick: onDual,
           }, t('preview.dual')),
           h('div', { className: 'icv-spacer' }),
-          h('span', { className: 'icv-mono' }, t('preview.zoomHint')),
+          h('span', { className: 'icv-mono' }, previewZoomHint),
           h('span', { className: 'icv-mono' }, first.assetId ?? ''),
         ),
         maximized ? null : [
@@ -8520,10 +8536,12 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
             }, 500)
             return
           }
-          // Non-Mac trackpad: a two-finger left/right swipe arrives as a
-          // horizontal wheel event. Treat it as panning, not zoom.
-          if (!pinch && event.deltaMode === 0 && Math.abs(event.deltaX) > Math.abs(event.deltaY)) {
-            setDoc((current) => ({ ...current, view: { ...current.view, x: current.view.x - event.deltaX } }))
+          // Trackpads on other platforms: a two-finger swipe arrives as a
+          // pixel-mode wheel event with horizontal movement or small vertical
+          // steps. Pan both axes; a classic mouse wheel keeps zooming here.
+          if (!pinch && event.deltaMode === 0 && (event.deltaX !== 0 || Math.abs(event.deltaY) < 40)) {
+            if (event.deltaX === 0 && event.deltaY === 0) return
+            setDoc((current) => ({ ...current, view: { ...current.view, x: current.view.x - event.deltaX, y: current.view.y - event.deltaY } }))
             if (settle !== null) clearTimeout(settle)
             settle = setTimeout(() => {
               settle = null

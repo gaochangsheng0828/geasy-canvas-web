@@ -1,7 +1,7 @@
 {
-    "version": "1.12.0-web.27",
+    "version": "1.12.0-web.28",
     "releasedAt": "2027-01-02",
-    "notes": "1.12.0-web.27：加固 Mac 识别（platform + UA-CH + User-Agent）并取消 deltaMode 限制，Mac 上任何非捏合双指/滚轮滑动都只平移画布，缩放只用双指捏合或 ⌘/Ctrl+滚轮；DSH 插件端同步同一修复。",
+    "notes": "1.12.0-web.28：图片预览窗也改为双指上下左右滑动平移、双指捏合或 ⌘/Ctrl+滚轮缩放；非 Mac 触控板的小步长/横向滑动同样按平移处理，经典鼠标滚轮保持缩放；主画布、预览窗、白板三处统一；修复预览窗内手指上下仍放大的问题。",
     "page": "https://github.com/gaochangsheng0828/geasy-canvas-web",
-    "share": "https://mcp.edgeone.site/share/rAT7T-5uVUvnHrFi_-qB8"
+    "share": "https://mcp.edgeone.site/share/1j1ZB0iaHWoZOQNXaGPHr"
 }
