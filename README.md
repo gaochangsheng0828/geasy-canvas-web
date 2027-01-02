@@ -6,7 +6,7 @@
 画布界面、节点、连线、裁图、标注、宫格切分、白板、素材库、导出/导入这些功能都在浏览器内完成。
 没有网络时仍可打开、编辑、裁切、导出、保存；生图和读取模型列表需要联网。
 
-> 当前版本：`1.12.0-web.28`。它写在 `version.js`、`version.json`、`sw.js` 三处，发版时要一起改。
+> 当前版本：`1.12.0-web.29`。它写在 `version.js`、`version.json`、`sw.js` 三处，发版时要一起改。
 > 本目录是独立实现，没有改动上级目录的 `Geasy-canvas` 插件。
 
 首次打开会自动弹出带标注的「使用说明」图（`guide.webp`，源文件 `guide.png`）；关掉后可在左上角齿轮 →「使用说明」里再看。画布与图片预览窗都支持 Mac 触控板双指上下左右滑动平移、双指捏合缩放（或 ⌘/Ctrl + 鼠标滚轮缩放）；更新后不再自动往画布插入更新文本。
@@ -22,7 +22,7 @@
    ```powershell
    git init
    git add .
-   git commit -m "Geasy简单画布 网页端 1.12.0-web.28"
+   git commit -m "Geasy简单画布 网页端 1.12.0-web.29"
    git branch -M main
    git remote add origin https://github.com/<你的账号>/geasy-canvas-web.git
    git push -u origin main
@@ -36,7 +36,7 @@
 
 ## 国内免费固定入口（EdgeOne Pages 匿名分享）
 
-固定入口：<https://mcp.edgeone.site/share/1j1ZB0iaHWoZOQNXaGPHr>
+固定入口：<https://mcp.edgeone.site/share/VxmKGVq6ortoZ3yKnxFA7>
 
 这是 EdgeOne Pages 的匿名单文件 HTML 分享页，免登录、免备案。它的 CSS、JS、图标都内联在同一个 HTML 里，没有 Service Worker（不提供离线缓存、安装和自动刷新），画布数据和 API Key 仍只保存在各自浏览器的 IndexedDB。
 
@@ -131,6 +131,7 @@ Cache Storage；之后：
 
 ## 其他本轮改动
 
+- 顶栏新增中转站余额标签：位于画布标签与保存状态之间，显示「中转站名 · 余额」（如 `65535 · $11.00`，美元取两位小数，其他币种显示单位）。Host 新增 `GET /balance`，用已存 API Key 向中转站的 `GET /v1/usage` 查询：先试当前接口地址，若是 65535/65536 系中转站再依次尝试 `api.65536.space`、`api-cn.65536.space`、`task.65536.space`、`task-cn.65536.space`；401 立即停止并提示「API Key 无效或已过期」，403 换下一个主机，Key 不会返回给页面。点击标签立即刷新，另外每 60 秒自动刷新、每次生成结束后自动刷新；查询失败显示「余额 —」，悬停提示具体原因；未配置 API Key 时只显示中转站名。
 - 所有节点的引脚（左右两侧圆点）从顶部 32px 移到节点垂直中部（50%），连线条的端点也按节点实测高度取中心。
 - 图片标注的文字可缩放、旋转：选中文字后有右下角缩放圆点与顶部旋转圆点，文字仍可拖动；旋转/缩放后的文字也会正确烘焙进导出的新图片。
 - 设置面板：接口地址默认锁定（点锁头解锁）；配置后显示中转站名（如 `65535`）和绿点，未配置显示红点；红点/绿点后是价格眼睛按钮，可显示/隐藏图片节点与视频节点所有模型后面的价格（localStorage 持久化）；去掉「只保存在此浏览器」文字；保存设置后自动关闭面板。保留模型生成质量（1K/2K/4K，默认 2K）和图片保存目录。首次欢迎页只保留「选择图片保存目录」「跳过」两枚小按钮，以及出错时的提示。
@@ -177,7 +178,7 @@ Cache Storage；之后：
   「更新并刷新」按钮。点击后新 Service Worker 接管并刷新页面；**不会**在用户编辑时自动刷新。
 - 要发新版：同时改 `version.js`（页面显示的当前版本）、`version.json`（最新版本和 `notes`；`page` 可指向
   实际 release 地址）、`sw.js` 顶部的 `VERSION`（缓存名，确保旧缓存被清）。三处版本号当前都是
-  `1.12.0-web.28`。改了静态文件而不升 `VERSION` 的话，已安装的旧 Service Worker 会继续拿旧缓存。
+  `1.12.0-web.29`。改了静态文件而不升 `VERSION` 的话，已安装的旧 Service Worker 会继续拿旧缓存。
 
 ## 目录
 

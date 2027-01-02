@@ -150,6 +150,12 @@ window.__ModuleLoader__.load({
         'status.savedHint': '点击立即保存',
         'status.saveRetry': '保存失败，点击重试',
         'status.noKeyHint': '点击打开设置填写 API Key',
+        'balance.loading': '…',
+        'balance.unavailable': '余额 —',
+        'balance.tip': 'API 中转站：{name} · 余额 {amount}（点击刷新）',
+        'balance.loadingTip': 'API 中转站：{name} · 正在查询余额…',
+        'balance.errorTip': 'API 中转站：{name} · 余额查询失败：{error}（点击重试）',
+        'balance.noKeyTip': 'API 中转站：{name} · 未配置 API Key',
         'prompt.placeholder': '描述你想要生成的画面，@ 引用素材',
         'prompt.empty': '提示词不能为空',
         'prompt.needText': '请先写提示词',
@@ -499,6 +505,12 @@ window.__ModuleLoader__.load({
         'status.savedHint': 'Click to save now',
         'status.saveRetry': 'Save failed. Click to retry.',
         'status.noKeyHint': 'Open settings to add an API key',
+        'balance.loading': '…',
+        'balance.unavailable': 'balance —',
+        'balance.tip': 'API relay: {name} · balance {amount} (click to refresh)',
+        'balance.loadingTip': 'API relay: {name} · checking balance…',
+        'balance.errorTip': 'API relay: {name} · balance check failed: {error} (click to retry)',
+        'balance.noKeyTip': 'API relay: {name} · no API key configured',
         'prompt.placeholder': 'Describe the image you want, @ to reference material',
         'prompt.empty': 'The prompt is empty',
         'prompt.needText': 'Write a prompt first',
@@ -1973,6 +1985,7 @@ body[data-ds-dark-theme] .icv-btn-primary{color:var(--dsw-static-neutral-bluish-
 .icv-chip-warn{color:var(--dsw-alias-state-warn-primary)}
 .icv-chip-error{color:var(--dsw-alias-state-error-primary)}
 .icv-chip-btn{font:inherit;font-size:11px;cursor:pointer}
+.icv-balance-chip{font-variant-numeric:tabular-nums}
 .icv-chip-btn:hover{border-color:var(--dsw-alias-border-l2);filter:brightness(1.04)}
 .icv-chip-btn:disabled{opacity:.6;cursor:default}
 .icv-settings-status{display:inline-flex;align-items:center;gap:6px;margin-right:8px;flex:none}
@@ -7816,6 +7829,30 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
       }, [])
       const [doc, setDoc] = useState({ nodes: [], edges: [], groups: [], view: { x: 60, y: 60, k: 1 } })
       const [settings, setSettings] = useState(null)
+      const [balance, setBalance] = useState(null)
+      const balanceBusyRef = useRef(false)
+      const wasBusyRef = useRef(false)
+      const refreshBalance = useCallback(async () => {
+        if (balanceBusyRef.current) return
+        balanceBusyRef.current = true
+        try {
+          const next = await requestJson('/balance', { method: 'GET' }, 20_000)
+          setBalance({ ...next, at: Date.now() })
+        } catch (caught) {
+          setBalance({ ok: false, provider: '', balance: null, unit: '', error: errText(caught), at: Date.now() })
+        } finally {
+          balanceBusyRef.current = false
+        }
+      }, [])
+      useEffect(() => {
+        if (settings === null || !settings.hasKey) {
+          setBalance(null)
+          return undefined
+        }
+        void refreshBalance()
+        const timer = setInterval(() => void refreshBalance(), 60_000)
+        return () => clearInterval(timer)
+      }, [settings?.hasKey, settings?.baseUrl, refreshBalance])
       const lastModelsRef = useRef(null)
       if (lastModelsRef.current === null) lastModelsRef.current = readLastModels()
       const [loaded, setLoaded] = useState(false)
@@ -9277,6 +9314,11 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
         }
       }, [busyOnBoard, loaded, pollJobs])
 
+      useEffect(() => {
+        if (wasBusyRef.current && !busyOnBoard) void refreshBalance()
+        wasBusyRef.current = busyOnBoard
+      }, [busyOnBoard, refreshBalance])
+
 
       /**
        * Run one image node.
@@ -10147,6 +10189,18 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
       const view = doc.view
       const zoomLabel = `${String(Math.round(view.k * 100))}%`
       const saveStatus = localTargetReady ? saveState : 'unsaved'
+      const providerLabel = settings?.providerName || 'API'
+      const balanceValue = balance?.ok === true && typeof balance.balance === 'number' ? balance.balance : null
+      const balanceText = balanceValue === null
+        ? (settings === null || !settings.hasKey ? '' : balance?.ok === false ? t('balance.unavailable') : t('balance.loading'))
+        : `${balance.unit && balance.unit !== 'USD' ? `${balance.unit} ` : '$'}${balanceValue.toFixed(2)}`
+      const balanceTip = settings === null || !settings.hasKey
+        ? t('balance.noKeyTip', { name: providerLabel })
+        : balanceValue !== null
+          ? t('balance.tip', { name: providerLabel, amount: balanceText })
+          : balance?.ok === false
+            ? t('balance.errorTip', { name: providerLabel, error: balance.error || t('balance.unavailable') })
+            : t('balance.loadingTip', { name: providerLabel })
       const clearPendingTabSelect = () => {
         if (tabSelectTimer.current !== null) {
           clearTimeout(tabSelectTimer.current)
@@ -10451,6 +10505,14 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
               h(Icon, { name: 'plus', size: 15 }),
             ),
           ),
+          settings === null
+            ? null
+            : h('button', {
+                type: 'button',
+                className: 'icv-chip icv-chip-btn icv-balance-chip',
+                'data-tip': balanceTip,
+                onClick: () => void refreshBalance(),
+              }, balanceText === '' ? providerLabel : `${providerLabel} · ${balanceText}`),
           saveStatus === 'saved'
             ? h('button', {
                 type: 'button',
@@ -11017,7 +11079,10 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
               settings,
               t,
               onClose: () => setSettingsOpen(false),
-              onSaved: (next) => setSettings(next),
+              onSaved: (next) => {
+                setSettings(next)
+                void refreshBalance()
+              },
               showPrices,
               onTogglePrices: togglePrices,
             })
