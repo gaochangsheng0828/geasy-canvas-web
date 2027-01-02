@@ -26,6 +26,8 @@ window.__ModuleLoader__.load({
     /** This plugin's tab type in the right sidebar (one per implementation). */
     const RIGHT_TAB_ID = 'dsh-image-canvas'
     const RIGHT_TAB_KIND = 'image-canvas'
+    /** Mac trackpads send two-finger swipes as plain wheel events and pinch as ctrlKey wheel. */
+    const IS_MAC_PLATFORM = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || '')
     /** The last panel to receive a pointer gesture owns page-level clipboard events. */
     let lastCanvasPanel = ''
     /** How many CanvasPanel instances are mounted right now. */
@@ -38,7 +40,8 @@ window.__ModuleLoader__.load({
       zh: {
         'panel.title': 'Geasy简单画布',
         'panel.guideDescription': '在右侧栏中打开 Geasy简单画布',
-        'panel.hint': '左键框选 · 右键拖动画布 · 滚轮缩放 · Mac 双指左右滑=拖动画布 · 右键或双击空白处添加节点',
+        'panel.hint': '左键框选 · 右键拖动画布 · 滚轮缩放 · 右键或双击空白处添加节点',
+        'panel.hintMac': '左键框选 · 右键拖动画布 · 双指滑动=移动画布 · 双指捏合或 ⌘/Ctrl+滚轮=缩放 · 双击空白处添加节点',
         'panel.selection': '已选 {n} 个节点 · {mod}+C 复制 · {mod}+V 粘贴',
         'panel.multi': '已选 {n} 个节点 · 右键空白处或按 {mod}+G 打组 · {mod}+C 复制 · {mod}+V 粘贴',
         'panel.group': '点击组名重命名 · 拖动组头移动 · {mod}+G 重新整理 · 右键组框解除分组',
@@ -271,7 +274,7 @@ window.__ModuleLoader__.load({
         'preview.zoomOut': '缩小',
         'preview.reset': '复位',
         'preview.zoom': '缩放',
-        'preview.zoomSliderHint': '向上放大 · 向下缩小',
+        'preview.zoomSliderHint': '拖动圆点缩放：向上放大 · 向下缩小',
         'preview.compare': '图片对比',
         'preview.maximize': '最大化预览',
         'preview.restore': '还原预览',
@@ -381,7 +384,8 @@ window.__ModuleLoader__.load({
       en: {
         'panel.title': 'Geasy简单画布',
         'panel.guideDescription': 'Open Geasy简单画布 in the right sidebar',
-        'panel.hint': 'Drag to select · right-drag to pan · scroll to zoom · Mac two-finger swipe = pan · right-click or double-click to add',
+        'panel.hint': 'Drag to select · right-drag to pan · scroll to zoom · right-click or double-click to add',
+        'panel.hintMac': 'Drag to select · right-drag to pan · two-finger swipe = move canvas · pinch or ⌘/Ctrl+wheel = zoom · double-click blank space to add',
         'panel.selection': 'Selected {n} · {mod}+C to copy · {mod}+V to paste',
         'panel.multi': 'Selected {n} · right-click empty space or press {mod}+G to group · {mod}+C to copy · {mod}+V to paste',
         'panel.group': 'Click name to rename · drag header to move · {mod}+G to tidy up · right-click frame to ungroup',
@@ -618,7 +622,7 @@ window.__ModuleLoader__.load({
         'preview.zoomOut': 'Zoom out',
         'preview.reset': 'Reset',
         'preview.zoom': 'Zoom',
-        'preview.zoomSliderHint': 'Drag up to zoom in · drag down to zoom out',
+        'preview.zoomSliderHint': 'Drag the dot to zoom: up = in · down = out',
         'preview.compare': 'Image compare',
         'preview.maximize': 'Maximize preview',
         'preview.restore': 'Restore preview',
@@ -2219,10 +2223,10 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
 .icv-lightbox-resize-s{left:16px;right:16px;bottom:0;height:6px;width:auto;cursor:ns-resize;background:transparent}
 .icv-lightbox-resize-e{top:16px;bottom:16px;right:0;width:6px;height:auto;cursor:ew-resize;background:transparent}
 .icv-lightbox-resize-w{top:16px;bottom:16px;left:0;width:6px;height:auto;cursor:ew-resize;background:transparent}
-.icv-lightbox-zoom-side{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 4px;border-radius:999px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);opacity:.92;z-index:2}
-.icv-lightbox-zoom-label{font-size:10px;color:var(--dsw-alias-label-secondary);letter-spacing:.05em}
-.icv-lightbox-zoom-slider{writing-mode:vertical-lr;direction:rtl;width:22px;height:190px;margin:0;accent-color:var(--dsw-alias-brand-primary);cursor:pointer}
-.icv-lightbox-zoom-pct{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:10px;color:var(--dsw-alias-label-secondary)}
+.icv-lightbox-zoom-side{position:absolute;right:22px;top:50%;transform:translateY(-50%);width:24px;height:190px;z-index:2;cursor:pointer;touch-action:none;outline:none}
+.icv-lightbox-zoom-line{position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;border-radius:1px;background:var(--dsw-alias-border-l2);opacity:.9;pointer-events:none}
+.icv-lightbox-zoom-knob{position:absolute;left:50%;width:12px;height:12px;margin-left:-6px;margin-top:-6px;border-radius:50%;background:var(--dsw-alias-brand-primary);pointer-events:none}
+.icv-lightbox-zoom-side:focus-visible .icv-lightbox-zoom-knob{box-shadow:0 0 0 3px color-mix(in srgb,var(--dsw-alias-brand-primary) 35%,transparent)}
 .icv-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .icv-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;color:var(--dsw-alias-label-secondary)}
 /*
@@ -3090,6 +3094,54 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
         setOffset({ x: 0, y: 0 })
       }
 
+      const setZoomFromPointer = (element, clientY) => {
+        const box = element.getBoundingClientRect()
+        if (box.height <= 0) return
+        const ratio = clamp((box.bottom - clientY) / box.height, 0, 1)
+        const percent = LIGHTBOX_MIN_ZOOM * 100 + ratio * (LIGHTBOX_MAX_ZOOM - LIGHTBOX_MIN_ZOOM) * 100
+        setZoom(clamp(Math.round(percent) / 100, LIGHTBOX_MIN_ZOOM, LIGHTBOX_MAX_ZOOM))
+      }
+
+      const beginZoomDrag = (event) => {
+        if (event.button !== 0) return
+        event.preventDefault()
+        event.stopPropagation()
+        const element = event.currentTarget
+        if (typeof element.setPointerCapture === 'function') element.setPointerCapture(event.pointerId)
+        setZoomFromPointer(element, event.clientY)
+      }
+
+      const moveZoomDrag = (event) => {
+        const element = event.currentTarget
+        if (typeof element.hasPointerCapture !== 'function' || !element.hasPointerCapture(event.pointerId)) return
+        event.preventDefault()
+        event.stopPropagation()
+        setZoomFromPointer(element, event.clientY)
+      }
+
+      const endZoomDrag = (event) => {
+        const element = event.currentTarget
+        if (typeof element.releasePointerCapture === 'function' && typeof element.hasPointerCapture === 'function' && element.hasPointerCapture(event.pointerId)) {
+          element.releasePointerCapture(event.pointerId)
+        }
+      }
+
+      const onZoomKey = (event) => {
+        const percent = Math.round(zoom * 100)
+        const step = event.shiftKey ? 10 : 2
+        let next = null
+        if (event.key === 'ArrowUp' || event.key === 'ArrowRight') next = percent + step
+        else if (event.key === 'ArrowDown' || event.key === 'ArrowLeft') next = percent - step
+        else if (event.key === 'PageUp') next = percent + 10
+        else if (event.key === 'PageDown') next = percent - 10
+        else if (event.key === 'Home') next = Math.round(LIGHTBOX_MIN_ZOOM * 100)
+        else if (event.key === 'End') next = Math.round(LIGHTBOX_MAX_ZOOM * 100)
+        if (next === null) return
+        event.preventDefault()
+        event.stopPropagation()
+        setZoom(clamp(Math.round(next) / 100, LIGHTBOX_MIN_ZOOM, LIGHTBOX_MAX_ZOOM))
+      }
+
       const beginWindowDrag = (event) => {
         if (maximized || event.button !== 0 || event.target.closest?.('button, input, a')) return
         event.preventDefault()
@@ -3237,6 +3289,9 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
         onNotice?.(outcome === 'copied' ? t('notice.copied') : t('notice.copyFailed'))
       }
 
+      const zoomPercent = Math.round(zoom * 100)
+      const zoomRatio = clamp((zoom - LIGHTBOX_MIN_ZOOM) / (LIGHTBOX_MAX_ZOOM - LIGHTBOX_MIN_ZOOM), 0, 1)
+
       return h(
         'div',
         {
@@ -3300,23 +3355,28 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
             'div',
             {
               className: 'icv-lightbox-zoom-side',
-              onPointerDown: (event) => event.stopPropagation(),
-              onDoubleClick: (event) => event.stopPropagation(),
-            },
-            h('span', { className: 'icv-lightbox-zoom-label' }, t('preview.zoom')),
-            h('input', {
-              type: 'range',
-              className: 'icv-lightbox-zoom-slider',
-              min: String(LIGHTBOX_MIN_ZOOM * 100),
-              max: String(LIGHTBOX_MAX_ZOOM * 100),
-              step: '1',
-              value: String(Math.round(zoom * 100)),
+              role: 'slider',
+              tabIndex: 0,
               'aria-label': t('preview.zoom'),
-              'aria-valuetext': `${String(Math.round(zoom * 100))}%`,
+              'aria-orientation': 'vertical',
+              'aria-valuemin': String(Math.round(LIGHTBOX_MIN_ZOOM * 100)),
+              'aria-valuemax': String(Math.round(LIGHTBOX_MAX_ZOOM * 100)),
+              'aria-valuenow': zoomPercent,
+              'aria-valuetext': `${String(zoomPercent)}%`,
               title: t('preview.zoomSliderHint'),
-              onChange: (event) => setZoom(clamp(Number(event.target.value) / 100, LIGHTBOX_MIN_ZOOM, LIGHTBOX_MAX_ZOOM)),
+              onPointerDown: beginZoomDrag,
+              onPointerMove: moveZoomDrag,
+              onPointerUp: endZoomDrag,
+              onPointerCancel: endZoomDrag,
+              onDoubleClick: (event) => event.stopPropagation(),
+              onKeyDown: onZoomKey,
+            },
+            h('span', { className: 'icv-lightbox-zoom-line', 'aria-hidden': true }),
+            h('span', {
+              className: 'icv-lightbox-zoom-knob',
+              'aria-hidden': true,
+              style: { top: `${String((1 - zoomRatio) * 100)}%` },
             }),
-            h('span', { className: 'icv-lightbox-zoom-pct' }, `${String(Math.round(zoom * 100))}%`),
           ),
         ),
         h(
@@ -6219,14 +6279,18 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
         const onWheel = (event) => {
           if (!active) return
           event.preventDefault()
-          if (event.ctrlKey) {
+          const pinch = event.ctrlKey || event.metaKey
+          if (pinch) {
             zoomAtView(event.clientX, event.clientY, Math.exp(-event.deltaY * 0.01))
             return
           }
           const rect = canvas.getBoundingClientRect()
           if (rect.width <= 0 || rect.height <= 0) return
-          const trackpadPan = event.deltaX !== 0 || (event.deltaMode === 0 && Math.abs(event.deltaY) < 40)
+          const trackpadPan = IS_MAC_PLATFORM
+            ? event.deltaMode === 0
+            : (event.deltaX !== 0 || (event.deltaMode === 0 && Math.abs(event.deltaY) < 40))
           if (trackpadPan) {
+            if (event.deltaX === 0 && event.deltaY === 0) return
             const unitX = WHITEBOARD_WIDTH / rect.width
             const unitY = WHITEBOARD_HEIGHT / rect.height
             setView((current) => ({ ...current, x: current.x - event.deltaX * unitX, y: current.y - event.deltaY * unitY }))
@@ -8420,9 +8484,28 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
           // the board underneath them.
           if (event.target !== stage && event.target.closest?.('textarea, [contenteditable="true"], input[type="text"], input[type="search"], input:not([type])') !== null) return
           event.preventDefault()
-          // On a Mac trackpad a two-finger left/right swipe arrives as a
+          const pinch = event.ctrlKey || event.metaKey
+          // Mac trackpad: a two-finger swipe (up/down/left/right) arrives as a
+          // pixel-mode wheel event. Pan in both axes so vertical movement means
+          // moving the board, not zooming. Zoom is reserved for pinch (ctrlKey
+          // wheel) or Cmd/Ctrl + mouse wheel. Non-Mac wheel zoom and the old
+          // horizontal-swipe pan remain unchanged.
+          if (IS_MAC_PLATFORM && !pinch && event.deltaMode === 0) {
+            if (event.deltaX === 0 && event.deltaY === 0) return
+            setDoc((current) => ({
+              ...current,
+              view: { ...current.view, x: current.view.x - event.deltaX, y: current.view.y - event.deltaY },
+            }))
+            if (settle !== null) clearTimeout(settle)
+            settle = setTimeout(() => {
+              settle = null
+              scheduleSave()
+            }, 500)
+            return
+          }
+          // Non-Mac trackpad: a two-finger left/right swipe arrives as a
           // horizontal wheel event. Treat it as panning, not zoom.
-          if (!event.ctrlKey && event.deltaMode === 0 && Math.abs(event.deltaX) > Math.abs(event.deltaY)) {
+          if (!pinch && event.deltaMode === 0 && Math.abs(event.deltaX) > Math.abs(event.deltaY)) {
             setDoc((current) => ({ ...current, view: { ...current.view, x: current.view.x - event.deltaX } }))
             if (settle !== null) clearTimeout(settle)
             settle = setTimeout(() => {
@@ -8436,7 +8519,7 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
           const py = event.clientY - rect.top
           setDoc((current) => {
             const view = current.view
-            const factor = Math.exp(-event.deltaY * 0.0015)
+            const factor = Math.exp(-event.deltaY * (IS_MAC_PLATFORM && pinch ? 0.01 : 0.0015))
             const k = clamp(view.k * factor, MIN_ZOOM, MAX_ZOOM)
             if (Math.abs(k - view.k) < 1e-6) return current
             const worldX = (px - view.x) / view.k
@@ -10108,12 +10191,12 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
         setDraggedCanvasId(null)
         if (sourceId !== null && sourceId !== targetId) reorderCanvasFromTab(sourceId, targetId)
       }
-      const mod = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl'
+      const mod = IS_MAC_PLATFORM ? '⌘' : 'Ctrl'
       const selectedGroup = doc.groups.find(group => group.nodeIds.length === selectedIds.size && group.nodeIds.every(id => selectedIds.has(id)))
       const hint = copiedCount ? t('panel.copied', { n: copiedCount, mod })
         : selectedGroup ? t('panel.group', { mod })
         : selectedIds.size > 1 ? t('panel.multi', { n: selectedIds.size, mod })
-        : selectedIds.size ? t('panel.selection', { n: selectedIds.size, mod }) : t('panel.hint')
+        : selectedIds.size ? t('panel.selection', { n: selectedIds.size, mod }) : t(IS_MAC_PLATFORM ? 'panel.hintMac' : 'panel.hint')
 
       /* ----- render ----- */
 
