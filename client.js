@@ -2038,6 +2038,11 @@ body[data-ds-dark-theme] .icv-tip{background:#2b3445;border-color:rgba(255,255,2
 .icv-node-head span.icv-node-head-title{cursor:inherit;white-space:nowrap;overflow:hidden}
 .icv-node-head-title:hover{border-color:var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1)}
 .icv-node-head-title:focus{outline:none;cursor:text;border-color:var(--dsw-alias-brand-primary);background:var(--dsw-alias-bg-layer-1);max-width:260px}
+.icv-history-pager{display:inline-flex;align-items:center;gap:1px;height:20px;padding:0 2px;border-radius:999px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);flex:none}
+.icv-history-btn{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--dsw-alias-label-secondary);cursor:pointer;flex:none}
+.icv-history-btn:hover:not(:disabled){color:var(--dsw-alias-label-primary);background:var(--dsw-alias-bg-layer-2)}
+.icv-history-btn:disabled{opacity:.35;cursor:default}
+.icv-history-pager .icv-history-count{min-width:24px;text-align:center;font-size:11px;line-height:1;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums;white-space:nowrap}
 .icv-node-head:active{cursor:grabbing}
 .icv-node-kind{display:inline-flex;align-items:center;gap:5px;font-weight:600;color:var(--dsw-alias-label-primary)}
 .icv-node-dot{width:6px;height:6px;border-radius:50%;background:var(--dsw-alias-brand-primary);flex:none}
@@ -7008,7 +7013,27 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
         busy ? h('span', { className: 'icv-chip icv-chip-warn' }, t('status.generating')) : null,
         !busy && node.status === 'error' ? h('span', { className: 'icv-chip icv-chip-error' }, t('status.failed')) : null,
         historyIndex.total > 1
-          ? h('span', { className: 'icv-chip' }, `${String(historyIndex.index + 1)}/${String(historyIndex.total)}`)
+          ? h(
+              'div',
+              { className: 'icv-history-pager', role: 'group', 'aria-label': `${t('action.prev')} / ${t('action.next')}` },
+              h('button', {
+                type: 'button',
+                className: 'icv-history-btn',
+                'data-tip': t('action.prev'),
+                'aria-label': t('action.prev'),
+                disabled: historyIndex.index <= 0,
+                onClick: () => props.onHistory(node.id, -1),
+              }, h(Icon, { name: 'chevronLeft', size: 12 })),
+              h('span', { className: 'icv-history-count' }, `${String(historyIndex.index + 1)}/${String(historyIndex.total)}`),
+              h('button', {
+                type: 'button',
+                className: 'icv-history-btn',
+                'data-tip': t('action.next'),
+                'aria-label': t('action.next'),
+                disabled: historyIndex.index >= historyIndex.total - 1,
+                onClick: () => props.onHistory(node.id, 1),
+              }, h(Icon, { name: 'chevronRight', size: 12 })),
+            )
           : null,
         h('div', { className: 'icv-node-head-close' }, h(IconButton, {
           name: 'close',
@@ -7436,24 +7461,6 @@ body[data-ds-dark-theme] .icv-annotate-tool[data-active="true"]{color:var(--dsw-
                 h(IconButton, { name: 'crop', title: t('action.crop'), onClick: () => props.onCrop(node) }),
                 h(IconButton, { name: 'upscale', title: t('upscale.title'), onClick: () => props.onUpscale(node) }),
                 h('div', { className: 'icv-spacer', style: { flex: 1 } }),
-                historyIndex.total > 1
-                  ? h(
-                      'div',
-                      { className: 'icv-row', style: { gap: '2px' } },
-                      h(IconButton, {
-                        name: 'chevronLeft',
-                        title: t('action.prev'),
-                        disabled: historyIndex.index <= 0,
-                        onClick: () => props.onHistory(node.id, -1),
-                      }),
-                      h(IconButton, {
-                        name: 'chevronRight',
-                        title: t('action.next'),
-                        disabled: historyIndex.index >= historyIndex.total - 1,
-                        onClick: () => props.onHistory(node.id, 1),
-                      }),
-                    )
-                  : null,
               )
             : null,
           hasImage

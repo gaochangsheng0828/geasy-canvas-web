@@ -1,7 +1,7 @@
 {
-    "version": "1.12.0-web.25",
-    "releasedAt": "2026-12-31",
-    "notes": "1.12.0-web.25：图片预览缩放条简化为一条细线加一个实心圆点（去掉外框/标题/百分比文字）；Mac 触控板双指上下左右滑动均平移画布，双指捏合或 ⌘/Ctrl+滚轮缩放。",
+    "version": "1.12.0-web.26",
+    "releasedAt": "2027-01-02",
+    "notes": "1.12.0-web.26：图片预览缩放条简化为一条细线加一个实心圆点；Mac 双指上下左右滑动平移画布、双指捏合或 ⌘/Ctrl+滚轮缩放；生图节点多结果切换按钮移到标题栏「几/几」页码两侧，折叠详情时也能直接切换。",
     "page": "https://github.com/gaochangsheng0828/geasy-canvas-web",
-    "share": "https://mcp.edgeone.site/share/cfbElJYAL4F8fw4_WYrpB"
+    "share": "https://mcp.edgeone.site/share/ItpYlCMKpaQk986wGjdbT"
 }
